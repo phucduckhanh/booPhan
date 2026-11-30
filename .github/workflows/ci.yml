@@ -66,8 +66,9 @@ jobs:
         $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
         if (-not (Test-Path $makensis)) { throw 'Không tìm thấy NSIS để đóng gói tệp chạy đơn.' }
         New-Item -ItemType Directory -Force build\release | Out-Null
+        $env:BOOPHAN_OUTPUT = Join-Path (Resolve-Path build\release).Path "booPhan-$version-Windows.exe"
         Push-Location build\release
-        & $makensis "/DVERSION=$version" "/DSTAGE_PATH=$env:BOOPHAN_STAGE" "/DICON_PATH=$env:BOOPHAN_ICON" ..\..\Installer\Windows\booPhan.nsi
+        & $makensis "/DVERSION=$version" "/DSTAGE_PATH=$env:BOOPHAN_STAGE" "/DICON_PATH=$env:BOOPHAN_ICON" "/DOUTPUT_PATH=$env:BOOPHAN_OUTPUT" ..\..\Installer\Windows\booPhan.nsi
         if ($LASTEXITCODE -ne 0) { throw 'Đóng gói bộ cài Windows một tệp thất bại.' }
         Pop-Location
         $exe = Get-ChildItem build\release -Filter 'booPhan-*-Windows.exe' | Select-Object -First 1

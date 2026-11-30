@@ -9,8 +9,11 @@ Name "booPhan"
 !ifndef ICON_PATH
   !error "ICON_PATH must point to the booPhan icon"
 !endif
+!ifndef OUTPUT_PATH
+  !error "OUTPUT_PATH must point to the final Windows installer"
+!endif
 
-OutFile "booPhan-${VERSION}-Windows.exe"
+OutFile "${OUTPUT_PATH}"
 Icon "${ICON_PATH}"
 RequestExecutionLevel admin
 SilentInstall silent
