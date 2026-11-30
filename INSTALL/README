@@ -1,66 +1,28 @@
+booPhan — hướng dẫn nhanh bộ công cụ
 
-========== Ventoy2Disk.sh ===============
+Liên hệ và hỗ trợ: Telegram @phucduckhanh (https://t.me/phucduckhanh).
 
-sudo bash Ventoy2Disk.sh { -i | -I | -u } /dev/sdX   sdX is the USB device, for example /dev/sdb.
+Cài đặt USB trên Linux
 
-Ventoy2Disk.sh CMD [ OPTION ] /dev/sdX
-  CMD:
-    -i   install ventoy to sdX (fail if disk already installed with ventoy)
-    -I   force install ventoy to sdX (no matter installed or not)
-    -u   update ventoy in sdX
-    
-  OPTION: (optional)
-   -r SIZE_MB  preserve some space at the bottom of the disk (only for install)
-   -s          enable  secure boot support (default is enabled)
-   -S          disable secure boot support (default is enabled)
-   -g          use GPT partition style, default is MBR style (only for install)
+Các tệp thực thi hiện giữ tên kỹ thuật tương thích với cấu trúc mã nguồn. Cú pháp cài đặt:
 
-Please refer https://www.ventoy.net/en/doc_start.html for details.   
+    sudo bash Ventoy2Disk.sh { -i | -I | -u } /dev/sdX
 
+- `-i`: cài đặt vào USB; dừng nếu thiết bị đã có cấu trúc booPhan.
+- `-I`: cài đặt lại bắt buộc; thao tác này sẽ ghi lại cấu trúc ổ đĩa.
+- `-u`: cập nhật bộ khởi động trên USB.
+- `-r SIZE_MB`: chừa dung lượng cuối ổ (chỉ khi cài đặt).
+- `-s` / `-S`: bật / tắt Secure Boot.
+- `-g`: dùng GPT thay cho MBR.
 
-========== VentoyWeb.sh ===============
-1. sudo bash VentoyWeb.sh 
-2. open your browser and visit http://127.0.0.1:24680
+Giao diện web cục bộ
 
+Chạy `VentoyWeb.sh`, sau đó mở `http://127.0.0.1:24680`. Cấu hình plugin chạy qua `VentoyPlugson.sh /dev/sdX`, tại `http://127.0.0.1:24681`.
 
-========== VentoyPlugson.sh ===============
-1. sudo bash VentoyPlugson.sh /dev/sdX
-2. open your browser and visit http://127.0.0.1:24681
+Tạo tệp lưu trạng thái
 
-========== VentoyVlnk.sh ===============
-Usage:  sudo bash VentoyVlnk.sh CMD FILE
-  CMD:
-   -c FILE      create vlnk for FILE
-   -l VLNK      parse vlnk file
-   -v           print verbose info
-   -h           print this help
+Dùng `CreatePersistentImg.sh` để tạo tệp persistence và `ExtendPersistentImg.sh` để tăng dung lượng. Cú pháp chi tiết có thể xem bằng tùy chọn trợ giúp của từng công cụ.
 
+Lưu ý
 
-========= VentoyGUI ===================
-VentoyGUI is native GUI program for Linux (GTK/QT)
-1. Just double-click the file (e.g. VentoyGUI.x86_64)
-2. If it can not startup after double-click, you can open the terminal and just execute the file (e.g.  ./VentoyGUI.x86_64)
-
-
-========== CreatePersistentImg.sh ===============
-
-sudo bash CreatePersistentImg.sh  [ -s SIZE_IN_MB ] [ -t FSTYPE ] [ -l LABEL ]   for example:
-
-bash CreatePersistentImg.sh                 ---->  persistence.dat in 1GB size and ext4 filesystem and casper-rw label
-bash CreatePersistentImg.sh -l MX-Persist   ---->  persistence.dat in 1GB size and ext4 filesystem and MX-Persist label
-bash CreatePersistentImg.sh -s 2048         ---->  persistence.dat in 2GB size and ext4 filesystem and casper-rw label
-bash CreatePersistentImg.sh -s 4096 -t xfs  ---->  persistence.dat in 4GB size and xfs  filesystem  (ext2/3/4 xfs are supported)  and casper-rw label
-
-Please refer https://www.ventoy.net/en/plugin_persistence.html for details.
-
-
-
-========== ExtendPersistentImg.sh ===============
-sudo bash ExtendPersistentImg.sh  file size   
-For example:
-bash ExtendPersistentImg.sh persistence.dat 2048  ---->  Extend persistence.dat by 2048MB
-That is to say, persistence.dat file will grow to 3GB size (assume that it is 1GB size before extend)
-
-Please refer https://www.ventoy.net/en/plugin_persistence.html for details.
-
-
+Việc cài đặt sẽ thay đổi bảng phân vùng và có thể xóa dữ liệu trên USB. Hãy sao lưu và kiểm tra đúng thiết bị trước khi chạy. Tên tệp lệnh cũ được giữ nguyên để tương thích với bộ mã nguồn hiện tại; đây là tên kỹ thuật, không phải tên thương hiệu giao diện.

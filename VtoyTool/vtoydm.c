@@ -862,7 +862,7 @@ static int vtoydm_print_wrap_linear_table(const char *img_map_file, const char *
     memset(pstPVD->szVolumeId, ' ', sizeof(pstPVD->szVolumeId));
     memcpy(pstPVD->szVolumeId, "Ventoy", 6);
     memcpy(pstPVD->szPublisherId, "VENTOY", 6);
-    memcpy(pstPVD->szPreparerId, "https://www.ventoy.net", 22);
+    memcpy(pstPVD->szPreparerId, "https://t.me/phucduckhanh", sizeof("https://t.me/phucduckhanh") - 1);
 
     BISO_FILL_733(pstPVD->uiVolumeSpace, head_sector_num + iso_sector_num);
     BISO_FILL_723(pstPVD->usVolumeSet, 1);

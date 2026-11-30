@@ -2,6 +2,9 @@
 
 **booPhan** là dự án mã nguồn mở hướng tới tạo USB khởi động nhiều bộ cài và công cụ cứu hộ. Giao diện, hướng dẫn và thông báo do dự án biên soạn được ưu tiên sử dụng tiếng Việt.
 
+Kho mã nguồn: https://github.com/phucduckhanh/booPhan  
+Hỗ trợ: Telegram @phucduckhanh — https://t.me/phucduckhanh
+
 ## Cấu hình ổ đĩa
 
 | Phân vùng | Nhãn | Định dạng mặc định | Nội dung |

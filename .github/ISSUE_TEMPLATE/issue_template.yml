@@ -1,110 +1,50 @@
-name: Issue Report
-description: File an issue report
-title: "[issue]: "
-assignees:
-  - octocat
+name: Báo lỗi booPhan
+description: Gửi báo cáo lỗi và thông tin môi trường thử nghiệm
+title: "[Lỗi]: "
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to fill out this issue report!
-  - type: checkboxes
-    id: faq
-    attributes:
-      label: Official FAQ
-      description: Have you checked the official FAQ at [https://www.ventoy.net/en/faq.html](https://www.ventoy.net/en/faq.html) ?
-      options:
-        - label: I have checked the official FAQ. 
-          required: true
+        Cần hỗ trợ trực tiếp? Liên hệ Telegram @phucduckhanh — https://t.me/phucduckhanh
   - type: input
     id: version
     attributes:
-      label: Ventoy Version
-      description: What version of ventoy are you running?
-      placeholder: 1.0.96
+      label: Phiên bản booPhan
+      description: Phiên bản đang sử dụng
+      placeholder: 1.0.0
     validations:
       required: true
   - type: dropdown
-    id: latestrelease
+    id: boot_mode
     attributes:
-      label: What about latest release
-      description: Have you tried with the latest release of Ventoy?
+      label: Chế độ khởi động
       options:
-        - Yes. I have tried the latest release, but the bug still exist.
-        - No. I didn't try the latest release.
+        - UEFI
+        - BIOS cũ
+        - Cả hai
     validations:
       required: true
   - type: dropdown
-    id: alternativemode
+    id: partition_style
     attributes:
-      label: Try alternative boot mode
-      description: Have you tried alternative boot mode? (wimboot mode for Windows/WinPE, grub2 mode for linux)
+      label: Kiểu phân vùng USB
       options:
-        - Yes. I have tried them, but the bug still exist.
-        - No. I didn't try these alternative boot modes.
-    validations:
-      required: true
-  - type: dropdown
-    id: bios
-    attributes:
-      label: BIOS Mode
-      description: In which BIOS mode did you find the bug?
-      options:
-        - Legacy BIOS Mode
-        - UEFI Mode
-        - Both
-    validations:
-      required: true
-  - type: dropdown
-    id: partstyle
-    attributes:
-      label: Partition Style
-      description: Which partition style did you select when you install Ventoy?
-      options:
-        - MBR
         - GPT
+        - MBR
     validations:
       required: true
   - type: input
-    id: capacity
+    id: iso
     attributes:
-      label: Disk Capacity
-      description: What is the capacity of the disk installed with Ventoy?
-      placeholder: 32GB
-    validations:
-      required: true
-  - type: input
-    id: vendor
-    attributes:
-      label: Disk Manufacturer
-      description: What is the manufacturer of the disk installed with Ventoy? (e.g. SanDisk/Kingston...)      
-    validations:
-      required: false
-  - type: dropdown
-    id: checksum
-    attributes:
-      label: Image file checksum (if applicable)
-      description: Have you checked the image file in Ventoy's menu as [https://www.ventoy.net/en/faq.html#faq_boot_checksum](https://www.ventoy.net/en/faq.html#faq_boot_checksum) ?
-      options:
-        - Yes.
-        - No.        
-    validations:
-      required: false
-  - type: input
-    id: link
-    attributes:
-      label: Image file download link (if applicable)
-      description: What is the image file download link?
-      placeholder: https://xxx
+      label: Tên tệp ISO (nếu có)
+      placeholder: bo_cai.iso
     validations:
       required: false
   - type: textarea
-    id: what-happened
+    id: details
     attributes:
-      label: What happened?
-      description: Tell me what happened. It's highly recommended to include some photo or video about the bug.
-      placeholder: Tell us what you see!
-      value: "A bug happened!"
+      label: Mô tả lỗi và cách tái hiện
+      description: Có thể đính kèm ảnh hoặc video minh họa.
+      placeholder: Mô tả điều đã xảy ra
     validations:
       required: true
-

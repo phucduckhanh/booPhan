@@ -4,12 +4,12 @@
 
 print_usage() {
 
-    echo 'Usage:  Ventoy2Disk.sh CMD [ OPTION ] /dev/sdX'
+    echo 'Usage:  booPhan installer CMD [ OPTION ] /dev/sdX'
     echo '  CMD:'
-    echo '   -i  install Ventoy to sdX (fails if disk already installed with Ventoy)'
-    echo '   -I  force install Ventoy to sdX (no matter if installed or not)'
-    echo '   -u  update Ventoy in sdX'
-    echo '   -l  list Ventoy information in sdX'
+    echo '   -i  install booPhan to sdX (fails if disk already installed with booPhan)'
+    echo '   -I  force install booPhan to sdX (no matter if installed or not)'
+    echo '   -u  update booPhan in sdX'
+    echo '   -l  list booPhan information in sdX'
     echo ''
     echo '  OPTION: (optional)'
     echo '   -r SIZE_MiB preserve some space (MiB) at the bottom of the disk (only for install)'
@@ -85,8 +85,8 @@ fi
 if [ -e /sys/class/block/${DISK#/dev/}/start ]; then
     vterr  "$DISK is a partition, please use the whole disk."
     echo   "For example:"
-    vterr  "    sudo sh Ventoy2Disk.sh -i /dev/sdb1 <=== This is wrong"
-    vtinfo "    sudo sh Ventoy2Disk.sh -i /dev/sdb  <=== This is right"
+    vterr  "    sudo sh booPhan installer -i /dev/sdb1 <=== This is wrong"
+    vtinfo "    sudo sh booPhan installer -i /dev/sdb  <=== This is right"
     echo ""
     exit 1
 fi
@@ -113,7 +113,7 @@ fi
 if [ "$MODE" = "list" ]; then
     version=$(get_disk_ventoy_version $DISK)
     if [ $? -eq 0 ]; then
-        echo "Ventoy Version in Disk: $version"
+        echo "booPhan version on disk: $version"
 
         vtPart1Type=$(dd if=$DISK bs=1 count=1 skip=450 status=none | hexdump -n1 -e  '1/1 "%02X"')
         if [ "$vtPart1Type" = "EE" ]; then
@@ -128,7 +128,7 @@ if [ "$MODE" = "list" ]; then
             echo "Secure Boot Support   : NO"
         fi
     else
-        echo "Ventoy Version: NA"
+        echo "booPhan version: NA"
     fi
     echo ""
     exit 0
@@ -173,7 +173,7 @@ fi
 
 
 if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
-    vtdebug "install Ventoy ..."
+    vtdebug "install booPhan ..."
 
     if ! command -v mkfs.ntfs >/dev/null 2>&1; then
         vterr "Thiếu mkfs.ntfs (gói ntfs-3g/ntfsprogs). Hãy cài công cụ này trước khi ghi USB."
@@ -184,7 +184,7 @@ if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
         if parted -v > /dev/null 2>&1; then
             PARTTOOL='parted'
         else
-            vterr "parted is not found in the system, Ventoy can't create new partitions without it."
+            vterr "parted is not found in the system, booPhan cannot create new partitions without it."
             vterr "You should install \"GNU parted\" first."
             exit 1
         fi
@@ -194,19 +194,19 @@ if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
         elif command -v fdisk > /dev/null 2>&1; then
             PARTTOOL='fdisk'            
         else
-            vterr "Both parted and fdisk are not found in the system, Ventoy can't create new partitions."
+            vterr "Both parted and fdisk are not found in the system, booPhan cannot create new partitions."
             exit 1
         fi
     fi
     
     if [ "$PARTTOOL" = "parted" ]; then
         if parted -s $DISK p 2>&1 | grep -i -q 'sector size.*4096.*4096'; then
-            vterr "Currently Ventoy does not support 4K native device."
+            vterr "Currently booPhan does not support 4K native device."
             exit 1
         fi
     else
         if fdisk -l $DISK | grep -i -q 'sector size.*4096.*4096'; then
-            vterr "Currently Ventoy does not support 4K native device."
+            vterr "Currently booPhan does not support 4K native device."
             exit 1
         fi
     fi
@@ -215,9 +215,9 @@ if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
     version=$(get_disk_ventoy_version $DISK)
     if [ $? -eq 0 ]; then
         if [ -z "$FORCE" ]; then
-            vtwarn "$DISK already contains a Ventoy with version $version"
+            vtwarn "$DISK already contains booPhan with version $version"
             vtwarn "Use -u option to do a safe upgrade operation."
-            vtwarn "OR if you really want to reinstall Ventoy to $DISK, please use -I option."
+            vtwarn "OR if you really want to reinstall booPhan to $DISK, please use -I option."
             vtwarn ""
             exit 1
         fi
@@ -258,7 +258,7 @@ if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
     echo ''
 
     vtwarn "Attention:"
-    vtwarn "You will install Ventoy to $DISK."
+    vtwarn "You will install booPhan to $DISK."
     vtwarn "All the data on the disk $DISK will be lost!!!"
     echo ""
 
@@ -372,16 +372,16 @@ if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
     fi
 
     echo ""
-    vtinfo "Install Ventoy to $DISK successfully finished."
+    vtinfo "Install booPhan to $DISK successfully finished."
     echo ""
 
 elif [ "$MODE" = "install" -a -n "$NONDESTRUCTIVE" ]; then
-    vtdebug "non-destructive install Ventoy ..."
+    vtdebug "non-destructive install booPhan ..."
 
     version=$(get_disk_ventoy_version $DISK)
     if [ $? -eq 0 ]; then
         if [ -z "$FORCE" ]; then
-            vtwarn "$DISK already contains a Ventoy with version $version."
+            vtwarn "$DISK already contains booPhan with version $version."
             vtwarn "You can not do and don not need non-destructive installation."
             vtwarn ""
             exit 1
@@ -405,7 +405,7 @@ elif [ "$MODE" = "install" -a -n "$NONDESTRUCTIVE" ]; then
     echo ''
 
     vtwarn "Attention:"
-    vtwarn "Ventoy will try non-destructive installation on $DISK if possible."
+    vtwarn "booPhan will try non-destructive installation on $DISK if possible."
     echo ""
 
     read -p 'Continue? (y/n) '  Answer
@@ -533,25 +533,25 @@ elif [ "$MODE" = "install" -a -n "$NONDESTRUCTIVE" ]; then
     if [ $? -eq 0 ]; then
         sync
         echo ""
-        vtinfo "Ventoy non-destructive installation on $DISK successfully finished."
+        vtinfo "booPhan non-destructive installation on $DISK successfully finished."
         echo ""
     else
         echo ""
-        vterr "Ventoy non-destructive installation on $DISK failed."
+        vterr "booPhan non-destructive installation on $DISK failed."
         echo ""
     fi
     
 else
-    vtdebug "update Ventoy ..."
+    vtdebug "update booPhan ..."
     
     oldver=$(get_disk_ventoy_version $DISK)
     if [ $? -ne 0 ]; then
         if is_disk_contains_ventoy $DISK; then
             oldver="Unknown"
         else
-            vtwarn "$DISK does not contain Ventoy or data corrupted"
+            vtwarn "$DISK does not contain booPhan or data corrupted"
             echo ""
-            vtwarn "Please use -i option if you want to install ventoy to $DISK"
+            vtwarn "Please use -i option if you want to install booPhan to $DISK"
             echo ""
             exit 1
         fi
@@ -571,7 +571,7 @@ else
     vtinfo "Upgrade operation is safe, all the data in the 1st partition (iso files and other) will be unchanged!"
     echo ""
 
-    read -p "Update Ventoy  $oldver ===> $curver   Continue? (y/n) "  Answer
+    read -p "Update booPhan  $oldver ===> $curver   Continue? (y/n) "  Answer
     if [ "$Answer" != "y" ]; then
         if [ "$Answer" != "Y" ]; then
             exit 0
@@ -640,7 +640,7 @@ else
 
 
     echo ""
-    vtinfo "Update Ventoy on $DISK successfully finished."
+    vtinfo "Update booPhan on $DISK successfully finished."
     echo ""
 
 fi
