@@ -1,17 +1,17 @@
-# Biểu tượng ổ `ファン`
+# Biểu tượng phân vùng FAT `booPhan`
 
-Trong `VolumeRoot` đã chuẩn bị sẵn biểu tượng lấy từ ảnh người dùng gửi:
+Trong `BootVolumeRoot` có bộ biểu tượng tạo từ nguyên ảnh PNG người dùng gửi. Ảnh nguồn được giữ nguyên; chỉ tạo các kích thước mà định dạng icon yêu cầu:
 
-- `autorun.inf` và `booPhan.ico`: biểu tượng ổ trong Windows.
-- `.VolumeIcon.icns`: biểu tượng volume trong Finder.
-- `booPhan.png`: ảnh PNG nguồn.
+- `autorun.inf` và `booPhan.ico`: biểu tượng volume trong Windows.
+- `.VolumeIcon.icns`: biểu tượng volume trong Finder trên macOS.
+- `booPhan.png`: ảnh gốc, giữ nền trong suốt.
 
-Chép các tệp trong `VolumeRoot` vào thư mục gốc của phân vùng `ファン`.
+Chép các tệp trong `BootVolumeRoot` vào thư mục gốc của phân vùng FAT `booPhan`.
 
 ## Windows
 
-Windows đọc cấu hình biểu tượng từ `autorun.inf`. Một số phiên bản Windows, chính sách bảo mật hoặc loại thiết bị tháo rời có thể ẩn/không áp dụng biểu tượng tùy chỉnh. Không có chương trình nào trên USB tự chạy để vượt qua thiết lập này.
+Windows đọc cấu hình biểu tượng từ `autorun.inf`. Phân vùng boot được ẩn mặc định; biểu tượng chỉ hiển thị khi phân vùng được gắn. Một số phiên bản Windows, chính sách bảo mật hoặc loại thiết bị tháo rời có thể bỏ qua biểu tượng tùy chỉnh.
 
 ## macOS
 
-Tệp `.VolumeIcon.icns` được chuẩn bị sẵn. macOS thường gắn biểu tượng tùy chỉnh bằng metadata Finder; phân vùng NTFS thường được gắn chỉ đọc theo mặc định. Vì vậy, để Finder lưu/hiện biểu tượng ổn định, cần trình điều khiển NTFS có quyền ghi và sau đó áp dụng biểu tượng trong cửa sổ Lấy thông tin của volume. Không thể cam kết tự hiện icon trên mọi máy Mac chỉ bằng cách chép tệp vào NTFS.
+Tệp `.VolumeIcon.icns` được chuẩn bị sẵn. Phân vùng boot dùng loại EFI System Partition nên macOS không tự gắn nó như một volume dữ liệu; sau khi người dùng chủ động gắn phân vùng, Finder có thể đọc tệp icon. Việc hiển thị còn phụ thuộc cách Finder xử lý biểu tượng volume trên từng phiên bản macOS.
