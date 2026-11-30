@@ -53,6 +53,7 @@
   
 [Protocols]
   gEfiLoadedImageProtocolGuid
+  gEfiSmbiosProtocolGuid
   gEfiBlockIoProtocolGuid
   gEfiDevicePathProtocolGuid
   gEfiSimpleFileSystemProtocolGuid

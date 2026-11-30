@@ -15,7 +15,8 @@ Tệp `booPhan-BootLog.txt` nằm ngay thư mục gốc phân vùng FAT khởi �
 
 Các nhóm sự kiện được ghi gồm:
 
-- `bat_dau_phien_log`, `ung_dung_efi_bat_dau`, thông tin hãng/phiên bản firmware và trạng thái Secure Boot.
+- `bat_dau_phien_log`, `ung_dung_efi_bat_dau`, hãng/phiên bản firmware, phiên bản UEFI, kiến trúc EFI và trạng thái Secure Boot.
+- Hãng, model và phiên bản máy lấy từ SMBIOS khi firmware cung cấp; không ghi số sê-ri. Thiếu giao thức hoặc bản ghi SMBIOS chỉ tạo một dòng chẩn đoán và không làm dừng khởi động.
 - Bắt đầu/kết thúc phân tích tham số chain; đường dẫn ISO, kích thước, loại chain và thông tin phân vùng nhận được.
 - Chế độ khởi động memdisk hoặc image-chain; tìm đĩa ISO; cài giao diện Block I/O.
 - Từng lượt dò hệ thống tệp, số handle tìm được, hệ thống tệp của ISO, từng đường dẫn EFI được thử và trạng thái trả về.

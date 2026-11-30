@@ -29,6 +29,8 @@
 #include <Library/UefiRuntimeServicesTableLib.h>
 #include <Library/UefiApplicationEntryPoint.h>
 #include <Protocol/LoadedImage.h>
+#include <Protocol/Smbios.h>
+#include <IndustryStandard/SmBios.h>
 #include <Guid/FileInfo.h>
 #include <Guid/FileSystemInfo.h>
 #include <Protocol/BlockIo.h>
@@ -118,6 +120,90 @@ VOID EFIAPI VtoyDebug(IN CONST CHAR8  *Format, ...)
 
 /* Ghi thông tin chẩn đoán vào phân vùng FAT khởi động hiện có. */
 STATIC UINT32 gBootLogSequence = 0;
+STATIC VOID ventoy_write_boot_log(IN EFI_HANDLE ImageHandle, IN CONST CHAR16 *Marker, IN EFI_STATUS Result);
+
+STATIC CONST CHAR8 *ventoy_smbios_string(IN EFI_SMBIOS_TABLE_HEADER *Record, IN UINT8 StringIndex)
+{
+    CONST CHAR8 *Current;
+    UINTN Scanned = 0;
+    UINTN Length;
+    UINTN CurrentIndex = 1;
+    CONST UINTN MaxStringBytes = 256;
+
+    if (Record == NULL || StringIndex == 0)
+    {
+        return "unknown";
+    }
+
+    Current = (CONST CHAR8 *)Record + Record->Length;
+    while (Scanned < MaxStringBytes)
+    {
+        Length = 0;
+        while (Scanned + Length < MaxStringBytes && Current[Length] != '\0')
+        {
+            Length++;
+        }
+
+        if (Length == 0 || Scanned + Length >= MaxStringBytes)
+        {
+            return "unknown";
+        }
+
+        if (CurrentIndex == StringIndex)
+        {
+            return Current;
+        }
+
+        Current += Length + 1;
+        Scanned += Length + 1;
+        CurrentIndex++;
+    }
+
+    return "unknown";
+}
+
+STATIC VOID ventoy_log_platform_information(IN EFI_HANDLE ImageHandle)
+{
+    EFI_STATUS Status;
+    EFI_SMBIOS_PROTOCOL *Smbios = NULL;
+    EFI_SMBIOS_HANDLE SmbiosHandle = SMBIOS_HANDLE_PI_RESERVED;
+    EFI_SMBIOS_TYPE SmbiosType = EFI_SMBIOS_TYPE_SYSTEM_INFORMATION;
+    EFI_SMBIOS_TABLE_HEADER *Record = NULL;
+    SMBIOS_TABLE_TYPE1 *SystemInfo;
+    CONST CHAR8 *Manufacturer = "unknown";
+    CONST CHAR8 *ProductName = "unknown";
+    CONST CHAR8 *ProductVersion = "unknown";
+    CHAR16 LogMarker[512];
+
+    Status = gBS->LocateProtocol(&gEfiSmbiosProtocolGuid, NULL, (VOID **)&Smbios);
+    if (EFI_ERROR(Status) || Smbios == NULL)
+    {
+        ventoy_write_boot_log(ImageHandle, L"khong_co_giao_thuc_smbios", Status);
+        return;
+    }
+
+    Status = Smbios->GetNext(Smbios, &SmbiosHandle, &SmbiosType, &Record, NULL);
+    if (EFI_ERROR(Status) || Record == NULL)
+    {
+        ventoy_write_boot_log(ImageHandle, L"khong_tim_thay_ban_ghi_thong_tin_may", Status);
+        return;
+    }
+
+    if (Record->Length < OFFSET_OF(SMBIOS_TABLE_TYPE1, Version) + sizeof(SystemInfo->Version))
+    {
+        ventoy_write_boot_log(ImageHandle, L"ban_ghi_smbios_khong_day_du", EFI_COMPROMISED_DATA);
+        return;
+    }
+
+    SystemInfo = (SMBIOS_TABLE_TYPE1 *)Record;
+    Manufacturer = ventoy_smbios_string(Record, SystemInfo->Manufacturer);
+    ProductName = ventoy_smbios_string(Record, SystemInfo->ProductName);
+    ProductVersion = ventoy_smbios_string(Record, SystemInfo->Version);
+
+    UnicodeSPrint(LogMarker, sizeof(LogMarker), L"nha_san_xuat=%a model=%a phien_ban_may=%a",
+                  Manufacturer, ProductName, ProductVersion);
+    ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
+}
 
 STATIC VOID ventoy_utf8_to_unicode(IN CONST CHAR8 *Source, IN UINTN SourceBytes,
                                   OUT CHAR16 *Destination, IN UINTN DestinationChars)
@@ -252,21 +338,21 @@ STATIC VOID ventoy_write_boot_log(IN EFI_HANDLE ImageHandle, IN CONST CHAR16 *Ma
     Status = gBS->HandleProtocol(ImageHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&LoadedImage);
     if (EFI_ERROR(Status) || LoadedImage == NULL)
     {
-        VtoyDebug("booPhan: không đọc được ảnh đã nạp để ghi log: %r\r\n", Status);
+        VtoyDebug("booPhan: khong doc duoc anh da nap de ghi log: %r\r\n", Status);
         return;
     }
 
     Status = gBS->HandleProtocol(LoadedImage->DeviceHandle, &gEfiSimpleFileSystemProtocolGuid, (VOID **)&BootFs);
     if (EFI_ERROR(Status) || BootFs == NULL)
     {
-        VtoyDebug("booPhan: không mở được hệ thống tệp khởi động để ghi log: %r\r\n", Status);
+        VtoyDebug("booPhan: khong mo duoc he thong tep khoi dong de ghi log: %r\r\n", Status);
         return;
     }
 
     Status = BootFs->OpenVolume(BootFs, &Root);
     if (EFI_ERROR(Status) || Root == NULL)
     {
-        VtoyDebug("booPhan: không mở được phân vùng khởi động để ghi log: %r\r\n", Status);
+        VtoyDebug("booPhan: khong mo duoc phan vung khoi dong de ghi log: %r\r\n", Status);
         return;
     }
 
@@ -322,14 +408,14 @@ STATIC VOID ventoy_write_boot_log(IN EFI_HANDLE ImageHandle, IN CONST CHAR16 *Ma
 
         if (EFI_ERROR(Status))
         {
-            VtoyDebug("booPhan: ghi log khởi động thất bại: %r\r\n", Status);
+            VtoyDebug("booPhan: ghi log khoi dong that bai: %r\r\n", Status);
         }
 
         LogFile->Close(LogFile);
     }
     else
     {
-        VtoyDebug("booPhan: mở tệp log khởi động thất bại: %r\r\n", Status);
+        VtoyDebug("booPhan: mo tep log khoi dong that bai: %r\r\n", Status);
     }
 
     Root->Close(Root);
@@ -1482,15 +1568,27 @@ EFI_STATUS EFIAPI VentoyEfiMain
     CHAR16 LogMarker[768];
     CHAR16 IsoPath[400];
     CONST CHAR16 *ChainTypeText = L"unknown";
+    CONST CHAR16 *EfiArchitecture = L"unknown";
     UINT8 SecureBootValue = 0xFF;
     UINTN SecureBootSize = sizeof(SecureBootValue);
 
+#if defined (MDE_CPU_X64)
+    EfiArchitecture = L"x86_64";
+#elif defined (MDE_CPU_IA32)
+    EfiArchitecture = L"x86";
+#elif defined (MDE_CPU_AARCH64)
+    EfiArchitecture = L"AArch64";
+#elif defined (MDE_CPU_ARM)
+    EfiArchitecture = L"ARM";
+#endif
+
     ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=1", EFI_SUCCESS);
     ventoy_write_boot_log(ImageHandle, L"ung_dung_efi_bat_dau", EFI_SUCCESS);
-    UnicodeSPrint(LogMarker, sizeof(LogMarker), L"hang_firmware=%s phien_ban=0x%08x",
+    UnicodeSPrint(LogMarker, sizeof(LogMarker), L"hang_firmware=%s phien_ban=0x%08x uefi_revision=0x%08x efi_arch=%s",
                   gST->FirmwareVendor != NULL ? gST->FirmwareVendor : L"unknown",
-                  gST->FirmwareRevision);
+                  gST->FirmwareRevision, gST->Hdr.Revision, EfiArchitecture);
     ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
+    ventoy_log_platform_information(ImageHandle);
 
     Status = gRT->GetVariable(L"SecureBoot", &gEfiGlobalVariableGuid, NULL,
                               &SecureBootSize, &SecureBootValue);
