@@ -15,14 +15,14 @@ print_usage() {
     echo '   -r SIZE_MiB preserve some space (MiB) at the bottom of the disk (only for install)'
     echo '   -s/-S       enable/disable secure boot support (default is enabled)'
     echo '   -g          use GPT partition style, default is MBR (only for install)'
-    echo '   -L          Label of the 1st exfat partition (default is Ventoy)'
+    echo '   -L          Nhãn phân vùng dữ liệu (mặc định là ファン)'
     echo '   -n          try non-destructive installation (only for install)'
     echo ''
 }
 
 
 SECUREBOOT="YES"
-VTNEW_LABEL='Ventoy'
+VTNEW_LABEL='ファン'
 RESERVE_SIZE_MB=0
 while [ -n "$1" ]; do
     if [ "$1" = "-i" ]; then
@@ -175,6 +175,11 @@ fi
 if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
     vtdebug "install Ventoy ..."
 
+    if ! command -v mkfs.ntfs >/dev/null 2>&1; then
+        vterr "Thiếu mkfs.ntfs (gói ntfs-3g/ntfsprogs). Hãy cài công cụ này trước khi ghi USB."
+        exit 1
+    fi
+
     if [ -n "$VTGPT" ]; then
         if parted -v > /dev/null 2>&1; then
             PARTTOOL='parted'
@@ -310,20 +315,20 @@ if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
     #clean part2
     dd status=none conv=fsync if=/dev/zero of=$DISK bs=512 count=32 seek=$part2_start_sector
 
-    #format part1
-    wait_and_create_part ${PART1} ${PART2}    
+    #format part1 as NTFS
+    wait_and_create_part ${PART1} ${PART2}
     if [ -b ${PART1} ]; then
         vtinfo "Format partition 1 ${PART1} ..."
-        mkexfatfs -n "$VTNEW_LABEL" -s $cluster_sectors ${PART1}
+        mkfs.ntfs -F -L "$VTNEW_LABEL" ${PART1}
         if [ $? -ne 0 ]; then
-            echo "mkexfatfs failed, now retry..."
-            mkexfatfs -n "$VTNEW_LABEL" -s $cluster_sectors ${PART1}
+            echo "mkfs.ntfs failed, now retry..."
+            mkfs.ntfs -F -L "$VTNEW_LABEL" ${PART1}
             if [ $? -ne 0 ]; then
-                echo "######### mkexfatfs failed, exit ########"
+                echo "######### mkfs.ntfs failed, exit ########"
                 exit 1
             fi
         else
-            echo "mkexfatfs success"
+            echo "mkfs.ntfs success"
         fi        
     else
         vterr "${PART1} NOT exist"
