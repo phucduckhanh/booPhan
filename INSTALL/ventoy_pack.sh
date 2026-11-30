@@ -126,13 +126,17 @@ $GRUB_DIR/sbin/grub-bios-setup  --skip-fs-probe  --directory="./grub/i386-pc"  $
 
 curver=$(get_ventoy_version_from_cfg ./grub/grub.cfg)
 
-tmpmnt=./ventoy-${curver}-mnt
-tmpdir=./ventoy-${curver}
+tmpmnt=./booPhan-${curver}-mnt
+tmpdir=./booPhan-${curver}
 
 rm -rf $tmpmnt
 mkdir -p $tmpmnt
 
 mount ${LOOP}p2  $tmpmnt 
+
+# Embed the agreed booPhan volume icons in the FAT boot partition image.
+cp $OPT ../ICON/VolumeRoot/autorun.inf ../ICON/VolumeRoot/booPhan.ico \
+    ../ICON/VolumeRoot/.VolumeIcon.icns ../ICON/VolumeRoot/booPhan.png $tmpmnt/
 
 mkdir -p $tmpmnt/grub
 
@@ -224,7 +228,7 @@ magic_off=$(printf '%u' "0x${magic_off_hex}")
 
 echo_cmd=$(echo $grub_sha256 | sed 's/\(..\)/\\x\1/g')
 
-echo Ventoy Grub hash $grub_sha256
+echo booPhan Grub hash $grub_sha256
 echo -en "$echo_cmd" | dd bs=1 count=32 of=$tmpmnt/EFI/BOOT/fbx64.efi seek=$magic_off conv=notrunc status=none
 
 sign_efi $tmpmnt/EFI/BOOT/fbx64.efi
@@ -243,21 +247,25 @@ xz --check=crc32 $tmpdir/boot/core.img
 
 cp $OPT ./tool $tmpdir/
 rm -f $tmpdir/ENROLL_THIS_KEY_IN_MOKMANAGER.cer
-cp $OPT Ventoy2Disk.sh $tmpdir/
-cp $OPT VentoyWeb.sh $tmpdir/
-cp $OPT VentoyPlugson.sh $tmpdir/
-cp $OPT VentoyVlnk.sh $tmpdir/
-cp $OPT VentoyGUI* $tmpdir/
+cp $OPT Ventoy2Disk.sh $tmpdir/booPhanInstall.sh
+cp $OPT VentoyWeb.sh $tmpdir/booPhanWeb.sh
+cp $OPT VentoyPlugson.sh $tmpdir/booPhanPlugson.sh
+cp $OPT VentoyVlnk.sh $tmpdir/booPhanVlnk.sh
+for gui in VentoyGUI*; do
+    [ -f "$gui" ] || continue
+    branded_gui=$(printf '%s' "$gui" | sed 's/^VentoyGUI/booPhanGUI/')
+    cp $OPT "$gui" "$tmpdir/$branded_gui"
+done
 
 
 cp $OPT README $tmpdir/
 cp $OPT plugin $tmpdir/
 cp $OPT CreatePersistentImg.sh $tmpdir/
 cp $OPT ExtendPersistentImg.sh $tmpdir/
-dos2unix -q $tmpdir/Ventoy2Disk.sh
-dos2unix -q $tmpdir/VentoyWeb.sh
-dos2unix -q $tmpdir/VentoyPlugson.sh
-dos2unix -q $tmpdir/VentoyVlnk.sh
+dos2unix -q $tmpdir/booPhanInstall.sh
+dos2unix -q $tmpdir/booPhanWeb.sh
+dos2unix -q $tmpdir/booPhanPlugson.sh
+dos2unix -q $tmpdir/booPhanVlnk.sh
 
 
 dos2unix -q $tmpdir/CreatePersistentImg.sh
@@ -291,7 +299,7 @@ xz --check=crc32 $tmpdir/ventoy/ventoy.disk.img
 
 losetup -d $LOOP && rm -f img.bin
 
-rm -f ventoy-${curver}-linux.tar.gz
+rm -f booPhan-${curver}-linux.tar.gz
 
 
 CurDir=$PWD
@@ -313,11 +321,11 @@ done
 #chmod 
 find $tmpdir/ -type d -exec chmod 755 "{}" +
 find $tmpdir/ -type f -exec chmod 644 "{}" +
-chmod +x $tmpdir/Ventoy2Disk.sh
-chmod +x $tmpdir/VentoyWeb.sh
-chmod +x $tmpdir/VentoyPlugson.sh
-chmod +x $tmpdir/VentoyVlnk.sh
-chmod +x $tmpdir/VentoyGUI*
+chmod +x $tmpdir/booPhanInstall.sh
+chmod +x $tmpdir/booPhanWeb.sh
+chmod +x $tmpdir/booPhanPlugson.sh
+chmod +x $tmpdir/booPhanVlnk.sh
+chmod +x $tmpdir/booPhanGUI*
 chmod +x $tmpdir/tool/*.sh
 
 for d in i386 x86_64 aarch64 mips64el; do
@@ -332,19 +340,27 @@ cp $OPT $LANG_DIR/languages.json $tmpdir/tool/
 chmod +x $tmpdir/CreatePersistentImg.sh
 chmod +x $tmpdir/ExtendPersistentImg.sh
 
-tar -czvf ventoy-${curver}-linux.tar.gz $tmpdir
+tar -czvf booPhan-${curver}-linux.tar.gz $tmpdir
 
 
 
-rm -f ventoy-${curver}-windows.zip
+rm -f booPhan-${curver}-windows.zip
 
-cp $OPT Ventoy2Disk.exe $tmpdir/
-cp $OPT VentoyPlugson.exe $tmpdir/
-cp $OPT VentoyVlnk.exe $tmpdir/
-cp $OPT FOR_X64_ARM.txt $tmpdir/
+cp $OPT Ventoy2Disk.exe $tmpdir/booPhan.exe
+cp $OPT VentoyPlugson.exe $tmpdir/booPhanPlugson.exe
+cp $OPT VentoyVlnk.exe $tmpdir/booPhanVlnk.exe
+cp $OPT FOR_X64_ARM.txt $tmpdir/PLATFORM_WINDOWS.txt
 mkdir -p $tmpdir/altexe
-cp $OPT Ventoy2Disk_*.exe $tmpdir/altexe/
-cp $OPT VentoyPlugson_*.exe $tmpdir/altexe/
+for arch in X64 ARM ARM64; do
+    if [ -f Ventoy2Disk_${arch}.exe ]; then
+        cp $OPT "Ventoy2Disk_${arch}.exe" "$tmpdir/altexe/booPhan_${arch}.exe"
+    fi
+done
+for arch in X64 ARM ARM64; do
+    if [ -f VentoyPlugson_${arch}.exe ]; then
+        cp $OPT "VentoyPlugson_${arch}.exe" "$tmpdir/altexe/booPhanPlugson_${arch}.exe"
+    fi
+done
 
 
 
@@ -352,12 +368,12 @@ cp $OPT $tmpdir/tool/plugson.tar.xz $tmpdir/ventoy/
 cp $OPT $LANG_DIR/languages.json $tmpdir/ventoy/
 rm -rf $tmpdir/tool
 rm -f $tmpdir/*.sh
-rm -f $tmpdir/VentoyGUI.*
+rm -f $tmpdir/booPhanGUI.*
 rm -rf $tmpdir/WebUI
 rm -f $tmpdir/README
 
 
-zip -r ventoy-${curver}-windows.zip $tmpdir/
+zip -r booPhan-${curver}-windows.zip $tmpdir/
 
 rm -rf $tmpdir
 
@@ -366,9 +382,9 @@ cd ../LiveCDGUI
 sh livecd.sh $1
 cd $CurDir
 
-mv ../LiveCDGUI/ventoy*.iso ./
+mv ../LiveCDGUI/booPhan*.iso "./booPhan-${curver}-livecd.iso"
 
-if [ -e ventoy-${curver}-windows.zip ] && [ -e ventoy-${curver}-linux.tar.gz ]; then
+if [ -e booPhan-${curver}-windows.zip ] && [ -e booPhan-${curver}-linux.tar.gz ]; then
 
     if [ -z "$VENTOY_CERT_KEY" -o -z "$VENTOY_CERT_PEM" ]; then
         echo "[warning]: EFI files are not signed and can only boot when Secure Boot is disabled."
@@ -384,5 +400,5 @@ fi
 
 rm -f log.txt
 rm -f sha256.txt
-sha256sum ventoy-${curver}-* > sha256.txt
+sha256sum booPhan-${curver}-* > sha256.txt
 

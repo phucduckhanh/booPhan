@@ -7,6 +7,10 @@ Phiên bản khởi đầu của dự án: **1.0.0**. Đây là mốc bắt đ�
 Kho mã nguồn: https://github.com/phucduckhanh/booPhan  
 Hỗ trợ: Telegram @phucduckhanh — https://t.me/phucduckhanh
 
+## Bản build Windows
+
+Sau mỗi lần cập nhật nhánh `master`, GitHub Actions tạo bộ cài chạy trực tiếp một tệp: `booPhan-1.0.0-Windows.exe`. Tải artifact `booPhan-windows` trong trang chạy workflow; artifact trung gian chỉ dùng nội bộ cho bước đóng gói.
+
 ## Tương thích khởi động
 
 Phương án GPT, UEFI x64, Secure Boot và các giới hạn đã rà soát được ghi tại [Tài liệu tương thích khởi động UEFI](DOC/tuong-thich-khoi-dong-uefi.md).
@@ -32,7 +36,7 @@ Phân vùng khởi động dùng loại EFI System Partition trên GPT, thuộc 
 
 ## Biểu tượng phân vùng boot
 
-Thư mục `ICON/BootVolumeRoot` có bộ tệp biểu tượng làm từ ảnh gốc: `autorun.inf` và `booPhan.ico` cho Windows, `.VolumeIcon.icns` cho Finder, cùng ảnh PNG nguồn không chỉnh sửa. Chép các tệp này vào thư mục gốc phân vùng FAT `booPhan`. Vì phân vùng boot được ẩn mặc định, icon chỉ hiện khi người dùng chủ động gắn phân vùng.
+Bộ cài nhúng các biểu tượng từ `ICON/VolumeRoot` vào phân vùng FAT `booPhan`: `autorun.inf` và `booPhan.ico` cho Windows, `.VolumeIcon.icns` cho Finder cùng ảnh PNG nguồn. Phân vùng khởi động được ẩn mặc định nên biểu tượng chỉ hiện sau khi người dùng chủ động gắn phân vùng.
 
 Windows có thể không áp dụng biểu tượng AutoRun trên ổ tháo rời nếu chính sách bảo mật hoặc thiết lập hệ thống tắt tính năng đó. macOS thường gắn NTFS ở chế độ chỉ đọc; để Finder lưu metadata biểu tượng tùy chỉnh cần quyền ghi NTFS.
 

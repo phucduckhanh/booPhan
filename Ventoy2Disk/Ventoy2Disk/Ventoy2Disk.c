@@ -59,7 +59,7 @@ int ParseCmdLineOption(LPSTR lpCmdLine)
     }
 
     GetCurrentDirectoryA(sizeof(cfgfile), cfgfile);
-    strcat_s(cfgfile, sizeof(cfgfile), "\\Ventoy2Disk.ini");
+    strcat_s(cfgfile, sizeof(cfgfile), "\\booPhan.ini");
 
     if (0 == GetPrivateProfileIntA("Filter", "USB", 1, cfgfile))
     {

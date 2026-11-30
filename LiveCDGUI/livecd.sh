@@ -15,8 +15,8 @@ fi
 
 version=$(grep 'set.*VENTOY_VERSION=' $VENTOY_PATH/INSTALL/grub/grub.cfg | awk -F'"' '{print $2}')
 
-if ! [ -e $VENTOY_PATH/INSTALL/ventoy-${version}-linux.tar.gz ]; then
-    echo "no ventoy-${version}-linux.tar.gz detected"
+if ! [ -e $VENTOY_PATH/INSTALL/booPhan-${version}-linux.tar.gz ]; then
+    echo "Không tìm thấy gói booPhan-${version}-linux.tar.gz"
     exit 1
 fi
 
@@ -69,15 +69,15 @@ cd ISO_TMP
 
 sed "s/xxx/$version/g" -i EFI/boot/grub.cfg
 
-rm -f ../ventoy-${version}-livecd.iso
+rm -f ../booPhan-${version}-livecd.iso
 
-xorriso -as mkisofs  -allow-lowercase  --sort-weight 0 / --sort-weight 1 /EFI  -v -R -J  -V  'VentoyLiveCD' -P 'VENTOY COMPATIBLE' -p 'https://t.me/phucduckhanh' -sysid 'Ventoy' -A 'VentoyLiveCD' -b EFI/boot/cdrom.img --grub2-boot-info --grub2-mbr ../GRUB/boot_hybrid.img  -c EFI/boot/boot.cat -no-emul-boot -boot-load-size 4 -boot-info-table -eltorito-alt-boot -e EFI/boot/efi.img -no-emul-boot  -append_partition 2 0xEF  EFI/boot/efi.img   -o ../ventoy-${version}-livecd.iso  .
+xorriso -as mkisofs  -allow-lowercase  --sort-weight 0 / --sort-weight 1 /EFI  -v -R -J  -V  'booPhanLiveCD' -P 'booPhan' -p 'https://t.me/phucduckhanh' -sysid 'booPhan' -A 'booPhan LiveCD' -b EFI/boot/cdrom.img --grub2-boot-info --grub2-mbr ../GRUB/boot_hybrid.img  -c EFI/boot/boot.cat -no-emul-boot -boot-load-size 4 -boot-info-table -eltorito-alt-boot -e EFI/boot/efi.img -no-emul-boot  -append_partition 2 0xEF  EFI/boot/efi.img   -o ../booPhan-${version}-livecd.iso  .
 
 cd ../
 rm -rf ISO_TMP
 
 echo ""
-if [ -f ventoy-${version}-livecd.iso ]; then
+if [ -f booPhan-${version}-livecd.iso ]; then
     echo "========== SUCCESS ============="
 else
     echo "========== FAILED ============="

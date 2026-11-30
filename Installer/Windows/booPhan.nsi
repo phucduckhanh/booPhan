@@ -1,0 +1,34 @@
+Unicode true
+Name "booPhan"
+!ifndef VERSION
+  !define VERSION "1.0.0"
+!endif
+!ifndef STAGE_PATH
+  !error "STAGE_PATH must point to the prepared booPhan payload"
+!endif
+!ifndef ICON_PATH
+  !error "ICON_PATH must point to the booPhan icon"
+!endif
+
+OutFile "booPhan-${VERSION}-Windows.exe"
+Icon "${ICON_PATH}"
+RequestExecutionLevel admin
+SilentInstall silent
+ShowInstDetails nevershow
+AutoCloseWindow true
+SetCompressor /SOLID lzma
+SetCompress auto
+
+Section "Launch booPhan"
+  InitPluginsDir
+  SetOutPath "$PLUGINSDIR\booPhan"
+  File /r "${STAGE_PATH}\*"
+  IfFileExists "$PLUGINSDIR\booPhan\booPhan.exe" launch missing
+
+  missing:
+    MessageBox MB_ICONSTOP|MB_OK "Không tìm thấy thành phần chạy booPhan trong gói này. Hãy tải lại tệp cài đặt."
+    Abort
+
+  launch:
+    ExecWait '"$PLUGINSDIR\booPhan\booPhan.exe"'
+SectionEnd

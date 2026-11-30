@@ -2,10 +2,11 @@
 
 hsetroot -fill /usr/share/wallpapers/wallpaper.png
 
-INIFILE=/ventoy/Ventoy2Disk.ini
+INIFILE=/ventoy/booPhan.ini
 
-echo "[Ventoy]"                                 >> $INIFILE
-echo "PartStyle=0"                              >> $INIFILE
+echo "[booPhan]"                                >> $INIFILE
+echo "PartStyle=1"                              >> $INIFILE
+echo "MainPartFs=1"                             >> $INIFILE
 echo "ShowAllDevice=0"                          >> $INIFILE
 
 

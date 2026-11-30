@@ -48,7 +48,7 @@ typedef enum VTOY_FS
 #define VENTOY_FILE_BOOT_IMG    "boot\\boot.img"
 #define VENTOY_FILE_STG1_IMG    "boot\\core.img.xz"
 #define VENTOY_FILE_DISK_IMG    "ventoy\\ventoy.disk.img.xz"
-#define VENTOY_FILE_LOG         "log.txt"
+#define VENTOY_FILE_LOG         "booPhan-InstallerLog.txt"
 #define VENTOY_FILE_VERSION     "ventoy\\version"
 
 #define VENTOY_CLI_LOG          "cli_log.txt"

@@ -4,9 +4,9 @@ Liên hệ và hỗ trợ: Telegram @phucduckhanh (https://t.me/phucduckhanh).
 
 Cài đặt USB trên Linux
 
-Các tệp thực thi hiện giữ tên kỹ thuật tương thích với cấu trúc mã nguồn. Cú pháp cài đặt:
+Cú pháp cài đặt:
 
-    sudo bash Ventoy2Disk.sh { -i | -I | -u } /dev/sdX
+    sudo bash booPhanInstall.sh { -i | -I | -u } /dev/sdX
 
 - `-i`: cài đặt vào USB; dừng nếu thiết bị đã có cấu trúc booPhan.
 - `-I`: cài đặt lại bắt buộc; thao tác này sẽ ghi lại cấu trúc ổ đĩa.
@@ -17,12 +17,12 @@ Các tệp thực thi hiện giữ tên kỹ thuật tương thích với cấu 
 
 Giao diện web cục bộ
 
-Chạy `VentoyWeb.sh`, sau đó mở `http://127.0.0.1:24680`. Cấu hình plugin chạy qua `VentoyPlugson.sh /dev/sdX`, tại `http://127.0.0.1:24681`.
+Chạy `booPhanWeb.sh`, sau đó mở `http://127.0.0.1:24680`. Cấu hình plugin chạy qua `booPhanPlugson.sh /dev/sdX`, tại `http://127.0.0.1:24681`.
 
 Tạo tệp lưu trạng thái
 
-Dùng `CreatePersistentImg.sh` để tạo tệp persistence và `ExtendPersistentImg.sh` để tăng dung lượng. Cú pháp chi tiết có thể xem bằng tùy chọn trợ giúp của từng công cụ.
+Dùng `CreatePersistentImg.sh` để tạo tệp lưu trạng thái và `ExtendPersistentImg.sh` để tăng dung lượng. Cú pháp chi tiết có thể xem bằng tùy chọn trợ giúp của từng công cụ.
 
 Lưu ý
 
-Việc cài đặt sẽ thay đổi bảng phân vùng và có thể xóa dữ liệu trên USB. Hãy sao lưu và kiểm tra đúng thiết bị trước khi chạy. Tên tệp lệnh cũ được giữ nguyên để tương thích với bộ mã nguồn hiện tại; đây là tên kỹ thuật, không phải tên thương hiệu giao diện.
+Việc cài đặt sẽ thay đổi bảng phân vùng và có thể xóa dữ liệu trên USB. Hãy sao lưu và kiểm tra đúng thiết bị trước khi chạy.

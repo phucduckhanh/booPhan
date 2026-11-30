@@ -1,7 +1,7 @@
 #!/bin/bash
 
 print_usage() {    
-    echo 'Usage:  VentoyWeb.sh [ OPTION ]'   
+    echo 'Usage:  booPhanWeb.sh [ OPTION ]'
     echo '  OPTION: (optional)'
     echo '   -H x.x.x.x  http server IP address (default is 127.0.0.1)'
     echo '   -p PORT     http server PORT (default is 24680)'
@@ -22,6 +22,7 @@ if [ $uid -ne 0 ]; then
 fi
 
 OLDDIR=$(pwd)
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 if uname -m | grep -E -q 'aarch64|arm64'; then
     TOOLDIR=aarch64
@@ -34,8 +35,8 @@ else
 fi
 
 if [ ! -f ./tool/$TOOLDIR/V2DServer ]; then
-    if [ -f ${0%VentoyWeb.sh}/tool/$TOOLDIR/V2DServer ]; then
-        cd ${0%VentoyWeb.sh}
+    if [ -f "$SCRIPT_DIR/tool/$TOOLDIR/V2DServer" ]; then
+        cd "$SCRIPT_DIR"
     fi
 fi
 
@@ -43,7 +44,7 @@ PATH=./tool/$TOOLDIR:$PATH
 
 if [ ! -f ./boot/boot.img ]; then
     if [ -d ./grub ]; then
-        echo "Don't run VentoyWeb.sh here, please download the released install package, and run the script in it."
+        echo "Không chạy booPhanWeb.sh tại đây; hãy dùng tệp trong gói cài booPhan."
     else
         echo "Current directory is $PWD"
         echo "Please run under the correct directory!" 

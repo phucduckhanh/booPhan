@@ -1,8 +1,9 @@
 #!/bin/sh
 
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 if ! [ -f ./tool/ventoy_lib.sh ]; then
-    if [ -f ${0%Ventoy2Disk.sh}/tool/ventoy_lib.sh ]; then
-        cd ${0%Ventoy2Disk.sh}    
+    if [ -f "$SCRIPT_DIR/tool/ventoy_lib.sh" ]; then
+        cd "$SCRIPT_DIR"
     fi
 fi
 
@@ -40,11 +41,11 @@ if ! [ -f ./boot/boot.img ]; then
     exit 1
 fi
 
-echo "############# Ventoy2Disk $* [$TOOLDIR] ################" >> ./log.txt
-date >> ./log.txt
+echo "############# booPhan installer $* [$TOOLDIR] ################" >> ./booPhan-InstallerLog.txt
+date >> ./booPhan-InstallerLog.txt
 
 #decompress tool
-echo "decompress tools" >> ./log.txt
+echo "decompress tools" >> ./booPhan-InstallerLog.txt
 cd ./tool/$TOOLDIR
 
 ls *.xz > /dev/null 2>&1

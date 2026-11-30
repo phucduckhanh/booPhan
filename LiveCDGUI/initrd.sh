@@ -9,12 +9,12 @@ fi
 
 version=$(grep 'set.*VENTOY_VERSION=' $VENTOY_PATH/INSTALL/grub/grub.cfg | awk -F'"' '{print $2}')
 
-if ! [ -e $VENTOY_PATH/INSTALL/ventoy-${version}-linux.tar.gz ]; then
-    echo "no ventoy-${version}-linux.tar.gz detected"
+if ! [ -e $VENTOY_PATH/INSTALL/booPhan-${version}-linux.tar.gz ]; then
+    echo "Không tìm thấy gói booPhan-${version}-linux.tar.gz"
     exit 1
 fi
 
-echo "Ventoy LiveCD GUI $version"
+echo "booPhan LiveCD GUI $version"
 
 [ -d _INITRD_ ] && rm -rf _INITRD_
 mkdir _INITRD_
@@ -31,8 +31,8 @@ chmod -R 777 ./VTOY
 
 
 mkdir ventoy
-tar -xf $VENTOY_PATH/INSTALL/ventoy-${version}-linux.tar.gz -C .
-mv ./ventoy-${version}  ./ventoy/ventoy
+tar -xf $VENTOY_PATH/INSTALL/booPhan-${version}-linux.tar.gz -C .
+mv ./booPhan-${version}  ./ventoy/ventoy
 chmod -R 777 ./ventoy
 mksquashfs ventoy ventoy.xzm  -comp xz 
 rm -rf ./ventoy

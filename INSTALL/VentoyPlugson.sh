@@ -3,7 +3,7 @@
 . ./tool/ventoy_lib.sh
 
 print_usage() {    
-    echo 'Usage:  sudo bash VentoyPlugson.sh [OPTION] /dev/sdX'
+    echo 'Usage:  sudo bash booPhanPlugson.sh [OPTION] /dev/sdX'
     echo '  OPTION: (optional)'
     echo '   -H x.x.x.x  http server IP address (default is 127.0.0.1)'
     echo '   -P PORT     http server PORT (default is 24681)'
@@ -49,10 +49,10 @@ if ! [ -f "$OLDDIR/tool/plugson.tar.xz" ]; then
     exit 1
 fi
 
-echo "############# VentoyPlugson $* [$TOOLDIR] ################" >> ./VentoyPlugson.log
-date >> ./VentoyPlugson.log
+echo "############# booPhan Plugson $* [$TOOLDIR] ################" >> ./booPhan-PlugsonLog.txt
+date >> ./booPhan-PlugsonLog.txt
 
-echo "decompress tools" >> ./VentoyPlugson.log
+echo "decompress tools" >> ./booPhan-PlugsonLog.txt
 cd ./tool/$TOOLDIR
 
 ls *.xz > /dev/null 2>&1
@@ -60,7 +60,7 @@ if [ $? -eq 0 ]; then
     [ -f ./xzcat ] && chmod +x ./xzcat
 
     for file in $(ls *.xz); do
-        echo "decompress $file" >> ./VentoyPlugson.log
+        echo "decompress $file" >> ./booPhan-PlugsonLog.txt
         xzcat $file > ${file%.xz}
         [ -f ./${file%.xz} ] && chmod +x ./${file%.xz}
         [ -f ./$file ] && rm -f ./$file

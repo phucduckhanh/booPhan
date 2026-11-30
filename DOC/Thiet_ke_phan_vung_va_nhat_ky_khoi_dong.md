@@ -44,13 +44,13 @@ Giới hạn quan trọng: việc ghi bắt đầu khi ứng dụng EFI booPhan 
 
 ## Biểu tượng volume
 
-Thư mục `ICON/VolumeRoot` chứa các tệp biểu tượng dùng chung:
+Bộ cài chép các biểu tượng trong `ICON/VolumeRoot` vào ảnh FAT của phân vùng khởi động:
 
 - `autorun.inf` và `booPhan.ico` cho Windows.
 - `.VolumeIcon.icns` cho Finder trên macOS.
 - `booPhan.png` là ảnh nguồn.
 
-Chép các tệp này vào thư mục gốc volume `ファン`. Windows có thể ẩn hoặc bỏ qua biểu tượng AutoRun trên ổ tháo rời theo thiết lập bảo mật. macOS mặc định chỉ đọc NTFS; muốn ghi metadata biểu tượng Finder lên volume NTFS cần có trình điều khiển NTFS có hỗ trợ ghi. Nếu không có quyền ghi, macOS vẫn đọc được tệp nhưng không thể lưu biểu tượng tùy chỉnh vào volume.
+Biểu tượng chỉ hiện sau khi phân vùng khởi động được gắn. Windows có thể ẩn hoặc bỏ qua biểu tượng AutoRun trên ổ tháo rời theo thiết lập bảo mật. macOS cũng có thể không tự gắn phân vùng EFI; người dùng phải chủ động gắn phân vùng để Finder đọc biểu tượng.
 
 ## Giới hạn tương thích
 
