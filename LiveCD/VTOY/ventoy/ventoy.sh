@@ -117,13 +117,13 @@ ventoy_configuration() {
         if [ -f /secureboot.txt ]; then
             SECURE=$(cat /secureboot.txt)
         else
-            SECURE=Disable
+            SECURE=Enable
         fi
     
         if [ -f /partstyle.txt ]; then
             STYLE=$(cat /partstyle.txt)
         else
-            STYLE=MBR
+            STYLE=GPT
         fi
     
         echo ""

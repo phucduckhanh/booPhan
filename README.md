@@ -18,6 +18,8 @@ Phương án GPT, UEFI x64, Secure Boot và các giới hạn đã rà soát đ�
 
 Bộ cài Linux cần có lệnh `mkfs.ntfs` để tạo phân vùng dữ liệu NTFS. Nếu thiếu công cụ này, quá trình cài đặt sẽ dừng và báo lỗi. Phân vùng khởi động vẫn dùng tên kỹ thuật trong bảng GPT để tương thích với quy trình nhận diện hiện có; nhãn volume hiển thị là `booPhan`.
 
+Mã nguồn bộ cài chọn GPT cho lượt cài mới; người dùng vẫn có thể chọn MBR để dùng với máy Legacy/CSM cũ. Cấu hình MBR đã lưu từ trước vẫn được giữ. GPT là mặc định hướng tới iMac Intel và máy UEFI hiện đại; khả năng Legacy trên từng máy cần được kiểm tra riêng.
+
 ## Nhật ký khởi động
 
 Bộ nạp ghi các mốc UEFI vào tệp `booPhan-BootLog.txt` ở thư mục gốc phân vùng khởi động. Nhật ký giúp xác định bước cuối cùng đã hoàn thành trước khi máy bị treo. Máy treo cứng trước khi ghi hoặc đồng bộ tệp có thể không để lại mã lỗi cuối cùng.

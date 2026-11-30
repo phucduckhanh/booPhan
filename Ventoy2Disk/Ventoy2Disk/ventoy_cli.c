@@ -175,7 +175,7 @@ static int CLI_CheckParam(int argc, char** argv, PHY_DRIVE_INFO* pDrvInfo, CLI_C
     int op = -1;
     char* opt = NULL;
     int PhyDrive = -1;
-    int PartStyle = 0;
+    int PartStyle = 1;
     int ReserveMB = 0;
     BOOL USBCheck = TRUE;
     BOOL NonDest = FALSE;
@@ -197,6 +197,10 @@ static int CLI_CheckParam(int argc, char** argv, PHY_DRIVE_INFO* pDrvInfo, CLI_C
         else if (_stricmp(opt, "/GPT") == 0)
         {
             PartStyle = 1;
+        }
+        else if (_stricmp(opt, "/MBR") == 0)
+        {
+            PartStyle = 0;
         }
         else if (_stricmp(opt, "/NoSB") == 0)
         {
@@ -455,7 +459,7 @@ PHY_DRIVE_INFO* CLI_PhyDrvInfo(void)
 }
 
 /*
- * Ventoy2Disk.exe VTOYCLI  { /I | /U }  { /Drive:F: | /PhyDrive:1 }  /GPT  /NoSB  /R:4096 /NoUSBCheck
+ * Ventoy2Disk.exe VTOYCLI  { /I | /U }  { /Drive:F: | /PhyDrive:1 }  {/GPT | /MBR}  /NoSB  /R:4096 /NoUSBCheck
  * 
  */
 int VentoyCLIMain(int argc, char** argv)

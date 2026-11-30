@@ -14,13 +14,13 @@ Tài liệu này xác định cấu hình hợp lý để hướng tới iMac In
 
 **Lý do chọn GPT:** iMac Intel và PC UEFI hiện đại phù hợp với GPT/ESP; GPT cũng không bị giới hạn bốn phân vùng chính và giới hạn dung lượng 2 TiB của MBR. UEFI có thể xử lý thiết bị theo GPT hoặc MBR, nhưng firmware và hệ điều hành đích có khác biệt triển khai. GPT là cấu hình mặc định phù hợp hơn cho USB đa dụng hướng tới UEFI; MBR vẫn nên được giữ như một chế độ cài riêng cho máy BIOS/CSM cũ. Không nên tạo hybrid MBR như cách “bao phủ mọi máy” vì làm cấu trúc đĩa khó dự đoán và khó bảo trì.
 
-**Tình trạng mã nguồn hiện tại:** tiện ích cài đặt đang mặc định `PartStyle=0` (MBR) nếu chưa có cấu hình đã lưu; mã nguồn cũng có nhánh GPT và đánh dấu phân vùng khởi động GPT là EFI System Partition. Vì vậy đề xuất GPT mặc định là thay đổi cần làm và kiểm thử, chưa phải hành vi mặc định hiện tại.
+**Tình trạng mã nguồn sau thay đổi:** cấu hình mới của bộ cài Windows GUI/CLI, Linux GUI/CLI và môi trường LiveCD mặc định GPT; người dùng vẫn chọn được MBR cho Legacy/CSM. Hồ sơ cấu hình cũ đã lưu MBR tiếp tục được tôn trọng. Các nhánh cài đặt GPT có ESP; phải biên dịch lại bộ cài và xác nhận trên thiết bị thật trước khi phát hành.
 
 ## Secure Boot: tình trạng cần xử lý trước khi tuyên bố hỗ trợ máy mới
 
 Secure Boot xác thực chữ ký của từng EFI trước khi chạy; đây không phải lựa chọn bảng phân vùng. Bật hỗ trợ Secure Boot trong bộ cài booPhan không đồng nghĩa với việc mọi bo mạch chủ đều tin chuỗi ký số đó, cũng không làm Secure Boot của firmware tự bật/tắt.
 
-Đã kiểm tra chữ ký PE của `INSTALL/EFI/BOOT/BOOTX64.EFI` trong repo: đây là shim có chứng thư phát hành Microsoft với issuer **Microsoft Corporation UEFI CA 2011**. Microsoft thông báo quy trình ký UEFI chuyển sang các CA 2023 từ ngày 26/06/2026. Theo hướng dẫn Microsoft, shim chỉ ký bởi CA 2011 không khởi động được trên thiết bị chỉ tin CA 2023; chiều ngược lại cũng vậy nếu firmware chỉ tin CA 2011. Một số firmware tin cả hai, nhưng không thể giả định điều đó cho mọi bo mạch chủ mới.
+Đã kiểm tra chữ ký PE của `INSTALL/EFI/BOOT/BOOTX64.EFI` trong repo: đây là shim có chứng thư phát hành Microsoft với issuer **Microsoft Corporation UEFI CA 2011**. Microsoft thông báo quy trình ký UEFI chuyển sang các CA 2023 từ ngày 26/06/2026. Theo hướng dẫn Microsoft, shim chỉ ký bởi CA 2011 không khởi động được trên thiết bị chỉ tin CA 2023; chiều ngược lại cũng vậy nếu firmware chỉ tin CA 2011. Một số firmware tin cả hai, nhưng không thể giả định điều đó cho mọi bo mạch chủ mới. Mã nguồn installer hiện đặt hỗ trợ Secure Boot bật mặc định; điều đó không khắc phục khác biệt CA nói trên.
 
 Do đó, trạng thái hiện tại **chưa đủ cơ sở để cam kết Secure Boot hoạt động trên mọi PC mới**. Cần có bộ nạp được ký qua quy trình tin cậy phù hợp với CA 2023, kiểm tra việc duy trì tương thích với máy chỉ có CA 2011, cập nhật các thành phần bị thu hồi trong DBX/SBAT, rồi thử trên firmware thật. Không thể khắc phục chênh lệch CA bằng cách tự ký EFI bằng khóa của dự án: firmware không có khóa công khai đó trong cơ sở tin cậy.
 

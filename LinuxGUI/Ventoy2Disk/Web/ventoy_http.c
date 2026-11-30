@@ -46,7 +46,7 @@ static int g_pub_out_max = 0;
 
 static pthread_mutex_t g_api_mutex;
 static char g_cur_language[128];
-static int  g_cur_part_style = 0;
+static int  g_cur_part_style = 1;
 static int  g_cur_show_all = 0;
 static char g_cur_server_token[64];
 static struct mg_context *g_ventoy_http_ctx = NULL;
