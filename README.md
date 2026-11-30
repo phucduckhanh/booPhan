@@ -15,11 +15,11 @@ Bộ cài Linux cần có lệnh `mkfs.ntfs` để tạo phân vùng dữ liệu
 
 Bộ nạp ghi các mốc UEFI vào tệp `booPhan-BootLog.txt` ở thư mục gốc phân vùng khởi động. Nhật ký giúp xác định bước cuối cùng đã hoàn thành trước khi máy bị treo. Máy treo cứng trước khi ghi hoặc đồng bộ tệp có thể không để lại mã lỗi cuối cùng.
 
-Windows thường ẩn phân vùng khởi động. Có thể gán ký tự ổ đĩa tạm thời bằng DiskPart để đọc tệp nhật ký; cần chọn đúng USB và phân vùng FAT trước khi gán. Không định dạng hoặc xóa phân vùng này.
+Phân vùng khởi động dùng loại EFI System Partition trên GPT, thuộc tính không tự cấp ký tự ổ đĩa và mã EFI `0xEF` trên MBR để Windows và macOS không tự hiện nó như một ổ dữ liệu. Có thể chủ động gắn phân vùng để đọc tệp nhật ký; khi volume đang bị ẩn/chưa gắn, icon volume cũng không hiển thị. Cần chọn đúng USB và phân vùng FAT trước khi gắn. Không định dạng hoặc xóa phân vùng này.
 
-## Biểu tượng ổ dữ liệu
+## Biểu tượng phân vùng boot
 
-Thư mục `ICON/VolumeRoot` có bộ tệp biểu tượng theo ảnh đã chọn: `autorun.inf` và `booPhan.ico` cho Windows, `.VolumeIcon.icns` cho Finder, cùng ảnh PNG nguồn. Chép các tệp này vào thư mục gốc phân vùng `ファン`.
+Thư mục `ICON/BootVolumeRoot` có bộ tệp biểu tượng làm từ ảnh gốc: `autorun.inf` và `booPhan.ico` cho Windows, `.VolumeIcon.icns` cho Finder, cùng ảnh PNG nguồn không chỉnh sửa. Chép các tệp này vào thư mục gốc phân vùng FAT `booPhan`. Vì phân vùng boot được ẩn mặc định, icon chỉ hiện khi người dùng chủ động gắn phân vùng.
 
 Windows có thể không áp dụng biểu tượng AutoRun trên ổ tháo rời nếu chính sách bảo mật hoặc thiết lập hệ thống tắt tính năng đó. macOS thường gắn NTFS ở chế độ chỉ đọc; để Finder lưu metadata biểu tượng tùy chỉnh cần quyền ghi NTFS.
 
