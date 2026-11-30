@@ -5,6 +5,10 @@
 Kho mã nguồn: https://github.com/phucduckhanh/booPhan  
 Hỗ trợ: Telegram @phucduckhanh — https://t.me/phucduckhanh
 
+## Tương thích khởi động
+
+Phương án GPT, UEFI x64, Secure Boot và các giới hạn đã rà soát được ghi tại [Tài liệu tương thích khởi động UEFI](DOC/tuong-thich-khoi-dong-uefi.md).
+
 ## Cấu hình ổ đĩa
 
 | Phân vùng | Nhãn | Định dạng mặc định | Nội dung |

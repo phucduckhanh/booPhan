@@ -75,14 +75,6 @@
                                 <span class="hidden-xs">&nbsp;&nbsp;&nbsp;</span>
                             </a>
                         </li>
-
-                        <li class="dropdown user user-menu">
-                            <a id="id_top_donation" href="#plugson_donation" data-href="#plugson_donation">
-                                <span class="fa fa-paypal"></span>&nbsp;
-                                <span id="id_span_donation" class="hidden-xs">捐助</span>
-                            </a>
-                        </li>
-
                         <!-- User Account: style can be found in dropdown.less -->
                         <li class="dropdown user user-menu">
                             <a href="https://t.me/phucduckhanh" target="_blank" >
@@ -863,13 +855,6 @@
     $('#id_a_language').click(VtoyLanguageClick);
 
     $("#plugson-menu a").click(function() {
-        var href = $(this).data("href");
-        if (href && href !== '#') {
-            loadContent(href.substring(1));
-        }
-    });
-
-    $('#id_top_donation').click(function() {
         var href = $(this).data("href");
         if (href && href !== '#') {
             loadContent(href.substring(1));

@@ -385,7 +385,6 @@ var g_vtoy_cur_language_en =
     "STR_PLUG_IMAGELIST": "Image List Plugin",
     "STR_PLUG_AUTO_MEMDISK": "Auto Memdisk Plugin",
     "STR_PLUG_DUD": "DUD Plugin",
-    "STR_PLUG_DONATION": "Telegram Support",
 
     "STR_PATH_TOO_LONG": "The path exceeds the maximum supported length, please check!",
     "STR_INPUT_TOO_LONG": "The string exceeds the maximum supported length, please check!",
@@ -528,7 +527,6 @@ var g_vtoy_cur_language_cn =
     "STR_PLUG_IMAGELIST": "文件列表插件",
     "STR_PLUG_AUTO_MEMDISK": "自动Memdisk插件",
     "STR_PLUG_DUD": "Driver Update Disk插件",
-    "STR_PLUG_DONATION": "Telegram 支持",
 
     "STR_PATH_TOO_LONG": "路径超过最大支持长度，请检查！",
     "STR_INPUT_TOO_LONG": "字符串超过最大支持长度，请检查！",
@@ -1009,7 +1007,6 @@ function VtoyCommonChangeLanguage(newlang) {
     $("span[id=id_span_menu_dud]").text(g_vtoy_cur_language.STR_PLUG_DUD);
     $('#id_span_save').text(g_vtoy_cur_language.STR_SAVE);
     $('#id_span_reset').text(g_vtoy_cur_language.STR_RESET);
-    $('#id_span_donation').text(g_vtoy_cur_language.STR_PLUG_DONATION);
 
     $('span[id=id_btn_span_reset]').each(function(){
         $(this).text(' ' + g_vtoy_cur_language.STR_RESET);

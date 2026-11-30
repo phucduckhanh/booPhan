@@ -59,7 +59,7 @@
         "STR_PART_FS":"نظام الملفات",
         "STR_PART_CLUSTER":"حجم الكتلة",
         "STR_PART_CLUSTER_DEFAULT":"القيمة الافتراضية للنظام",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -124,7 +124,7 @@
         "STR_PART_FS": "فائل سسٹم",
         "STR_PART_CLUSTER": "کلسٹر سائز",
         "STR_PART_CLUSTER_DEFAULT": "سسٹم کا ڈیفالٹ ویلیو",
-        "STR_DONATE": "Telegram",
+        "STR_DONATE": "",
         "STR_4KN_UNSUPPORTED": "فی الحال وینٹوی 4K نیٹو ڈیوائسز کو سپورٹ نہیں کرتا۔",
         
         "STRXXX": ""
@@ -189,7 +189,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -254,7 +254,7 @@
         "STR_PART_FS":"파일 시스템",
         "STR_PART_CLUSTER":"클러스터 크기",
         "STR_PART_CLUSTER_DEFAULT":"시스템 기본값",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"현재 booPhan는 네이티브 4K 섹터의 디스크를 지원하지 않습니다.",
         
         "STRXXX":""
@@ -319,7 +319,7 @@
         "STR_PART_FS":"文件系统",
         "STR_PART_CLUSTER":"簇大小",
         "STR_PART_CLUSTER_DEFAULT":"系统默认值",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"目前 booPhan 不支持原生 4K 扇区的磁盘。",
         
         "STRXXX":""
@@ -384,7 +384,7 @@
         "STR_PART_FS":"Fil System",
         "STR_PART_CLUSTER":"Klynge størrelse",
         "STR_PART_CLUSTER_DEFAULT":"System Standard Værdi",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -449,7 +449,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -514,7 +514,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX": ""
@@ -579,7 +579,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -644,7 +644,7 @@
         "STR_PART_FS":"System plików",
         "STR_PART_CLUSTER":"Wielkość klastra",
         "STR_PART_CLUSTER_DEFAULT":"Wartość domyślna systemu",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Obecnie booPhan nie obsługuje urządzeń o fizycznym rozmiarze sektora 4K.",
         
         "STRXXX":""
@@ -709,7 +709,7 @@
         "STR_PART_FS":"Sistema de Arquivos",
         "STR_PART_CLUSTER":"Tamanho do Cluster",
         "STR_PART_CLUSTER_DEFAULT":"Valor Padrão do Sistema",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Atualmente o booPhan não suporta dispositivos 4K nativos.",
         
         "STRXXX":""
@@ -774,7 +774,7 @@
         "STR_PART_FS":"Datotečni sistem",
         "STR_PART_CLUSTER":"Velikost gruče",
         "STR_PART_CLUSTER_DEFAULT":"Privzeta sistemska vrednost",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Trenutno booPhan ne podpira naprav z ločljivostjo 4K.",
         
         "STRXXX":""
@@ -839,7 +839,7 @@
         "STR_PART_FS":"Dosya Sistemi",
         "STR_PART_CLUSTER":"Sektör Boyutu",
         "STR_PART_CLUSTER_DEFAULT":"Sistem varsayılan değeri",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Diskiniz 4K(4096byte) sektör yapısına sahip.booPhan, 4K sektör yapısına sahip cihazlara şu anda destek vermemektedir.",
         
         "STRXXX":""
@@ -904,7 +904,7 @@
         "STR_PART_FS":"Dateisystem",
         "STR_PART_CLUSTER":"Clustergröße",
         "STR_PART_CLUSTER_DEFAULT":"Systemstandardwert",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"booPhan unterstützt derzeit keine nativen 4K-Geräte.",
         
         "STRXXX":""
@@ -969,7 +969,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -1034,7 +1034,7 @@
         "STR_PART_FS":"Système de fichiers",
         "STR_PART_CLUSTER":"Taille de cluster",
         "STR_PART_CLUSTER_DEFAULT":"Valeur par défaut du système",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Actuellement, booPhan ne prend pas en charge les appareils natifs 4K.",
         
         "STRXXX":""
@@ -1099,7 +1099,7 @@
         "STR_PART_FS":"Souborový systém",
         "STR_PART_CLUSTER":"Velikost clusteru",
         "STR_PART_CLUSTER_DEFAULT":"Výchozí hodnota systému",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -1163,7 +1163,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -1228,7 +1228,7 @@
         "STR_PART_FS":"Sistema de archivos",
         "STR_PART_CLUSTER":"Tamaño del clúster",
         "STR_PART_CLUSTER_DEFAULT":"Valor predeterminado del sistema",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Actualmente booPhan no es compatible con dispositivos nativos 4K.",
         
         "STRXXX":""
@@ -1293,7 +1293,7 @@
         "STR_PART_FS":"Sistema de archivos",
         "STR_PART_CLUSTER":"Tamaño de cluster",
         "STR_PART_CLUSTER_DEFAULT":"Valor predeterminado del sistema",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -1358,7 +1358,7 @@
         "STR_PART_FS":"Тип:",
         "STR_PART_CLUSTER":"Размер кластера:",
         "STR_PART_CLUSTER_DEFAULT":"Системное значение по умолчанию",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"В настоящее время booPhan не поддерживает родные устройства 4K.",
         
         "STRXXX":""
@@ -1423,7 +1423,7 @@
         "STR_PART_FS":"ফাইল সিস্টেম",
         "STR_PART_CLUSTER":"ক্লাস্টারের আকার",
         "STR_PART_CLUSTER_DEFAULT":"সিস্টেমের ডিফল্ট মান",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"বর্তমানে booPhan 4K নেটিভ ডিভাইস সমর্থন করে না।",
         
         "STRXXX":""
@@ -1488,7 +1488,7 @@
         "STR_PART_FS":"फाइल सिस्टम",
         "STR_PART_CLUSTER":"क्लस्टर साइज",
         "STR_PART_CLUSTER_DEFAULT":"सिस्टम डिफ़ॉल्ट मान",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"वर्तमान में booPhan 4K नेटिव डिवाइस को सपोर्ट नहीं करता है।",
         
         "STRXXX":""
@@ -1553,7 +1553,7 @@
         "STR_PART_FS":"Bestandssysteem",
         "STR_PART_CLUSTER":"Clustergrootte",
         "STR_PART_CLUSTER_DEFAULT":"Standaardwaarde systeem",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -1618,7 +1618,7 @@
         "STR_PART_FS":"Sistemul de fișiere",
         "STR_PART_CLUSTER":"Dimensiunea clusterului",
         "STR_PART_CLUSTER_DEFAULT":"Valoarea implicită a sistemului",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Momentan, booPhan nu suporta dispozitive native 4k.",
         
         "STRXXX":""
@@ -1683,7 +1683,7 @@
         "STR_PART_FS":"ファイルシステム",
         "STR_PART_CLUSTER":"クラスタサイズ",
         "STR_PART_CLUSTER_DEFAULT":"システムの既定値",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"現在、booPhanは4Kネイティブデバイスをサポートしていません。",
         
         "STRXXX":""
@@ -1748,7 +1748,7 @@
         "STR_PART_FS":"File system",
         "STR_PART_CLUSTER":"Dimensione cluster",
         "STR_PART_CLUSTER_DEFAULT":"Valore predefinito sistema",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Attualmente booPhan non supporta dispositivi nativi 4K.",
         
         "STRXXX":""
@@ -1813,7 +1813,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -1878,7 +1878,7 @@
         "STR_PART_FS":"Fájlrendszer",
         "STR_PART_CLUSTER":"Klaszter méret",
         "STR_PART_CLUSTER_DEFAULT":"Rendszer alapérték",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Jelenleg a booPhan nem támogat natív 4K eszközt.",
         
         "STRXXX":""
@@ -1943,7 +1943,7 @@
         "STR_PART_FS":"檔案系統",
         "STR_PART_CLUSTER":"磁區單位大小",
         "STR_PART_CLUSTER_DEFAULT":"系統預設值",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"目前 booPhan 不支援單位磁區格式為4K的硬碟。",
         
         "STRXXX":""
@@ -2008,7 +2008,7 @@
         "STR_PART_FS":"Datotoečni sistem",
         "STR_PART_CLUSTER":"Veličina klastera",
         "STR_PART_CLUSTER_DEFAULT":"Podrazumevana sistemska vrednost",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"booPhan trenutno ne podržava 4K izvorne uređaje.",
         
         "STRXXX":""
@@ -2073,7 +2073,7 @@
         "STR_PART_FS":"Датотечни систем",
         "STR_PART_CLUSTER":"Величина кластера",
         "STR_PART_CLUSTER_DEFAULT":"Подразумевана системска вредност",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"booPhan тренутно не подржава 4К изворне уређаје.",
         
         "STRXXX":""
@@ -2138,7 +2138,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -2203,7 +2203,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -2268,7 +2268,7 @@
         "STR_PART_FS":"Hệ thống tập tin",
         "STR_PART_CLUSTER":"Kích thước Cluster",
         "STR_PART_CLUSTER_DEFAULT":"Theo giá trị mặc định của hệ thống",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Hiện tại booPhan không hỗ trợ các thiết bị 4K native.",
         
         "STRXXX":""
@@ -2333,7 +2333,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -2398,7 +2398,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -2463,7 +2463,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -2528,7 +2528,7 @@
         "STR_PART_FS":"Sistema de ficheiros",
         "STR_PART_CLUSTER":"Tamanho do cluster",
         "STR_PART_CLUSTER_DEFAULT":"Valor predefinido do sistema",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Atualmente, o booPhan não é compatível com dispositivos nativos 4K.",
         
         "STRXXX":""
@@ -2593,7 +2593,7 @@
         "STR_PART_FS":"Sistem Berkas",
         "STR_PART_CLUSTER":"Ukuran Kluster",
         "STR_PART_CLUSTER_DEFAULT":"Nilai Standar Sistem",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Saat ini booPhan tidak mendukung perangkat 4K yang asli.",
         
         "STRXXX":""
@@ -2658,7 +2658,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -2723,7 +2723,7 @@
         "STR_PART_FS":"Файлова система",
         "STR_PART_CLUSTER":"Розмір кластера",
         "STR_PART_CLUSTER_DEFAULT":"Системне значення за умовчанням",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Наразі booPhan не підтримує рідні пристрої 4K.",
         
         "STRXXX":""
@@ -2788,7 +2788,7 @@
         "STR_PART_FS":"Σύστημα αρχείων",
         "STR_PART_CLUSTER":"Μέγεθος συμπλέγματος",
         "STR_PART_CLUSTER_DEFAULT":"Προεπιλεγμένη τιμή συστήματος",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Επί του παρόντος, το booPhan δεν υποστηρίζει εγγενείς συσκευές 4K.",
         
         "STRXXX":""
@@ -2854,7 +2854,7 @@
         "STR_PART_FS":"Filsystem",
         "STR_PART_CLUSTER":"Klusterstorlek",
         "STR_PART_CLUSTER_DEFAULT":"Systemets standardvärde",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"För närvarande stöder inte booPhan 4K-enheter.",
         
         "STRXXX":""
@@ -2919,7 +2919,7 @@
         "STR_PART_FS":"Файлова система",
         "STR_PART_CLUSTER":"Размер на клъстера",
         "STR_PART_CLUSTER_DEFAULT":"По подразбиране от системата",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"За момента booPhan не поддържа устройства с клъстери, чиито размери са 4КБ.",
         
         "STRXXX":""
@@ -2984,7 +2984,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -3049,7 +3049,7 @@
         "STR_PART_FS":"Tiedostojärjestelmä",
         "STR_PART_CLUSTER":"Klusterin koko",
         "STR_PART_CLUSTER_DEFAULT":"Järjestelmän oletusarvo",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Tällä hetkellä booPhan ei tue 4K laitteita.",
         
         "STRXXX":""
@@ -3114,7 +3114,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -3179,7 +3179,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -3245,7 +3245,7 @@
         "STR_PART_FS":"File System",
         "STR_PART_CLUSTER":"Cluster Size",
         "STR_PART_CLUSTER_DEFAULT":"System Default Value",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Currently booPhan does not support 4K native devices.",
         
         "STRXXX":""
@@ -3310,7 +3310,7 @@
         "STR_PART_FS":"கோப்பு முறைமை",
         "STR_PART_CLUSTER":"கொத்து அளவு",
         "STR_PART_CLUSTER_DEFAULT":"கணினி இயல்புநிலை மதிப்பு",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"தற்போது, வெண்டோய் 4K சொந்த சாதனங்களை ஆதரிக்கவில்லை.",
         
         "STRXXX":""
@@ -3375,7 +3375,7 @@
         "STR_PART_FS":"Файлавая сістэма",
         "STR_PART_CLUSTER":"Памер кластара",
         "STR_PART_CLUSTER_DEFAULT":"Сістэмнае значэнне па змаўчанні",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"Зараз booPhan не падтрымлівае ўласныя прылады 4K.",
         
         "STRXXX":""
@@ -3440,7 +3440,7 @@
         "STR_PART_FS":"ഫയൽ സിസ്റ്റം",
         "STR_PART_CLUSTER":"ക്ലസ്റ്റർ വലുപ്പം",
         "STR_PART_CLUSTER_DEFAULT":"സിസ്റ്റം ഡിഫോൾട്ട് മൂല്യം",
-        "STR_DONATE":"Telegram",
+        "STR_DONATE":"",
         "STR_4KN_UNSUPPORTED":"നിലവിൽ വെൻ്റോയ് 4K നേറ്റീവ് ഉപകരണങ്ങളെ പിന്തുണയ്ക്കുന്നില്ല.",
     
         "STRXXX":""
