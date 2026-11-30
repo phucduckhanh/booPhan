@@ -116,6 +116,60 @@ VOID EFIAPI VtoyDebug(IN CONST CHAR8  *Format, ...)
     gST->ConOut->OutputString(gST->ConOut, Buffer);
 }
 
+/* Best-effort persistent markers on the existing FAT boot volume. */
+STATIC VOID ventoy_write_boot_log(IN EFI_HANDLE ImageHandle, IN CONST CHAR16 *Marker)
+{
+    EFI_STATUS Status;
+    EFI_LOADED_IMAGE_PROTOCOL *LoadedImage = NULL;
+    EFI_SIMPLE_FILE_SYSTEM_PROTOCOL *BootFs = NULL;
+    EFI_FILE_PROTOCOL *Root = NULL;
+    EFI_FILE_PROTOCOL *LogFile = NULL;
+    UINTN Size;
+    CHAR16 NewLine[] = L"\r\n";
+
+    if (Marker == NULL)
+    {
+        return;
+    }
+
+    Status = gBS->HandleProtocol(ImageHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&LoadedImage);
+    if (EFI_ERROR(Status) || LoadedImage == NULL)
+    {
+        return;
+    }
+
+    Status = gBS->HandleProtocol(LoadedImage->DeviceHandle, &gEfiSimpleFileSystemProtocolGuid, (VOID **)&BootFs);
+    if (EFI_ERROR(Status) || BootFs == NULL)
+    {
+        return;
+    }
+
+    Status = BootFs->OpenVolume(BootFs, &Root);
+    if (EFI_ERROR(Status) || Root == NULL)
+    {
+        return;
+    }
+
+    Status = Root->Open(Root, &LogFile, L"\\booPhan-BootLog.txt",
+                        EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE | EFI_FILE_MODE_CREATE,
+                        EFI_FILE_ARCHIVE);
+    if (!EFI_ERROR(Status) && LogFile != NULL)
+    {
+        Status = LogFile->SetPosition(LogFile, (UINT64)-1);
+        if (!EFI_ERROR(Status))
+        {
+            Size = StrSize(Marker) - sizeof(CHAR16);
+            LogFile->Write(LogFile, &Size, (VOID *)Marker);
+            Size = sizeof(NewLine) - sizeof(CHAR16);
+            LogFile->Write(LogFile, &Size, NewLine);
+            LogFile->Flush(LogFile);
+        }
+        LogFile->Close(LogFile);
+    }
+
+    Root->Close(Root);
+}
+
 VOID EFIAPI ventoy_clear_input(VOID)
 {
     EFI_INPUT_KEY Key;
@@ -1121,6 +1175,8 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
     EFI_SIMPLE_FILE_SYSTEM_PROTOCOL *pFile = NULL;
     EFI_DEVICE_PATH_PROTOCOL *pDevPath = NULL;
 
+    ventoy_write_boot_log(ImageHandle, L"Bắt đầu dò bộ nạp khởi động UEFI");
+
     for (t = 0; t < 3; t++)
     {
         Count = 0;
@@ -1197,8 +1253,11 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
             ventoy_hook_start();
             /* can't add debug print here */
             //ventoy_wrapper_system();
+            ventoy_write_boot_log(ImageHandle, L"Bắt đầu bàn giao cho tệp EFI đã chọn");
             Status = gBS->StartImage(Image, NULL, NULL);
             ventoy_hook_stop();
+
+            ventoy_write_boot_log(ImageHandle, L"Tệp EFI đã trả quyền điều khiển về bộ nạp");
 
             if (EFI_ERROR(Status))
             {
