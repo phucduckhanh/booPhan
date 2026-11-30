@@ -2513,9 +2513,10 @@ int PartitionResizeForVentoy(PHY_DRIVE_INFO *pPhyDrive)
 
 		pMBR->BootCode[92] = 0x22;
 
-		// to fix windows issue
+		// Keep the boot partition typed as an EFI System Partition so it stays
+		// hidden from normal Windows and macOS volume mounting.
         memset(pGPT->PartTbl + 1, 0, sizeof(VTOY_GPT_PART_TBL));
-		memcpy(&(pGPT->PartTbl[1].PartType), &WindowsDataPartType, sizeof(GUID));
+		memcpy(&(pGPT->PartTbl[1].PartType), &EspPartType, sizeof(GUID));
 		CoCreateGuid(&(pGPT->PartTbl[1].PartGuid));
 
 		pGPT->PartTbl[1].StartLBA = pGPT->PartTbl[0].LastLBA + 1;
