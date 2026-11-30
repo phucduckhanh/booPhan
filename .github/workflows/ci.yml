@@ -51,7 +51,7 @@ jobs:
       run: |
         $version = (Get-Content VERSION -Raw).Trim()
         msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
-        $app = Resolve-Path Ventoy2Disk\Ventoy2Disk\Release\booPhan.exe -ErrorAction SilentlyContinue
+        $app = Resolve-Path Ventoy2Disk\Release\booPhan.exe -ErrorAction SilentlyContinue
         if (-not $app) { throw 'Không tìm thấy booPhan.exe sau khi biên dịch giao diện.' }
         $zip = Get-ChildItem build\payload -Filter '*.zip' | Select-Object -First 1
         if (-not $zip) { throw 'Không tìm thấy gói dữ liệu Windows trung gian.' }
