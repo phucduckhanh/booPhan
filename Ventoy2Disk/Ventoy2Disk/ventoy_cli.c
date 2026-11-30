@@ -171,7 +171,7 @@ static int CLI_GetPhyDriveInfo(int PhyDrive, PHY_DRIVE_INFO* pInfo)
 static int CLI_CheckParam(int argc, char** argv, PHY_DRIVE_INFO* pDrvInfo, CLI_CFG *pCfg)
 {
     int i;
-    int fstype = VTOY_FS_EXFAT;
+    int fstype = VTOY_FS_NTFS;
     int op = -1;
     char* opt = NULL;
     int PhyDrive = -1;
@@ -369,7 +369,7 @@ static int Ventoy_CLI_Install(PHY_DRIVE_INFO* pDrvInfo, CLI_CFG *pCfg)
         }
     }
 
-    SetVentoyFsType(VTOY_FS_EXFAT);
+    SetVentoyFsType(VTOY_FS_NTFS);
 
 out:
     Log("Ventoy_CLI_Install [%s]", rc == 0 ? "SUCCESS" : "FAILED");

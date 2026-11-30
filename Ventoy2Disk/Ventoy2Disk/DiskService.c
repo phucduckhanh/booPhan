@@ -293,7 +293,7 @@ BOOLEAN __stdcall FormatExCallback(FILE_SYSTEM_CALLBACK_COMMAND Command, DWORD M
 
 BOOL DLL_FormatVolume(char DriveLetter, int fs, DWORD ClusterSize)
 {
-	PWCHAR  Label = L"Ventoy";
+	PWCHAR  Label = L"\x30D5\x30A1\x30F3";
 	PWCHAR  Format = NULL;
 	WCHAR   RootDirectory[MAX_PATH] = { 0 };
 	HMODULE ifsModule;
