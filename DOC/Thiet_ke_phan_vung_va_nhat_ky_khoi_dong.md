@@ -11,13 +11,35 @@ Không tạo phân vùng nhật ký riêng. Nhật ký có tên `booPhan-BootLog
 
 ## Nhật ký khởi động
 
-Bộ nạp ghi theo kiểu nối tiếp, mỗi mốc một dòng và đồng bộ tệp trước khi bàn giao cho tệp EFI tiếp theo. Các mốc hiện được ghi:
+Tệp `booPhan-BootLog.txt` nằm ngay thư mục gốc phân vùng FAT khởi động. Bộ nạp nối thêm một dòng cho mỗi sự kiện, gồm số thứ tự trong phiên, giờ firmware, mã trạng thái UEFI và tên giai đoạn bằng tiếng Việt không dấu để dễ tìm kiếm. Tệp mới được ghi UTF-16LE có BOM; mỗi dòng được flush ngay sau khi ghi để giữ lại tiến độ gần nhất nếu máy treo. Lỗi ghi log được đưa ra màn hình gỡ lỗi và không chủ ý làm dừng luồng khởi động.
 
-- Bắt đầu dò bộ nạp khởi động UEFI.
-- Bắt đầu bàn giao cho tệp EFI đã chọn.
-- Tệp EFI đã trả quyền điều khiển về bộ nạp.
+Các nhóm sự kiện được ghi gồm:
 
-Nếu máy treo sau khi bàn giao, lần khởi động tiếp theo có thể đọc dòng cuối cùng để biết giai đoạn cuối đã ghi thành công. Nếu firmware hoặc thiết bị treo trước khi ghi xong, không thể bảo đảm có mã lỗi sau cùng. Việc ghi nhật ký là tùy chọn; lỗi ghi không được làm gián đoạn quá trình khởi động.
+- `bat_dau_phien_log`, `ung_dung_efi_bat_dau`, thông tin hãng/phiên bản firmware và trạng thái Secure Boot.
+- Bắt đầu/kết thúc phân tích tham số chain; đường dẫn ISO, kích thước, loại chain và thông tin phân vùng nhận được.
+- Chế độ khởi động memdisk hoặc image-chain; tìm đĩa ISO; cài giao diện Block I/O.
+- Từng lượt dò hệ thống tệp, số handle tìm được, hệ thống tệp của ISO, từng đường dẫn EFI được thử và trạng thái trả về.
+- `ban_giao_efi_bat_dau` ngay trước khi gọi EFI đã chọn và `efi_tra_quyen_dieu_khien` nếu quyền điều khiển quay lại.
+- Lỗi cụ thể và `ung_dung_efi_ket_thuc` khi bộ nạp trả về.
+
+### Cách đọc để khoanh vùng
+
+| Dòng cuối hoặc trạng thái | Hướng kiểm tra ban đầu |
+|---|---|
+| Không có tệp log | Lỗi có thể xảy ra trước khi ứng dụng EFI của booPhan chạy, hoặc firmware không đọc/ghi được phân vùng FAT. Log này chưa bao phủ firmware, GRUB và menu chọn ISO. |
+| `phan_tich_tham_so_chain_ket_thuc` báo lỗi | Tham số bàn giao từ menu hoặc dữ liệu mô tả ISO không hợp lệ/không đọc được. |
+| `tim_dia_iso_ket_thuc` báo lỗi | Bộ nạp không tìm được đĩa/phân vùng chứa ISO theo thông tin chain. |
+| `thu_tap_tin_efi` có `Not Found` | Có thể bình thường khi thử một đường dẫn EFI không tồn tại; xem các lần thử tiếp theo và `khong_tim_thay_tap_tin_efi`. |
+| `khong_tim_thay_tap_tin_efi` | Không tìm thấy đường dẫn EFI khởi động được trong ảnh ISO theo danh sách đang dò. |
+| `ban_giao_efi_bat_dau` là dòng cuối | BooPhan đã gọi EFI đích. Nếu máy treo bên trong Windows/WinPE sau mốc này, firmware đã chuyển quyền điều khiển nên booPhan thường không thể ghi thêm mã lỗi. |
+| `efi_tra_quyen_dieu_khien` | EFI đích đã trả quyền điều khiển; xem `ma_uefi` để biết trạng thái UEFI được trả về. |
+| `ung_dung_efi_ket_thuc` có lỗi | Bộ nạp đã kết thúc với trạng thái UEFI được ghi ở `ma_uefi`. |
+
+Không xem riêng một mã `Not Found` trong bước dò ứng viên là lỗi cuối cùng: bộ nạp có thể đang thử các đường dẫn thay thế. Cần đọc chuỗi sự kiện đến dòng cuối.
+
+Để lấy log, cần chủ động gắn phân vùng FAT `booPhan` trên máy đang đọc USB; phân vùng này được ẩn mặc định nên không tự hiện trong Finder hoặc Windows Explorer. Sao chép log ra ngoài trước khi xóa hoặc định dạng USB. Tệp được nối thêm qua các lần khởi động và chưa có cơ chế tự xoay vòng; nên lưu bản cần phân tích rồi xóa log cũ thủ công nếu tệp tăng quá lớn.
+
+Giới hạn quan trọng: việc ghi bắt đầu khi ứng dụng EFI booPhan được firmware khởi chạy, thường là sau bước chọn ISO. Vì vậy lỗi trước mốc này, lỗi ở GRUB/menu hoặc lỗi firmware không khởi chạy được EFI có thể không có log. Log cũng chỉ ghi được trạng thái mà bộ nạp quan sát trước khi bàn giao hoặc trước khi máy treo; không tự suy ra nguyên nhân phần cứng/firmware nếu không có thêm dữ liệu.
 
 ## Biểu tượng volume
 

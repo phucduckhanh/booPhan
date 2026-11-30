@@ -22,7 +22,9 @@ Mã nguồn bộ cài chọn GPT cho lượt cài mới; người dùng vẫn c�
 
 ## Nhật ký khởi động
 
-Bộ nạp ghi các mốc UEFI vào tệp `booPhan-BootLog.txt` ở thư mục gốc phân vùng khởi động. Nhật ký giúp xác định bước cuối cùng đã hoàn thành trước khi máy bị treo. Máy treo cứng trước khi ghi hoặc đồng bộ tệp có thể không để lại mã lỗi cuối cùng.
+Bộ nạp ghi nối tiếp các sự kiện UEFI vào `booPhan-BootLog.txt` ở thư mục gốc phân vùng khởi động: trạng thái firmware/Secure Boot, tham số ISO, quá trình tìm đĩa, từng EFI được thử và thời điểm bàn giao. Mỗi dòng có thời gian, mã trạng thái và tên giai đoạn; tệp được flush sau từng sự kiện. Hướng dẫn đọc log và giới hạn các giai đoạn được bao phủ nằm trong [Thiết kế phân vùng và nhật ký khởi động](DOC/Thiet_ke_phan_vung_va_nhat_ky_khoi_dong.md).
+
+Log bắt đầu khi ứng dụng EFI booPhan chạy. Nếu lỗi xảy ra trước đó ở firmware, GRUB hoặc menu chọn ISO thì có thể chưa tạo được tệp. Dòng cuối `ban_giao_efi_bat_dau` cho biết quyền điều khiển đã được bàn giao; lỗi xảy ra bên trong hệ điều hành sau đó thường không thể được bộ nạp ghi nhận.
 
 Phân vùng khởi động dùng loại EFI System Partition trên GPT, thuộc tính không tự cấp ký tự ổ đĩa và mã EFI `0xEF` trên MBR để Windows và macOS không tự hiện nó như một ổ dữ liệu. Có thể chủ động gắn phân vùng để đọc tệp nhật ký; khi volume đang bị ẩn/chưa gắn, icon volume cũng không hiển thị. Cần chọn đúng USB và phân vùng FAT trước khi gắn. Không định dạng hoặc xóa phân vùng này.
 

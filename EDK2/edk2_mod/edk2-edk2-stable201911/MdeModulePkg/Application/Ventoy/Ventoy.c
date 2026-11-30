@@ -116,15 +116,132 @@ VOID EFIAPI VtoyDebug(IN CONST CHAR8  *Format, ...)
     gST->ConOut->OutputString(gST->ConOut, Buffer);
 }
 
-/* Best-effort persistent markers on the existing FAT boot volume. */
-STATIC VOID ventoy_write_boot_log(IN EFI_HANDLE ImageHandle, IN CONST CHAR16 *Marker)
+/* Ghi thông tin chẩn đoán vào phân vùng FAT khởi động hiện có. */
+STATIC UINT32 gBootLogSequence = 0;
+
+STATIC VOID ventoy_utf8_to_unicode(IN CONST CHAR8 *Source, IN UINTN SourceBytes,
+                                  OUT CHAR16 *Destination, IN UINTN DestinationChars)
+{
+    UINTN In = 0;
+    UINTN Out = 0;
+    UINT8 First;
+    UINT8 Second;
+    UINT8 Third;
+    UINT8 Fourth;
+    UINT32 CodePoint;
+
+    if (Destination == NULL || DestinationChars == 0)
+    {
+        return;
+    }
+
+    while (Source != NULL && In < SourceBytes && Source[In] != '\0' && Out + 1 < DestinationChars)
+    {
+        First = (UINT8)Source[In];
+        if (First < 0x80)
+        {
+            CodePoint = First;
+            In++;
+        }
+        else if ((First & 0xE0) == 0xC0 && In + 1 < SourceBytes && Source[In + 1] != '\0')
+        {
+            Second = (UINT8)Source[In + 1];
+            if ((Second & 0xC0) == 0x80)
+            {
+                CodePoint = ((UINT32)(First & 0x1F) << 6) | (Second & 0x3F);
+                In += 2;
+                if (CodePoint < 0x80)
+                {
+                    CodePoint = '?';
+                }
+            }
+            else
+            {
+                CodePoint = '?';
+                In++;
+            }
+        }
+        else if ((First & 0xF0) == 0xE0 && In + 2 < SourceBytes &&
+                 Source[In + 1] != '\0' && Source[In + 2] != '\0')
+        {
+            Second = (UINT8)Source[In + 1];
+            Third = (UINT8)Source[In + 2];
+            if ((Second & 0xC0) == 0x80 && (Third & 0xC0) == 0x80)
+            {
+                CodePoint = ((UINT32)(First & 0x0F) << 12) | ((UINT32)(Second & 0x3F) << 6) | (Third & 0x3F);
+                In += 3;
+                if (CodePoint < 0x800 || (CodePoint >= 0xD800 && CodePoint <= 0xDFFF))
+                {
+                    CodePoint = '?';
+                }
+            }
+            else
+            {
+                CodePoint = '?';
+                In++;
+            }
+        }
+        else if ((First & 0xF8) == 0xF0 && In + 3 < SourceBytes && Source[In + 1] != '\0' &&
+                 Source[In + 2] != '\0' && Source[In + 3] != '\0')
+        {
+            Second = (UINT8)Source[In + 1];
+            Third = (UINT8)Source[In + 2];
+            Fourth = (UINT8)Source[In + 3];
+            if ((Second & 0xC0) == 0x80 && (Third & 0xC0) == 0x80 && (Fourth & 0xC0) == 0x80)
+            {
+                CodePoint = ((UINT32)(First & 0x07) << 18) | ((UINT32)(Second & 0x3F) << 12) |
+                            ((UINT32)(Third & 0x3F) << 6) | (Fourth & 0x3F);
+                In += 4;
+                if (CodePoint < 0x10000 || CodePoint > 0x10FFFF)
+                {
+                    CodePoint = '?';
+                }
+            }
+            else
+            {
+                CodePoint = '?';
+                In++;
+            }
+        }
+        else
+        {
+            CodePoint = '?';
+            In++;
+        }
+
+        if (CodePoint > 0xFFFF)
+        {
+            if (Out + 2 >= DestinationChars)
+            {
+                break;
+            }
+
+            CodePoint -= 0x10000;
+            Destination[Out++] = (CHAR16)(0xD800 + (CodePoint >> 10));
+            Destination[Out++] = (CHAR16)(0xDC00 + (CodePoint & 0x3FF));
+        }
+        else
+        {
+            Destination[Out++] = (CHAR16)CodePoint;
+        }
+    }
+
+    Destination[Out] = L'\0';
+}
+
+STATIC VOID ventoy_write_boot_log(IN EFI_HANDLE ImageHandle, IN CONST CHAR16 *Marker, IN EFI_STATUS Result)
 {
     EFI_STATUS Status;
     EFI_LOADED_IMAGE_PROTOCOL *LoadedImage = NULL;
     EFI_SIMPLE_FILE_SYSTEM_PROTOCOL *BootFs = NULL;
     EFI_FILE_PROTOCOL *Root = NULL;
     EFI_FILE_PROTOCOL *LogFile = NULL;
+    EFI_TIME Time;
     UINTN Size;
+    UINT64 Position = 0;
+    CHAR16 TimeText[40];
+    CHAR16 Line[768];
+    CHAR16 Bom = 0xFEFF;
     CHAR16 NewLine[] = L"\r\n";
 
     if (Marker == NULL)
@@ -135,18 +252,21 @@ STATIC VOID ventoy_write_boot_log(IN EFI_HANDLE ImageHandle, IN CONST CHAR16 *Ma
     Status = gBS->HandleProtocol(ImageHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&LoadedImage);
     if (EFI_ERROR(Status) || LoadedImage == NULL)
     {
+        VtoyDebug("booPhan: không đọc được ảnh đã nạp để ghi log: %r\r\n", Status);
         return;
     }
 
     Status = gBS->HandleProtocol(LoadedImage->DeviceHandle, &gEfiSimpleFileSystemProtocolGuid, (VOID **)&BootFs);
     if (EFI_ERROR(Status) || BootFs == NULL)
     {
+        VtoyDebug("booPhan: không mở được hệ thống tệp khởi động để ghi log: %r\r\n", Status);
         return;
     }
 
     Status = BootFs->OpenVolume(BootFs, &Root);
     if (EFI_ERROR(Status) || Root == NULL)
     {
+        VtoyDebug("booPhan: không mở được phân vùng khởi động để ghi log: %r\r\n", Status);
         return;
     }
 
@@ -158,13 +278,58 @@ STATIC VOID ventoy_write_boot_log(IN EFI_HANDLE ImageHandle, IN CONST CHAR16 *Ma
         Status = LogFile->SetPosition(LogFile, (UINT64)-1);
         if (!EFI_ERROR(Status))
         {
-            Size = StrSize(Marker) - sizeof(CHAR16);
-            LogFile->Write(LogFile, &Size, (VOID *)Marker);
-            Size = sizeof(NewLine) - sizeof(CHAR16);
-            LogFile->Write(LogFile, &Size, NewLine);
-            LogFile->Flush(LogFile);
+            Status = LogFile->GetPosition(LogFile, &Position);
         }
+
+        if (!EFI_ERROR(Status))
+        {
+            if (Position == 0)
+            {
+                Size = sizeof(Bom);
+                Status = LogFile->Write(LogFile, &Size, &Bom);
+            }
+
+            if (!EFI_ERROR(Status))
+            {
+                if (!EFI_ERROR(gRT->GetTime(&Time, NULL)))
+                {
+                    UnicodeSPrint(TimeText, sizeof(TimeText), L"%04u-%02u-%02uT%02u:%02u:%02u",
+                                  Time.Year, Time.Month, Time.Day, Time.Hour, Time.Minute, Time.Second);
+                }
+                else
+                {
+                    UnicodeSPrint(TimeText, sizeof(TimeText), L"khong_co_thoi_gian");
+                }
+
+                gBootLogSequence++;
+                UnicodeSPrint(Line, sizeof(Line), L"[%04u] %s ma_uefi=%r giai_doan=%s",
+                              gBootLogSequence, TimeText, Result, Marker);
+                Size = StrSize(Line) - sizeof(CHAR16);
+                Status = LogFile->Write(LogFile, &Size, Line);
+            }
+
+            if (!EFI_ERROR(Status))
+            {
+                Size = sizeof(NewLine) - sizeof(CHAR16);
+                Status = LogFile->Write(LogFile, &Size, NewLine);
+            }
+
+            if (!EFI_ERROR(Status))
+            {
+                Status = LogFile->Flush(LogFile);
+            }
+        }
+
+        if (EFI_ERROR(Status))
+        {
+            VtoyDebug("booPhan: ghi log khởi động thất bại: %r\r\n", Status);
+        }
+
         LogFile->Close(LogFile);
+    }
+    else
+    {
+        VtoyDebug("booPhan: mở tệp log khởi động thất bại: %r\r\n", Status);
     }
 
     Root->Close(Root);
@@ -1174,8 +1339,9 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
     EFI_STATUS Status = EFI_SUCCESS;
     EFI_SIMPLE_FILE_SYSTEM_PROTOCOL *pFile = NULL;
     EFI_DEVICE_PATH_PROTOCOL *pDevPath = NULL;
+    CHAR16 LogMarker[512];
 
-    ventoy_write_boot_log(ImageHandle, L"Bắt đầu dò bộ nạp khởi động UEFI");
+    ventoy_write_boot_log(ImageHandle, L"do_efi_bat_dau", EFI_SUCCESS);
 
     for (t = 0; t < 3; t++)
     {
@@ -1186,8 +1352,13 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
                                      NULL, &Count, &Handles);
         if (EFI_ERROR(Status))
         {
+            ventoy_write_boot_log(ImageHandle, L"tim_handle_filesystem_that_bai", Status);
             return Status;
         }
+
+        UnicodeSPrint(LogMarker, sizeof(LogMarker), L"luot_do_efi attempt=%u so_handle=%u",
+                      t + 1, Count);
+        ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
 
         debug("ventoy_boot fs count:%u", Count);
 
@@ -1196,6 +1367,7 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
             Status = gBS->HandleProtocol(Handles[i], &gEfiSimpleFileSystemProtocolGuid, (VOID **)&pFile);
             if (EFI_ERROR(Status))
             {
+                ventoy_write_boot_log(ImageHandle, L"mo_giao_thuc_filesystem_that_bai", Status);
                 continue;
             }
 
@@ -1209,6 +1381,7 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
             if (EFI_ERROR(Status))
             {
                 debug("Failed to open device path protocol %r", Status);
+                ventoy_write_boot_log(ImageHandle, L"mo_duong_dan_thiet_bi_that_bai", Status);
                 continue;
             }
 
@@ -1219,10 +1392,15 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
                 continue;
             }
 
+            ventoy_write_boot_log(ImageHandle, L"da_nhan_dien_filesystem_iso", EFI_SUCCESS);
+
             for (j = gBootFileStartIndex; j < ARRAY_SIZE(gEfiBootFileName); j++)
             {
                 Status = ventoy_load_image(ImageHandle, pDevPath, gEfiBootFileName[j],
                                            StrSize(gEfiBootFileName[j]), &Image);
+                UnicodeSPrint(LogMarker, sizeof(LogMarker), L"thu_tap_tin_efi tep=%s",
+                              gEfiBootFileName[j]);
+                ventoy_write_boot_log(ImageHandle, LogMarker, Status);
                 if (EFI_SUCCESS == Status)
                 {
                     break;
@@ -1237,6 +1415,9 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
 
             Find++;
             debug("Find boot file, now try to boot .....");
+            UnicodeSPrint(LogMarker, sizeof(LogMarker), L"ban_giao_efi_bat_dau tep=%s",
+                          gEfiBootFileName[j]);
+            ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
             ventoy_debug_pause();
 
             if (gDebugPrint)
@@ -1253,11 +1434,10 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
             ventoy_hook_start();
             /* can't add debug print here */
             //ventoy_wrapper_system();
-            ventoy_write_boot_log(ImageHandle, L"Bắt đầu bàn giao cho tệp EFI đã chọn");
             Status = gBS->StartImage(Image, NULL, NULL);
             ventoy_hook_stop();
 
-            ventoy_write_boot_log(ImageHandle, L"Tệp EFI đã trả quyền điều khiển về bộ nạp");
+            ventoy_write_boot_log(ImageHandle, L"efi_tra_quyen_dieu_khien", Status);
 
             if (EFI_ERROR(Status))
             {
@@ -1284,6 +1464,7 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
 
     if (Find == 0)
     {
+        ventoy_write_boot_log(ImageHandle, L"khong_tim_thay_tap_tin_efi", EFI_NOT_FOUND);
         return EFI_NOT_FOUND;
     }
 
@@ -1298,12 +1479,30 @@ EFI_STATUS EFIAPI VentoyEfiMain
 {
     EFI_STATUS Status = EFI_SUCCESS;
     EFI_SIMPLE_TEXT_INPUT_EX_PROTOCOL *Protocol;
+    CHAR16 LogMarker[768];
+    CHAR16 IsoPath[400];
+    CONST CHAR16 *ChainTypeText = L"unknown";
+    UINT8 SecureBootValue = 0xFF;
+    UINTN SecureBootSize = sizeof(SecureBootValue);
+
+    ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=1", EFI_SUCCESS);
+    ventoy_write_boot_log(ImageHandle, L"ung_dung_efi_bat_dau", EFI_SUCCESS);
+    UnicodeSPrint(LogMarker, sizeof(LogMarker), L"hang_firmware=%s phien_ban=0x%08x",
+                  gST->FirmwareVendor != NULL ? gST->FirmwareVendor : L"unknown",
+                  gST->FirmwareRevision);
+    ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
+
+    Status = gRT->GetVariable(L"SecureBoot", &gEfiGlobalVariableGuid, NULL,
+                              &SecureBootSize, &SecureBootValue);
+    UnicodeSPrint(LogMarker, sizeof(LogMarker), L"trang_thai_secure_boot=%u", SecureBootValue);
+    ventoy_write_boot_log(ImageHandle, LogMarker, Status);
 
     g_sector_flag_num = 512; /* initial value */
 
     g_sector_flag = AllocatePool(g_sector_flag_num * sizeof(ventoy_sector_flag));
     if (NULL == g_sector_flag)
     {
+        ventoy_write_boot_log(ImageHandle, L"cap_phat_bo_nho_sector_flag", EFI_OUT_OF_RESOURCES);
         return EFI_OUT_OF_RESOURCES;
     }
 
@@ -1316,10 +1515,44 @@ EFI_STATUS EFIAPI VentoyEfiMain
     gST->ConOut->ClearScreen(gST->ConOut);
     ventoy_clear_input();
 
+    ventoy_write_boot_log(ImageHandle, L"phan_tich_tham_so_chain_bat_dau", EFI_SUCCESS);
     Status = ventoy_parse_cmdline(ImageHandle);
+    ventoy_write_boot_log(ImageHandle, L"phan_tich_tham_so_chain_ket_thuc", Status);
     if (EFI_ERROR(Status))
     {
+        ventoy_write_boot_log(ImageHandle, L"ung_dung_efi_ket_thuc", Status);
         return Status;
+    }
+
+    if (g_chain != NULL && g_os_param_reserved != NULL)
+    {
+        ventoy_utf8_to_unicode(g_chain->os_param.vtoy_img_path,
+                               sizeof(g_chain->os_param.vtoy_img_path),
+                               IsoPath, sizeof(IsoPath) / sizeof(IsoPath[0]));
+
+        if (g_os_param_reserved[2] == ventoy_chain_linux)
+        {
+            ChainTypeText = L"Linux";
+        }
+        else if (g_os_param_reserved[2] == ventoy_chain_windows)
+        {
+            ChainTypeText = L"Windows";
+        }
+        else if (g_os_param_reserved[2] == ventoy_chain_wim)
+        {
+            ChainTypeText = L"WIM";
+        }
+
+        UnicodeSPrint(LogMarker, sizeof(LogMarker),
+                      L"iso_duoc_chon tep=%s kich_thuoc_cao=%u kich_thuoc_thap=%u loai_chain=%s ma_chain=%u phan_vung=%u ma_he_thong_tap_tin=%u",
+                      IsoPath,
+                      (UINT32)(g_chain->os_param.vtoy_img_size >> 32),
+                      (UINT32)g_chain->os_param.vtoy_img_size,
+                      ChainTypeText,
+                      g_os_param_reserved[2],
+                      g_chain->os_param.vtoy_disk_part_id,
+                      g_chain->os_param.vtoy_disk_part_type);
+        ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
     }
 
     if (g_os_param_reserved[11])
@@ -1331,6 +1564,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
 
     if (gMemdiskMode)
     {
+        ventoy_write_boot_log(ImageHandle, L"che_do_memdisk", EFI_SUCCESS);
         g_ramdisk_param.PhyAddr = (UINT64)(UINTN)g_iso_data_buf;
         g_ramdisk_param.DiskSize = (UINT64)g_iso_buf_size;
 
@@ -1344,6 +1578,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
         }
 
         ventoy_install_blockio(ImageHandle, g_iso_buf_size);
+        ventoy_write_boot_log(ImageHandle, L"memdisk_cai_dat_block_io", EFI_SUCCESS);
         ventoy_debug_pause();
 
         Status = ventoy_boot(ImageHandle);
@@ -1363,8 +1598,11 @@ EFI_STATUS EFIAPI VentoyEfiMain
     }
     else
     {
+        ventoy_write_boot_log(ImageHandle, L"che_do_image_chain", EFI_SUCCESS);
         ventoy_save_variable();
+        ventoy_write_boot_log(ImageHandle, L"tim_dia_iso_bat_dau", EFI_SUCCESS);
         Status = ventoy_find_iso_disk(ImageHandle);
+        ventoy_write_boot_log(ImageHandle, L"tim_dia_iso_ket_thuc", Status);
         if (!EFI_ERROR(Status))
         {
             if (gLoadIsoEfi)
@@ -1376,6 +1614,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
             ventoy_debug_pause();
 
             ventoy_install_blockio(ImageHandle, g_chain->virt_img_size_in_bytes);
+            ventoy_write_boot_log(ImageHandle, L"iso_cai_dat_block_io", EFI_SUCCESS);
 
             ventoy_debug_pause();
 
@@ -1395,6 +1634,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
         }
     }
 
+    ventoy_write_boot_log(ImageHandle, L"ung_dung_efi_ket_thuc", Status);
     ventoy_clear_input();
     gST->ConOut->ClearScreen(gST->ConOut);
 
