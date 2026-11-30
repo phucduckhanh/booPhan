@@ -5,9 +5,9 @@
 | Phân vùng | Nhãn hiển thị | Định dạng | Chức năng |
 |---|---|---|---|
 | 1 | `ファン` | NTFS | Chứa tệp ISO và dữ liệu |
-| 2 | `booPhan` | FAT16/FAT32 theo cấu hình bộ nạp | Chứa tệp khởi động và nhật ký |
+| 2 | `booPhan` | FAT16/FAT32 theo cấu hình bộ nạp | Phân vùng EFI khởi động và nhật ký; được ẩn khỏi Finder/Windows Explorer khi không chủ động gắn |
 
-Không tạo phân vùng nhật ký riêng. Nhật ký có tên `booPhan-BootLog.txt`, ghi tại thư mục gốc phân vùng FAT khởi động. Tên phân vùng trong bảng GPT vẫn giữ nguyên để bảo đảm tương thích với quy trình nhận diện đĩa hiện tại; nhãn volume mà người dùng nhìn thấy là `booPhan`.
+Không tạo phân vùng nhật ký riêng. Nhật ký có tên `booPhan-BootLog.txt`, ghi tại thư mục gốc phân vùng FAT khởi động. Tên phân vùng trong bảng GPT vẫn giữ nguyên để bảo đảm tương thích với quy trình nhận diện đĩa hiện tại; nhãn volume là `booPhan`. Phân vùng GPT dùng loại EFI System Partition và thuộc tính không tự cấp ký tự ổ đĩa; phân vùng MBR dùng mã loại EFI `0xEF`. Khi phân vùng bị ẩn/chưa được gắn, biểu tượng volume cũng không hiển thị; người dùng cần chủ động gắn phân vùng để xem tệp hoặc icon.
 
 ## Nhật ký khởi động
 
