@@ -546,7 +546,7 @@ static int ventoy_set_check_result(int ret, const char *msg)
         grub_printf(VTOY_WARNING"\n");
         grub_printf(VTOY_WARNING"\n\n\n");
 
-        grub_printf("This is NOT a standard Ventoy device and is NOT supported (%d).\n", ret);
+        grub_printf("This is NOT a standard booPhan device and is NOT supported (%d).\n", ret);
         grub_printf("Error message: <%s>\n\n", msg);
         grub_printf("For booPhan support, contact Telegram @phucduckhanh: https://t.me/phucduckhanh.\n");
         grub_refresh();
@@ -676,10 +676,15 @@ static int ventoy_check_official_device(grub_device_t dev)
         }
 
         fs->fs_label(dev2, &label);
-        if ((!label) || grub_strncmp("VTOYEFI", label, 7))
+        /*
+         * booPhan formats the boot FAT partition with the volume label
+         * "booPhan" (INSTALL/tool/ventoy_lib.sh, ventoy_pack.sh).  Devices
+         * made by older builds still carry "VTOYEFI", so accept both.
+         */
+        if ((!label) || (grub_strncmp("VTOYEFI", label, 7) && grub_strncasecmp("booPhan", label, 7)))
         {
             grub_device_close(dev2);
-            return ventoy_set_check_result(10, "Partition name is not VTOYEFI");
+            return ventoy_set_check_result(10, "Boot partition label is neither booPhan nor VTOYEFI");
         }
 
         grub_device_close(dev2);
