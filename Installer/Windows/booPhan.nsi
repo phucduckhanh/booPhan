@@ -34,4 +34,12 @@ Section "Launch booPhan"
 
   launch:
     ExecWait '"$PLUGINSDIR\booPhan\booPhan.exe"'
+    ; The payload lives in a temp folder that NSIS deletes on exit.
+    ; Keep the installer log next to the downloaded setup file for support.
+    IfFileExists "$PLUGINSDIR\booPhan\booPhan-InstallerLog.txt" 0 done
+      ClearErrors
+      CopyFiles /SILENT "$PLUGINSDIR\booPhan\booPhan-InstallerLog.txt" "$EXEDIR\booPhan-InstallerLog.txt"
+      IfErrors 0 done
+        CopyFiles /SILENT "$PLUGINSDIR\booPhan\booPhan-InstallerLog.txt" "$TEMP\booPhan-InstallerLog.txt"
+  done:
 SectionEnd
