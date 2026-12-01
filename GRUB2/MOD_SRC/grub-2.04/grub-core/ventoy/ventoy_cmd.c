@@ -546,7 +546,7 @@ static int ventoy_set_check_result(int ret, const char *msg)
         grub_printf(VTOY_WARNING"\n");
         grub_printf(VTOY_WARNING"\n\n\n");
 
-        grub_printf("This is NOT a standard Ventoy device and is NOT supported (%d).\n", ret);
+        grub_printf("This is NOT a standard booPhan device and is NOT supported (%d).\n", ret);
         grub_printf("Error message: <%s>\n\n", msg);
         grub_printf("For booPhan support, contact Telegram @phucduckhanh: https://t.me/phucduckhanh.\n");
         grub_refresh();
@@ -1925,7 +1925,7 @@ static int ventoy_collect_img_files(const char *filename, const struct grub_dirh
         if ((g_enumerate_finish_time_ms - g_enumerate_start_time_ms) >= 3000)
         {
             grub_cls();
-            grub_printf("\n\n Ventoy scanning files, please wait...\n");
+            grub_printf("\n\n booPhan scanning files, please wait...\n");
             grub_refresh();
             g_enumerate_time_checked = 1;
         }
@@ -6511,7 +6511,7 @@ static grub_err_t ventoy_cmd_sb_info(grub_extcmd_context_t ctxt, int argc, char 
 
     grub_printf("UEFI Security           %s\n", grub_efi_locate_protocol(&security, NULL) ? "Yes" : "No");
     grub_printf("UEFI Security2          %s\n", grub_efi_locate_protocol(&security2, NULL) ? "Yes" : "No");
-    grub_printf("Ventoy Secure Policy    %s\n", policy);
+    grub_printf("booPhan Secure Policy   %s\n", policy);
 
 #else
     grub_printf("Non EFI mode!\n");

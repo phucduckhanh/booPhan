@@ -114,7 +114,7 @@ if [ -z "$DISK" ]; then
 fi
 
 if ps -ef | grep "tool/$TOOLDIR/Plugson.*$HOST.*$PORT" | grep -q -v grep; then
-    echo "Another ventoy server is running now, please close it first."
+    echo "Another booPhan server is running now, please close it first."
     exit 1
 fi
 
@@ -137,7 +137,7 @@ fi
 
 version=$(get_disk_ventoy_version $DISK)
 if [ $? -eq 0 ]; then
-    echo "Ventoy version in Disk: $version"
+    echo "booPhan version in Disk: $version"
     
     vtPart1Type=$(dd if=$DISK bs=1 count=1 skip=450 status=none | hexdump -n1 -e  '1/1 "%02X"')
     if [ "$vtPart1Type" = "EE" ]; then            
@@ -156,7 +156,7 @@ if [ $? -eq 0 ]; then
         secureboot=0
     fi
 else
-    echo "$DISK is NOT Ventoy disk."
+    echo "$DISK is NOT a booPhan disk."
     exit 1
 fi
 
@@ -204,10 +204,10 @@ if [ -f /proc/$wID/maps ]; then
     echo ""
     echo "==============================================================="
     if [ "$LANG" = "zh_CN.UTF-8" ]; then
-        echo "  Ventoy Plugson Server 已经启动 ..."
+        echo "  booPhan Plugson Server 已经启动 ..."
         echo "  请打开浏览器，访问 http://${HOST}:${PORT}"
     else
-        echo "  Ventoy Plugson Server is running ..."
+        echo "  booPhan Plugson Server is running ..."
         echo "  Please open your browser and visit http://${HOST}:${PORT}"
     fi
     echo "==============================================================="

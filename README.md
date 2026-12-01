@@ -47,6 +47,12 @@ Windows có thể không áp dụng biểu tượng AutoRun trên ổ tháo rờ
 - Bộ cài macOS cần được tạo theo hướng dẫn và công cụ chính thức của Apple; không mặc nhiên có thể khởi động chỉ bằng cách chép một tệp ISO.
 - Các thay đổi của nhánh booPhan cần được biên dịch và kiểm tra trên thiết bị thật trước khi dùng làm USB cứu hộ quan trọng. Bản mã nguồn này chưa phải gói phát hành đã xác nhận tương thích.
 
+## Nguồn gốc và tên kỹ thuật
+
+booPhan được phát triển dựa trên mã nguồn mở [Ventoy](https://github.com/ventoy/Ventoy) của tác giả longpanda, phát hành theo GPL-3.0-or-later. Các thông báo bản quyền gốc trong mã nguồn được giữ nguyên theo yêu cầu của giấy phép.
+
+Một số tên kỹ thuật vẫn giữ nguyên để bộ nạp, plugin và USB đã cài trước đó tiếp tục hoạt động: thư mục `ventoy/` và tệp `ventoy.json` trên phân vùng dữ liệu, tên phân vùng GPT `Ventoy`/`VTOYEFI`, tên hàm, biến môi trường và tên tệp nội bộ trong mã nguồn. Đây không phải giao diện người dùng nên không đổi tên.
+
 ## Giấy phép
 
 Dự án sử dụng giấy phép GPL-3.0-or-later. Giữ nguyên các thông báo bản quyền và điều khoản giấy phép trong mã nguồn, thư viện, bộ nạp và công cụ đi kèm.

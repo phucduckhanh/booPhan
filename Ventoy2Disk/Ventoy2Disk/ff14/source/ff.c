@@ -6068,9 +6068,11 @@ FRESULT f_mkfs (
 		mem_set(buf, 0, sz_buf * ss);
 		buf[SZDIRE * 0 + 0] = ET_VLABEL;					/* Volume label entry (no label) */
 
-        //default label: Ventoy (unicode)
-        buf[1] = 6; //label length
-        memcpy(buf + 2, L"Ventoy", 2 * buf[1]);
+        //default label: booPhan data partition (unicode)
+        buf[1] = 3; //label length
+        st_word(buf + 2, 0x30D5);
+        st_word(buf + 4, 0x30A1);
+        st_word(buf + 6, 0x30F3);
 
 		buf[SZDIRE * 1 + 0] = ET_BITMAP;					/* Bitmap entry */
 		st_dword(buf + SZDIRE * 1 + 20, 2);					/*  cluster */

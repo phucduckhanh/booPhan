@@ -1666,7 +1666,7 @@ grub_err_t ventoy_cmd_linux_chain_data(grub_extcmd_context_t ctxt, int argc, cha
 
     if ((NULL == g_img_chunk_list.chunk) || (0 == ventoy_compatible && g_ventoy_cpio_buf == NULL))
     {
-        grub_printf("ventoy not ready\n");
+        grub_printf("booPhan not ready\n");
         return 1;
     }
 

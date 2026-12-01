@@ -281,7 +281,7 @@
                     </child>
                     <child>
                       <object class="GtkMenuItem" id="menu_item_clear">
-                        <property name="label">Clear Ventoy</property>
+                        <property name="label">Clear booPhan</property>
                         <property name="visible">True</property>
                         <property name="can_focus">False</property>
                         <property name="use_underline">True</property>                        
@@ -423,7 +423,7 @@
               <object class="GtkLabel" id="label_local_ver">
                 <property name="visible">True</property>
                 <property name="can_focus">False</property>
-                <property name="label" translatable="yes"> Ventoy In Package </property>
+                <property name="label" translatable="yes"> booPhan In Package </property>
                 <property name="use_markup">True</property>
               </object>
             </child>
@@ -488,7 +488,7 @@
               <object class="GtkLabel" id="label_device_ver">
                 <property name="visible">True</property>
                 <property name="can_focus">False</property>
-                <property name="label" translatable="yes"> Ventoy In Device </property>
+                <property name="label" translatable="yes"> booPhan In Device </property>
                 <property name="use_markup">True</property>
               </object>
             </child>
