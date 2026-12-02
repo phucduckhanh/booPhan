@@ -64,12 +64,14 @@ int main(int argc, char **argv) {
             ad = bytearray(metadata.read_bytes())
             assert ad[58] & 4
             ad[62] = 0x55
-            metadata.write_bytes(ad)
+            with metadata.open("r+b") as stream:
+                stream.write(ad)
             afp_path = Path(letter + ":\\:AFP_AfpInfo")
             afp = bytearray(afp_path.read_bytes())
             assert len(afp) == 60 and afp[24] & 4
             afp[28] = 0x77
-            afp_path.write_bytes(afp)
+            with afp_path.open("r+b") as stream:
+                stream.write(afp)
             subprocess.run([str(work / "icons.exe"), letter], cwd=work, check=True)
             assert metadata.read_bytes()[62] == 0x55
             assert afp_path.read_bytes()[28] == 0x77
