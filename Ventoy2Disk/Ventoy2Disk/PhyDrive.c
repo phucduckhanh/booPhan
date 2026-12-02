@@ -103,7 +103,7 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
         if (GetVolumeInformationA(Root, NULL, 0, NULL, NULL, NULL, Fs, sizeof(Fs)) && _stricmp(Fs, "NTFS") == 0)
         {
             sprintf_s(Dst, sizeof(Dst), "%c:\\:AFP_AfpInfo", Letters[i]);
-            File = CreateFileA(Dst, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, 0, NULL);
+            File = CreateFileA(Dst, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_FLAG_BACKUP_SEMANTICS, NULL);
             if (File == INVALID_HANDLE_VALUE) return 1;
             Size = 0;
             Ok = ReadFile(File, Afp, sizeof(Afp), &Size, NULL);

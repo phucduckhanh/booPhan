@@ -14,7 +14,7 @@ def verify():
     source = (ROOT / "Ventoy2Disk/Ventoy2Disk/PhyDrive.c").read_text()
     mask = ctypes.windll.kernel32.GetLogicalDrives()
     letter = next(chr(i + 65) for i in range(25, 3, -1) if not mask & (1 << i))
-    with tempfile.TemporaryDirectory(prefix="boophan-icons-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="boophan-icons-", ignore_cleanup_errors=True) as tmp:
         work = Path(tmp)
         volume = work / "volume"
         volume.mkdir()
@@ -23,10 +23,11 @@ def verify():
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdarg.h>
 typedef struct { int PhyDrive; } PHY_DRIVE_INFO;
 #define LASTERR GetLastError()
 static char TestLetter;
-static void Log(const char *fmt, ...) { (void)fmt; }
+static void Log(const char *fmt, ...) { va_list args; va_start(args,fmt); vfprintf(stderr,fmt,args); fputc(10,stderr); va_end(args); }
 static int GetLettersBelongPhyDrive(int disk, char *out, size_t size) {
     (void)disk; (void)size; out[0]=TestLetter; out[1]=0; return 0;
 }
