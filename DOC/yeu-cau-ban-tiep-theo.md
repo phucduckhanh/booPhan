@@ -36,14 +36,17 @@ Ghi nhận ngày 02/12/2026. **Trạng thái: yêu cầu cho bản sau, chưa tr
 - Link có thể bấm và mở đúng `https://t.me/phucduckhanh` trong ứng dụng/trình duyệt mặc định.
 - Bố trí footer đủ rộng để không cắt link, logo hoặc bản quyền; không che nút thao tác và thanh tiến trình. Kiểm tra DPI 100%, 125%, 150%, 200% và các ngôn ngữ được hỗ trợ.
 
-## Logo trên cả hai phân vùng USB
+## Hai logo riêng cho hai phân vùng, hiển thị trên Windows và macOS
 
 - Người dùng báo logo volume vẫn chưa hiện như đã thống nhất. Yêu cầu áp dụng cho **cả phân vùng dữ liệu/ISO và phân vùng EFI booPhan**, ngoài logo trong giao diện bộ cài.
-- Dùng đúng bộ nhận diện đã thống nhất, giữ ảnh nguồn và độ trong suốt. Chuẩn bị đầy đủ `autorun.inf`, `booPhan.ico`, `.VolumeIcon.icns` và ảnh nguồn tại vị trí cần thiết trên mỗi volume.
+- **Hai logo riêng, đã được người dùng làm rõ:** phân vùng dữ liệu/ISO dùng bộ `ICON/VolumeRoot`; phân vùng EFI booPhan dùng bộ `ICON/BootVolumeRoot`. Giữ riêng đúng ảnh nguồn và độ trong suốt của từng bộ.
+- Với mỗi logo, chuẩn bị đầy đủ `autorun.inf`, `booPhan.ico`, `.VolumeIcon.icns` và ảnh nguồn tại vị trí cần thiết trên volume tương ứng. Logo giữa hai phân vùng khác nhau; các định dạng ICO/ICNS trên cùng một phân vùng phải xuất phát từ đúng logo của phân vùng đó.
 - Kiểm tra mã hiện tại có bước đưa icon vào ảnh FAT trong `INSTALL/ventoy_pack.sh`; chưa tìm thấy bước tương ứng chép bộ icon vào vùng dữ liệu trong các đường cài/cập nhật Windows và Linux đã rà soát. Có asset trong repo hoặc trong một ảnh EFI chưa đáp ứng yêu cầu hiển thị trên cả hai phân vùng.
-- `ICON/VolumeRoot` và `ICON/BootVolumeRoot` hiện có PNG/ICNS khác hash. Đồng nhất từ đúng ảnh nguồn đã thống nhất cho cả hai volume; không mặc định hai bộ đang giống nhau chỉ vì trùng tên tệp.
+- `ICON/VolumeRoot` và `ICON/BootVolumeRoot` hiện có PNG/ICNS khác hash là phù hợp với hai bộ riêng; không thay thế hai bộ bằng cùng một logo. Bước đóng gói ảnh EFI hiện lấy `ICON/VolumeRoot`, cần chuyển sang đúng `ICON/BootVolumeRoot` trong bản sau.
 - Hoàn thiện cả cài mới và Update USB cũ, giữ ISO/cấu hình người dùng. Kiểm tra tệp ẩn `.VolumeIcon.icns` cũng được đóng gói và chép đúng; rà soát metadata/cách nhận icon trên macOS.
-- Nghiệm thu bằng hiển thị thực tế trên Finder và Windows Explorer khi từng volume được gắn, ghi phiên bản hệ điều hành và giới hạn chính sách icon. Tách kiểm tra icon trong Startup Manager vì firmware có cách hiển thị riêng. Không đánh dấu xong chỉ dựa trên tên tệp hoặc icon của file EXE.
+- **Tiêu chí bắt buộc:** cả hai logo phải hiển thị đúng trên **Windows Explorer và macOS Finder** của các phiên bản hệ điều hành được công bố hỗ trợ. Nghiệm thu đủ bốn trường hợp: dữ liệu trên Windows, EFI trên Windows, dữ liệu trên macOS, EFI trên macOS; chủ động gắn EFI khi kiểm tra vì phân vùng này không tự hiện mặc định.
+- Bộ cài tự chép đúng bộ icon và thiết lập metadata/cấu hình hiển thị phù hợp trong Install/Update; người dùng không phải chạy Terminal hoặc chép icon thủ công cho quy trình sử dụng thông thường. Kiểm tra cả USB mới và USB nâng cấp, sau tháo/cắm lại, đồng thời rà soát cache icon.
+- Xác nhận bằng hiển thị thực tế, ghi phiên bản hệ điều hành và chính sách icon đang dùng. Nếu hệ điều hành/chính sách chưa hiển thị thì yêu cầu chưa đạt trên cấu hình đó; không đánh dấu xong chỉ dựa trên tên tệp hoặc icon của file EXE. Tách kiểm tra icon trong Startup Manager vì firmware có cách hiển thị riêng.
 
 ## Thư mục ventoy còn hiện trên phân vùng booPhan
 

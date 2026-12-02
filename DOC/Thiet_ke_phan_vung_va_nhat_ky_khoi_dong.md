@@ -50,6 +50,8 @@ Bộ cài chép các biểu tượng trong `ICON/VolumeRoot` vào ảnh FAT củ
 - `.VolumeIcon.icns` cho Finder trên macOS.
 - `booPhan.png` là ảnh nguồn.
 
+**Yêu cầu bản sau đã được người dùng làm rõ:** hai phân vùng dùng hai logo riêng: phân vùng dữ liệu/ISO lấy `ICON/VolumeRoot`, phân vùng EFI booPhan lấy `ICON/BootVolumeRoot`. Bước đóng gói ảnh EFI hiện nêu trên đang lấy sai bộ theo yêu cầu này; chưa sửa mã trong lượt ghi chú. Bộ cài phải tự chuẩn bị icon/metadata khi Install và Update, và phải kiểm tra đúng logo của từng volume trên cả Windows Explorer lẫn macOS Finder. Xem [tiêu chí nghiệm thu hai logo](yeu-cau-ban-tiep-theo.md#hai-logo-riêng-cho-hai-phân-vùng-hiển-thị-trên-windows-và-macos).
+
 Biểu tượng chỉ hiện sau khi phân vùng khởi động được gắn. Windows có thể ẩn hoặc bỏ qua biểu tượng AutoRun trên ổ tháo rời theo thiết lập bảo mật. macOS cũng có thể không tự gắn phân vùng EFI; người dùng phải chủ động gắn phân vùng để Finder đọc biểu tượng.
 
 ## Giới hạn tương thích
