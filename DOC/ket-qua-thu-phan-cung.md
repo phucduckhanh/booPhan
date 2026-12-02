@@ -11,8 +11,8 @@ Tài liệu ghi nhận kết quả thực tế do người dùng báo lại. M�
 
 | Máy | Kết quả do người dùng báo | Giai đoạn lỗi / bằng chứng | Thông tin còn thiếu |
 |---|---|---|---|
-| **HP Pro SFF 400 G9 Desktop PC** | **Đã dùng ổn** | Model được xác định từ ảnh tem máy do người dùng cung cấp. | Phiên bản booPhan/bản build, BIOS/UEFI, GPT/MBR, Secure Boot, USB/cổng, ISO và chế độ boot chưa được ghi nhận. |
-| **Apple iMac Late 2015 (Intel)** | **Vẫn lỗi với hotfix `2ae24b1`, cả shim và GRUB trực tiếp; USB thứ hai cài cùng cấu hình cũng không hiện** | USB gốc đọc lại trên Mac khác có GRUB trực tiếp đúng hash, bảng phân vùng kiểm tra thành công và đã có kết quả FAT mã 0. Sau hướng dẫn cài cùng booPhan/GPT/GRUB trực tiếp lên USB thứ hai, người dùng báo vẫn vậy. USB khởi động khác vẫn hiện trên cùng iMac. | Kết quả ảnh EFI độc lập; model/firmware, loại USB/cổng, metadata riêng USB thứ hai và bộ cài đối chứng. |
+| **HP Pro SFF 400 G9 Desktop PC** | **Cùng Socola's Boot.ISO chạy Normal** | Người dùng xác nhận Normal trên HP, WIMBOOT không phải điều kiện bắt buộc. | Cần thử hồi quy bản 1.0.1, ghi firmware và trạng thái Secure Boot. |
+| **Apple iMac Late 2015 (Intel)** | **USB gốc vào thẳng menu; Normal treo, WIMBOOT chạy** | Ảnh Startup Manager/menu và xác nhận của người dùng. USB phụ Probe không hiện. | Thử Normal bằng bản 1.0.1; chưa xác nhận đã sửa trên máy thật. |
 | **Máy Mac khác, Terminal `Socolas-MacBook-Air-3`, chưa xác định model/chip** | **FAT sau Update kiểm tra thành công; đọc được EFI khi dùng sudo** | USB ngoài 8,0 GB, GPT; `disk4s2` loại EFI, FAT16 32 MiB. Từng báo LFN mã 206; sau repair và sau Update đều mã 0. `sudo diskutil mount readOnly` thành công; `BOOTX64.EFI` là PE32+ x86-64, 1.045.176 byte, hash khớp shim nguồn. | Không dùng kết quả đọc USB này làm bằng chứng boot trên iMac 2015. |
 
 Nguồn: báo cáo trực tiếp, các ảnh và kết quả Terminal người dùng cung cấp ngày 02/12/2026. Không công bố ảnh tem gốc vì có số sê-ri máy. Chưa xác nhận lượt HP/iMac dùng cùng một USB và cùng bản build.

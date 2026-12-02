@@ -1,0 +1,83 @@
+"""Run the real icon writer on an isolated SUBST drive; never open a disk device."""
+import ctypes
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+from test_efi_partition_layout import function
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def verify():
+    source = (ROOT / "Ventoy2Disk/Ventoy2Disk/PhyDrive.c").read_text()
+    mask = ctypes.windll.kernel32.GetLogicalDrives()
+    letter = next(chr(i + 65) for i in range(25, 3, -1) if not mask & (1 << i))
+    with tempfile.TemporaryDirectory(prefix="boophan-icons-") as tmp:
+        work = Path(tmp)
+        volume = work / "volume"
+        volume.mkdir()
+        shutil.copytree(ROOT / "ICON/VolumeRoot", work / "tool/VolumeRoot")
+        code = r'''
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+typedef struct { int PhyDrive; } PHY_DRIVE_INFO;
+#define LASTERR GetLastError()
+static char TestLetter;
+static void Log(const char *fmt, ...) { (void)fmt; }
+static int GetLettersBelongPhyDrive(int disk, char *out, size_t size) {
+    (void)disk; (void)size; out[0]=TestLetter; out[1]=0; return 0;
+}
+static int GetPhyDriveByLogicalDrive(int letter, UINT64 *offset) {
+    (void)letter; *offset=2048ULL*512; return 10000;
+}
+'''
+        code += function(source, "BooPhanFinderMetadata")
+        code += function(source, "BooPhanCopyVolumeIcons")
+        code += '''
+int main(int argc, char **argv) {
+    PHY_DRIVE_INFO disk={10000};
+    if(argc!=2) return 2;
+    TestLetter=argv[1][0];
+    return BooPhanCopyVolumeIcons(&disk);
+}
+'''
+        (work / "icons.c").write_text(code)
+        vswhere = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
+        vs = subprocess.check_output([str(vswhere), "-latest", "-property", "installationPath"], text=True).strip()
+        (work / "compile.cmd").write_text(
+            '@echo off\ncall "' + vs + '\\Common7\\Tools\\VsDevCmd.bat" -host_arch=x64 -arch=x86 >nul\n'
+            'if errorlevel 1 exit /b 1\ncl /nologo /W4 /TC icons.c /Fe:icons.exe\n'
+            'if errorlevel 1 exit /b 1\n', encoding="utf-8")
+        subprocess.run(["cmd", "/c", "compile.cmd"], cwd=work, check=True)
+        subprocess.run(["subst", letter + ":", str(volume)], check=True)
+        disk = Path(letter + ":\\")
+        metadata = Path("\\\\?\\" + letter + ":\\._.")
+        try:
+            subprocess.run([str(work / "icons.exe"), letter], cwd=work, check=True)
+            for name in ("booPhan.ico", ".VolumeIcon.icns", "booPhan.png", "autorun.inf"):
+                assert (disk / name).read_bytes() == (ROOT / "ICON/VolumeRoot" / name).read_bytes(), name
+            ad = bytearray(metadata.read_bytes())
+            assert ad[58] & 4
+            ad[62] = 0x55
+            metadata.write_bytes(ad)
+            afp_path = Path(letter + ":\\:AFP_AfpInfo")
+            afp = bytearray(afp_path.read_bytes())
+            assert len(afp) == 60 and afp[24] & 4
+            afp[28] = 0x77
+            afp_path.write_bytes(afp)
+            subprocess.run([str(work / "icons.exe"), letter], cwd=work, check=True)
+            assert metadata.read_bytes()[62] == 0x55
+            assert afp_path.read_bytes()[28] == 0x77
+            print("Native Windows icon copy, trailing-dot AppleDouble, NTFS root stream, and metadata preservation verified")
+        finally:
+            if metadata.exists():
+                ctypes.windll.kernel32.SetFileAttributesW(str(metadata), 0x80)
+                metadata.unlink()
+            subprocess.run(["subst", letter + ":", "/d"], check=True)
+
+
+if __name__ == "__main__":
+    verify()

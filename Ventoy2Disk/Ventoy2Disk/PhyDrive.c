@@ -31,6 +31,41 @@
 #include "ff.h"
 #include "DiskService.h"
 
+/* Preserve existing root extended attributes when enabling the custom icon. */
+static int BooPhanFinderMetadata(const char *Source, const char *Target)
+{
+    HANDLE File;
+    BYTE Header[38], Flag = 0;
+    DWORD Count, Offset, Length;
+    LARGE_INTEGER Size, Position;
+    BOOL Ok;
+    if (GetFileAttributesA(Target) == INVALID_FILE_ATTRIBUTES)
+        return CopyFileA(Source, Target, FALSE) ? 0 : 1;
+    File = CreateFileA(Target, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    if (File == INVALID_HANDLE_VALUE) return 1;
+    Ok = GetFileSizeEx(File, &Size) && ReadFile(File, Header, sizeof(Header), &Count, NULL) && Count == sizeof(Header);
+    if (!Ok || memcmp(Header, "\0\5\26\7\0\2\0\0", 8) ||
+        (Header[24] == 0 && Header[25] == 0) || memcmp(Header + 26, "\0\0\0\11", 4))
+    {
+        CloseHandle(File);
+        return 1;
+    }
+    Offset = ((DWORD)Header[30] << 24) | ((DWORD)Header[31] << 16) | ((DWORD)Header[32] << 8) | Header[33];
+    Length = ((DWORD)Header[34] << 24) | ((DWORD)Header[35] << 16) | ((DWORD)Header[36] << 8) | Header[37];
+    if (Length < 32 || Offset < sizeof(Header) || Size.QuadPart < (ULONGLONG)Offset + 32)
+    {
+        CloseHandle(File);
+        return 1;
+    }
+    Position.QuadPart = (ULONGLONG)Offset + 8;
+    Ok = SetFilePointerEx(File, Position, NULL, FILE_BEGIN) && ReadFile(File, &Flag, 1, &Count, NULL) && Count == 1;
+    Flag |= 4;
+    if (Ok) Ok = SetFilePointerEx(File, Position, NULL, FILE_BEGIN) && WriteFile(File, &Flag, 1, &Count, NULL) && Count == 1;
+    if (Ok) Ok = FlushFileBuffers(File);
+    CloseHandle(File);
+    return Ok ? 0 : 1;
+}
+
 /* Only partition 1 of the selected physical disk may receive data-volume assets. */
 static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
 {
@@ -57,7 +92,7 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
             sprintf_s(Dst, sizeof(Dst), "\\\\?\\%c:\\%s", Letters[i], Files[j]);
             Attr = GetFileAttributesA(Dst);
             if (Attr != INVALID_FILE_ATTRIBUTES) SetFileAttributesA(Dst, FILE_ATTRIBUTE_NORMAL);
-            if (!CopyFileA(Src, Dst, FALSE))
+            if (strcmp(Files[j], "._.") == 0 ? BooPhanFinderMetadata(Src, Dst) != 0 : !CopyFileA(Src, Dst, FALSE))
             {
                 Log("booPhan icon copy failed: %s error=%u", Files[j], LASTERR);
                 return 1;
@@ -72,12 +107,13 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
             if (File == INVALID_HANDLE_VALUE) return 1;
             Size = 0;
             Ok = ReadFile(File, Afp, sizeof(Afp), &Size, NULL);
-            if (!Ok || Size == 0)
+            if (!Ok) { CloseHandle(File); return 1; }
+            if (Size == 0)
             {
                 memset(Afp, 0, sizeof(Afp));
                 memcpy(Afp, "AFP", 3); Afp[6] = 1;
             }
-            else if (Size != sizeof(Afp) || memcmp(Afp, "AFP\0", 4) || Afp[6] != 1)
+            else if (Size != sizeof(Afp) || memcmp(Afp, "AFP\0\0\0\1\0", 8))
             {
                 CloseHandle(File);
                 Log("Unexpected AFP metadata; preserved, icons incomplete");

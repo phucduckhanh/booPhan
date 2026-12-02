@@ -19,7 +19,7 @@ Tài liệu này xác định cấu hình hợp lý để hướng tới iMac In
 
 **Lý do chọn GPT:** iMac Intel và PC UEFI hiện đại phù hợp với GPT/ESP; GPT cũng không bị giới hạn bốn phân vùng chính và giới hạn dung lượng 2 TiB của MBR. UEFI có thể xử lý thiết bị theo GPT hoặc MBR, nhưng firmware và hệ điều hành đích có khác biệt triển khai. GPT là cấu hình mặc định phù hợp hơn cho USB đa dụng hướng tới UEFI; MBR vẫn nên được giữ như một chế độ cài riêng cho máy BIOS/CSM cũ. Không nên tạo hybrid MBR như cách “bao phủ mọi máy” vì làm cấu trúc đĩa khó dự đoán và khó bảo trì.
 
-**Tình trạng mã nguồn:** cấu hình mới của bộ cài Windows GUI/CLI, Linux GUI/CLI và môi trường LiveCD mặc định GPT; người dùng vẫn chọn được MBR cho Legacy/CSM. Hồ sơ cấu hình cũ đã lưu MBR tiếp tục được tôn trọng. Cần kiểm tra cả lượt cài mới lẫn cập nhật để bảo đảm phân vùng boot GPT giữ loại ESP. Mã nguồn GTK/WebUI dùng chung phần tạo GPT, nhưng các tệp GUI Linux dựng sẵn cần được biên dịch lại riêng; pipeline đóng gói hiện chỉ tự dựng lại WebUI. Không coi thay đổi mã nguồn là kết quả đã chạy trên USB thật.
+**Tình trạng mã nguồn:** cấu hình mới của bộ cài Windows GUI/CLI, Linux GUI/CLI và môi trường LiveCD mặc định GPT; người dùng vẫn chọn được MBR cho Legacy/CSM. Hồ sơ cấu hình cũ đã lưu MBR tiếp tục được tôn trọng. Cần kiểm tra cả lượt cài mới lẫn cập nhật để bảo đảm phân vùng boot GPT giữ loại ESP. Mã nguồn GTK/WebUI dùng chung phần tạo GPT, nhưng các tệp GUI Linux dựng sẵn cần được biên dịch lại riêng; pipeline 1.0.1 dựng lại CLI/Web và native GTK/Qt x86-64; các kiến trúc Linux khác dùng CLI/Web. Không coi thay đổi mã nguồn là kết quả đã chạy trên USB thật.
 
 Ảnh boot hiện có kích thước 32 MiB và được tạo bằng FAT16. UEFI cho phép FAT16 trên thiết bị tháo rời; không kết luận FAT16 gây lỗi chỉ vì Startup Manager không hiện USB. Không chỉ đổi `mkfs.vfat -F 16` thành `-F 32` trên ảnh 32 MiB: số cluster có thể không đạt ngưỡng FAT32. Tăng dung lượng cần sửa đồng bộ các bộ cài, GRUB, EFI và bảo vệ đường cập nhật USB 32 MiB cũ.
 
@@ -53,7 +53,7 @@ Trên iMac Late 2015, Apple xác định chính sách Secure Boot của Startup 
 - **Khởi động booPhan:** firmware tìm và chạy bộ nạp EFI/Legacy trên USB.
 - **Khởi động ISO sau khi chọn:** booPhan chuyển quyền điều khiển sang hệ điều hành trong ảnh. ISO có thể treo dù menu booPhan đã chạy bình thường; nguyên nhân có thể là cấu trúc ảnh, cách giả lập thiết bị hoặc firmware cụ thể.
 
-Trong mã nguồn hiện tại, bộ xử lý Windows chỉ bật WIMBOOT khi người dùng chọn chế độ này hoặc bộ nhận diện đánh dấu ảnh không tương thích. Với lỗi treo Normal đã được báo, hướng hợp lý là đặt WIMBOOT mặc định cho Windows 10/11 chính thức và WinPE đã xác nhận tương thích, đồng thời giữ Normal làm phương án thay thế. WIMBOOT không phải giải pháp phổ quát cho mọi WinPE tùy biến.
+Trong mã nguồn hiện tại, bộ xử lý Windows chỉ bật WIMBOOT khi người dùng chọn chế độ này hoặc bộ nhận diện đánh dấu ảnh không tương thích. Theo yêu cầu đã chốt, Normal tiếp tục là mặc định và phải sửa đường đọc/khởi động trên iMac; WIMBOOT chỉ là lựa chọn dự phòng do chậm hơn. Không tự ánh xạ Normal sang WIMBOOT.
 
 Không thể tự chuyển Normal sang WIMBOOT sau khi ISO treo cứng: sau khi bàn giao quyền điều khiển, booPhan không còn cách phát hiện đáng tin cậy trạng thái treo. Hãy cho phép người dùng chọn lại chế độ sau khi khởi động lại và ghi log trước khi bàn giao.
 

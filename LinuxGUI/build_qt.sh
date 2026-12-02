@@ -151,15 +151,14 @@ build_qt_mips64el() {
 sed "s#../Ventoy2Disk#..#g" -i ./Ventoy2Disk/QT/build/moc_partcfgdialog.cpp
 sed "s#../Ventoy2Disk#..#g" -i ./Ventoy2Disk/QT/build/moc_ventoy2diskwindow.cpp
 
-#build qt5 i386 in centos 8 environment
-if [ "$1" = "VENTOY_I386_QT_BUILD" ]; then
-    echo "build i386 qt ..."
-    if [ "$1" = "CI" ]; then
+if [ "$1" = "CI" ]; then
     build_qt_x86_64
     exit 0
 fi
 
-build_qt_i386
+#build qt5 i386 in centos 8 environment
+if [ "$1" = "VENTOY_I386_QT_BUILD" ]; then
+    build_qt_i386
     exit 0
 fi
 
