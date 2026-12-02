@@ -32,7 +32,36 @@ Sau bản sửa, cùng phép chuyển đổi trên cùng ảnh boot không còn 
 
 ## Thông tin cần lấy trên iMac
 
-Chạy `diskutil list` trong Terminal và lưu phần kết quả của đúng USB; ghi tên/hash bản build đã dùng. Sau đó kiểm tra loại phân vùng, FAT và tệp fallback trên USB thực tế. Không cần xóa/cài lại USB chỉ để lấy các thông tin này.
+Ảnh và kết quả Terminal do người dùng bổ sung từ **máy Mac khác** cho thấy:
+
+| Thiết bị / phân vùng trong ảnh | Nội dung |
+|---|---|
+| `disk4` | External physical, 8,0 GB, GUID_partition_scheme |
+| `disk4s1` | Microsoft Basic Data, nhãn `ファン` |
+| `disk4s2` | EFI, nhãn `booPhan`, 33,6 MB (32 MiB) |
+
+Phân vùng boot của USB đã có loại ESP đúng. Phân vùng dữ liệu mang loại Microsoft Basic Data là bình thường. `diskutil info /dev/disk4s2` xác nhận FAT16, đúng 33.554.432 byte / 65.536 sector 512 byte. Phân vùng đang không được gắn; trạng thái không gắn không đồng nghĩa thiếu tệp boot.
+
+`diskutil verifyVolume /dev/disk4s2` trên USB thật đã báo:
+
+```text
+Warning: Invalid long filename entry for /tool
+Warning: Invalid long filename entry for /EFI/BOOT/fbx64.efi
+Warning: Invalid long filename entry for /EFI/BOOT/BOOTAA64.EFI
+File system check exit code is 206
+Error: -69845: File system verify or repair failed
+```
+
+Đây là bằng chứng USB thật có cùng nhóm lỗi LFN đã tái hiện trong phép chuyển bộ nạp. Không còn chỉ là giả thuyết từ mã nguồn. Tuy nhiên chưa chứng minh lỗi đó là nguyên nhân duy nhất khiến iMac không liệt kê USB; cần cập nhật bằng bộ cài đã sửa, xác nhận kiểm tra FAT trả về 0 và thử lại Startup Manager.
+
+Bước đọc thông tin tiếp theo với thiết bị đang được đánh số như ảnh:
+
+```sh
+diskutil info /dev/disk4s2
+diskutil verifyVolume /dev/disk4s2
+```
+
+Đây là kiểm tra thông tin/hệ thống tệp, không phải lệnh định dạng hay sửa chữa. Số `disk4` có thể thay đổi sau khi tháo/cắm USB; đối chiếu lại với `diskutil list`. Có thể dùng **Update** của bộ cài Windows đã sửa để ghi lại phân vùng boot, giữ phân vùng chứa ISO; không cần cài mới/xóa USB chỉ để thay bộ nạp. Sau cập nhật, kiểm tra FAT phải hết lỗi trước khi đánh giá kết quả boot iMac.
 
 Không áp dụng hướng dẫn tắt Secure Boot T2 cho iMac Late 2015. Không dùng các báo cáo Ventoy treo **sau khi chọn ISO** làm bằng chứng cho lỗi USB **không hiện trước khi vào menu**.
 

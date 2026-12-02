@@ -7,9 +7,10 @@ Tài liệu ghi nhận kết quả thực tế do người dùng báo lại. M�
 | Máy | Kết quả do người dùng báo | Giai đoạn lỗi / bằng chứng | Thông tin còn thiếu |
 |---|---|---|---|
 | **HP Pro SFF 400 G9 Desktop PC** | **Đã dùng ổn** | Model được xác định từ ảnh tem máy do người dùng cung cấp. | Phiên bản booPhan/bản build, BIOS/UEFI, GPT/MBR, Secure Boot, USB/cổng, ISO và chế độ boot chưa được ghi nhận. |
-| **Apple iMac Late 2015 (Intel)** | **Lỗi: USB không hiện khi giữ Option (⌥)** | Ảnh Startup Manager chỉ hiện `iMac`, `Windows`, `Phục hồi-10.11.6`; chưa có mục USB/`EFI Boot`. Lỗi xảy ra trước khi vào menu booPhan và trước khi chọn ISO. | Kích thước màn hình/mã model, phiên bản firmware, phiên bản booPhan/bản build, công cụ tạo USB, GPT/MBR và loại USB/cổng chưa được ghi nhận. |
+| **Apple iMac Late 2015 (Intel)** | **Lỗi: USB không hiện khi giữ Option (⌥)** | Ảnh Startup Manager chỉ hiện `iMac`, `Windows`, `Phục hồi-10.11.6`; chưa có mục USB/`EFI Boot`. Người dùng đã thử GPT, MBR và bỏ Secure Boot Support. Lỗi xảy ra trước khi vào menu booPhan và trước khi chọn ISO. | Kích thước màn hình/mã model, phiên bản firmware, phiên bản booPhan/bản build, công cụ tạo USB và loại USB/cổng chưa được ghi nhận. |
+| **Máy Mac khác, chưa xác định model/chip** | **Hệ điều hành nhận USB; FAT có lỗi LFN** | USB ngoài 8,0 GB, GPT; phân vùng 1 `Microsoft Basic Data ファン`; phân vùng 2 `EFI booPhan`, FAT16 32 MiB. `verifyVolume` báo ba lỗi LFN, mã 206. | Chưa có phiên bản/hash bộ cài trên USB. Không dùng kết quả đọc USB này làm bằng chứng boot trên iMac 2015. |
 
-Nguồn: báo cáo trực tiếp và hai ảnh người dùng cung cấp ngày 02/12/2026. Không công bố ảnh tem gốc vì có số sê-ri máy. Chưa xác nhận hai lượt thử dùng cùng một USB và cùng bản build.
+Nguồn: báo cáo trực tiếp, các ảnh và kết quả Terminal người dùng cung cấp ngày 02/12/2026. Không công bố ảnh tem gốc vì có số sê-ri máy. Chưa xác nhận lượt HP/iMac dùng cùng một USB và cùng bản build.
 
 **Trạng thái iMac: đang điều tra, chưa xác nhận đã sửa trên máy thật.** Việc HP chạy được không chứng minh cấu trúc USB được firmware iMac nhận diện. Không xếp trường hợp này vào lỗi Normal/WIMBOOT của ISO vì chưa tới bước chọn ISO.
 
@@ -17,7 +18,9 @@ Nguồn: báo cáo trực tiếp và hai ảnh người dùng cung cấp ngày 0
 
 - USB vẫn được nhận khi đã vào hệ điều hành.
 - Đã thử GPT, MBR và bỏ Secure Boot Support; USB vẫn không hiện trong Startup Manager của iMac.
-- Chưa có tên/hash bản build hoặc bảng phân vùng của USB thực tế, nên chưa xác nhận các lượt thử đã dùng bản vá ESP mới.
+- Chưa có tên/hash bản build, nên chưa xác nhận các lượt thử đã dùng bản vá ESP mới.
+- Ảnh Terminal bổ sung từ **một máy Mac khác** xác nhận USB đang dùng GPT và phân vùng boot đã là ESP. Lỗi gán Basic Data cho phân vùng boot không giải thích được riêng cấu trúc trong ảnh này. `Microsoft Basic Data` ở phân vùng 1 là loại vùng dữ liệu bình thường; ảnh chưa cho biết hệ thống tệp của vùng đó.
+- `diskutil info` xác nhận phân vùng boot FAT16, 32 MiB, 65.536 sector 512 byte. `diskutil verifyVolume` trên USB thật báo lỗi LFN tại `/tool`, `/EFI/BOOT/fbx64.efi`, `/EFI/BOOT/BOOTAA64.EFI`, mã kiểm tra 206 và lỗi Disk Utility -69845. Các lỗi này khớp lỗi đã tái hiện trong bước bỏ Secure Boot Support. Chưa thử lại USB đã cập nhật bản sửa trên iMac.
 - Không tiếp tục coi đổi GPT/MBR hoặc tắt Secure Boot Support là giải pháp đã được xác nhận. [Kết quả kiểm tra ảnh boot và lỗi FAT tái hiện được](kiem-tra-anh-boot-imac.md).
 
 ## Khoanh vùng iMac không hiện USB trong Startup Manager

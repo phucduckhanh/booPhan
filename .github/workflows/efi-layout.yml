@@ -46,10 +46,12 @@ jobs:
         run: |
           gcc -std=gnu99 -fsyntax-only $(pkg-config --cflags gtk+-3.0) \
             -I LinuxGUI/Ventoy2Disk/Core -I LinuxGUI/Ventoy2Disk/Web \
+            -I LinuxGUI/Ventoy2Disk/Lib/libhttp/include \
             -I LinuxGUI/Ventoy2Disk/GTK LinuxGUI/Ventoy2Disk/GTK/ventoy_gtk.c
           mkdir -p "$RUNNER_TEMP/boophan-gui"
           uic LinuxGUI/Ventoy2Disk/QT/ventoy2diskwindow.ui -o "$RUNNER_TEMP/boophan-gui/ui_ventoy2diskwindow.h"
           g++ -std=c++11 -fPIC -fsyntax-only $(pkg-config --cflags Qt5Widgets) \
             -I "$RUNNER_TEMP/boophan-gui" -I LinuxGUI/Ventoy2Disk/Core \
+            -I LinuxGUI/Ventoy2Disk/Lib/libhttp/include \
             -I LinuxGUI/Ventoy2Disk/Web -I LinuxGUI/Ventoy2Disk/QT \
             LinuxGUI/Ventoy2Disk/QT/ventoy2diskwindow.cpp
