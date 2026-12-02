@@ -15,6 +15,17 @@ Sau mỗi lần cập nhật nhánh `master`, GitHub Actions tạo bộ cài ch�
 
 Phương án GPT, UEFI x64, Secure Boot và các giới hạn đã rà soát được ghi tại [Tài liệu tương thích khởi động UEFI](DOC/tuong-thich-khoi-dong-uefi.md).
 
+### Kết quả thử trên máy thật
+
+Ghi nhận ngày **02/12/2026** theo báo cáo của người dùng:
+
+| Máy | Kết quả |
+|---|---|
+| **HP Pro SFF 400 G9 Desktop PC** | Đã dùng ổn trong lượt thử của người dùng; chưa ghi nhận đầy đủ bản build, firmware và ISO. |
+| **iMac Late 2015 (Intel)** | USB **không hiện trong menu chọn ổ khởi động khi giữ Option (⌥)**; chưa vào được booPhan. Đang điều tra, chưa xác nhận khắc phục trên máy thật. |
+
+Chi tiết bằng chứng, thông tin còn thiếu và cách khoanh vùng nằm trong [Kết quả thử phần cứng](DOC/ket-qua-thu-phan-cung.md). Không suy rộng kết quả HP cho mọi máy HP hoặc mọi ISO.
+
 ## Cấu hình ổ đĩa
 
 | Phân vùng | Nhãn | Định dạng mặc định | Nội dung |
