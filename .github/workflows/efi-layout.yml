@@ -35,7 +35,7 @@ jobs:
       - uses: microsoft/setup-msbuild@v2
       - name: Compile the Windows installer
         run: msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
-      - name: Exercise the actual volume icon writer on an isolated SUBST drive
+      - name: Exercise the actual volume icon writer on a temporary NTFS VHD
         run: python tests/verify_windows_volume_icons.py
 
   linux-gui-syntax:

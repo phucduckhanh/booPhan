@@ -104,10 +104,14 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
         {
             sprintf_s(Dst, sizeof(Dst), "%c:\\:AFP_AfpInfo", Letters[i]);
             File = CreateFileA(Dst, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_FLAG_BACKUP_SEMANTICS, NULL);
-            if (File == INVALID_HANDLE_VALUE) return 1;
+            if (File == INVALID_HANDLE_VALUE)
+            {
+                Log("AFP metadata open failed: error=%u", LASTERR);
+                return 1;
+            }
             Size = 0;
             Ok = ReadFile(File, Afp, sizeof(Afp), &Size, NULL);
-            if (!Ok) { CloseHandle(File); return 1; }
+            if (!Ok) { Log("AFP metadata read failed: error=%u", LASTERR); CloseHandle(File); return 1; }
             if (Size == 0)
             {
                 memset(Afp, 0, sizeof(Afp));
@@ -125,7 +129,7 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
             Ok = WriteFile(File, Afp, sizeof(Afp), &Size, NULL) && Size == sizeof(Afp);
             if (!FlushFileBuffers(File)) Ok = FALSE;
             CloseHandle(File);
-            if (!Ok) return 1;
+            if (!Ok) { Log("AFP metadata write/flush failed: error=%u bytes=%u", LASTERR, Size); return 1; }
         }
         Log("booPhan data-volume icons and Finder metadata installed: %s", Root);
         return 0;

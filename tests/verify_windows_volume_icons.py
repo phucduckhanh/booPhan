@@ -1,4 +1,4 @@
-"""Run the real icon writer on an isolated SUBST drive; never open a disk device."""
+"""Run the real icon writer on an isolated NTFS virtual disk; never open a disk device."""
 import ctypes
 import os
 from pathlib import Path
@@ -16,8 +16,7 @@ def verify():
     letter = next(chr(i + 65) for i in range(25, 3, -1) if not mask & (1 << i))
     with tempfile.TemporaryDirectory(prefix="boophan-icons-", ignore_cleanup_errors=True) as tmp:
         work = Path(tmp)
-        volume = work / "volume"
-        volume.mkdir()
+        vhd = work / "icons.vhd"
         shutil.copytree(ROOT / "ICON/VolumeRoot", work / "tool/VolumeRoot")
         code = r'''
 #include <windows.h>
@@ -53,7 +52,9 @@ int main(int argc, char **argv) {
             'if errorlevel 1 exit /b 1\ncl /nologo /W4 /TC icons.c /Fe:icons.exe\n'
             'if errorlevel 1 exit /b 1\n', encoding="utf-8")
         subprocess.run(["cmd", "/c", "compile.cmd"], cwd=work, check=True)
-        subprocess.run(["subst", letter + ":", str(volume)], check=True)
+        attach = work / "attach.txt"
+        attach.write_text('create vdisk file="' + str(vhd) + '" maximum=64 type=expandable\nselect vdisk file="' + str(vhd) + '"\nattach vdisk\ncreate partition primary\nformat fs=ntfs quick label=booPhanIconTest\nassign letter=' + letter + '\nexit\n')
+        subprocess.run(["diskpart", "/s", str(attach)], check=True)
         disk = Path(letter + ":\\")
         metadata = Path("\\\\?\\" + letter + ":\\._.")
         try:
@@ -72,12 +73,14 @@ int main(int argc, char **argv) {
             subprocess.run([str(work / "icons.exe"), letter], cwd=work, check=True)
             assert metadata.read_bytes()[62] == 0x55
             assert afp_path.read_bytes()[28] == 0x77
-            print("Native Windows icon copy, trailing-dot AppleDouble, NTFS root stream, and metadata preservation verified")
+            print("Native Windows icon copy, trailing-dot AppleDouble, NTFS root stream, and metadata preservation verified on a temporary VHD")
         finally:
             if metadata.exists():
                 ctypes.windll.kernel32.SetFileAttributesW(str(metadata), 0x80)
                 metadata.unlink()
-            subprocess.run(["subst", letter + ":", "/d"], check=True)
+            detach = work / "detach.txt"
+            detach.write_text('select vdisk file="' + str(vhd) + '"\ndetach vdisk\nexit\n')
+            subprocess.run(["diskpart", "/s", str(detach)], check=True)
 
 
 if __name__ == "__main__":
