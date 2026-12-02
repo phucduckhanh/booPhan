@@ -24,7 +24,7 @@ Không có căn cứ để kết luận bản build này thiếu EFI x64 hoặc 
 
 Trước bản sửa, `fatfs_mark_file_deleted` chỉ đánh dấu xóa tên ngắn SFN, để lại các bản ghi tên dài LFN đứng trước nó. Khi chuyển bộ nạp và xóa các tệp shim/GRUB trung gian, thư mục FAT có các LFN mồ côi. Công cụ `fsck_msdos -n` báo `Invalid long filename entry` sau chuyển đổi, trong khi ảnh gốc không có lỗi đó.
 
-Bản sửa đánh dấu xóa cả chuỗi LFN và SFN, kể cả khi chuỗi đi qua ranh giới sector hoặc cluster thư mục. Áp dụng cho mã thư viện FAT của Windows và Linux GTK/WebUI. Kiểm thử hồi quy dùng ảnh FAT16 tổng hợp kiểm tra giữ nguyên tệp lân cận và chuỗi cluster thư mục.
+Bản sửa đánh dấu xóa cả chuỗi LFN và SFN, kể cả khi chuỗi đi qua ranh giới sector hoặc cluster thư mục. Áp dụng cho ba bản mã thư viện FAT: Windows, Linux GTK/WebUI và nguồn `vtoycli`. Kiểm thử hồi quy biên dịch riêng cả ba thư viện, dùng ảnh FAT16 tổng hợp kiểm tra giữ nguyên tệp lân cận và chuỗi cluster thư mục.
 
 Sau bản sửa, cùng phép chuyển đổi trên cùng ảnh boot không còn báo lỗi LFN và `fsck_msdos -n` trả về 0. `BOOTX64.EFI` trực tiếp vẫn có SHA-256 `d680eb30e18089416ce516407b3cdfbfe12675643b461caf62aa7c1e2d7b6b11`, giống tệp GRUB nguồn.
 
@@ -68,3 +68,9 @@ Không áp dụng hướng dẫn tắt Secure Boot T2 cho iMac Late 2015. Không
 ## Phát hành
 
 Phải biên dịch lại bộ cài Windows và Linux GUI để nhận bản sửa thư viện FAT. GTK/Qt và `vtoycli` dựng sẵn không tự đổi theo mã nguồn: pipeline hiện chỉ tự dựng lại WebUI ở phía Linux. Đường Linux CLI dùng `vtoycli partresize -s` vẫn cần bản công cụ được dựng với thư viện FAT đã sửa hoặc được thay thế trước khi tuyên bố khắc phục lỗi LFN cho CLI. Không đánh dấu iMac là tương thích chỉ vì CI xanh.
+
+## Khắc phục metadata hiện có bằng macOS
+
+Trên bản sao ảnh có đúng ba lỗi LFN nói trên, đã kiểm tra `fsck_msdos -y`: công cụ loại bỏ các bản ghi tên dài mồ côi, sau đó `fsck_msdos -n` trả về 0. Đây là phép thử trên ảnh sao chép, không phải kết quả sửa USB thật của người dùng.
+
+Với USB vẫn được đánh số `disk4` như báo cáo, người dùng có thể sửa riêng hệ thống tệp của ESP bằng `diskutil repairVolume /dev/disk4s2`, rồi chạy lại `diskutil verifyVolume /dev/disk4s2`. Lệnh sửa có ghi metadata vào phân vùng boot; đối chiếu lại số thiết bị nếu đã tháo/cắm USB. Sau khi hết lỗi FAT mới thử lại menu Option. Bộ cài đã sửa vẫn cần được dùng cho các lượt cài/cập nhật tiếp theo để tránh tái tạo lỗi.

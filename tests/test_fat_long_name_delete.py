@@ -121,13 +121,13 @@ int remove_file(unsigned char *image, const char *path) {
 }
 ''')
         cls.libraries = []
-        for i, relative in enumerate(("Ventoy2Disk/Ventoy2Disk/fat_io_lib", "LinuxGUI/Ventoy2Disk/Lib/fat_io_lib")):
+        for i, relative in enumerate(("Ventoy2Disk/Ventoy2Disk/fat_io_lib", "LinuxGUI/Ventoy2Disk/Lib/fat_io_lib", "vtoycli/fat_io_lib/release")):
             fat = ROOT / relative
             output = build / ("fat%d.so" % i)
             subprocess.run(shlex.split(os.environ.get("CC", "cc")) + [
                 "-shared", "-fPIC", "-std=gnu99", "-DFATFS_INC_FORMAT_SUPPORT=0",
                 "-include", str(build / "compat.h"), "-I" + str(fat), str(build / "test.c")
-            ] + [str(p) for p in fat.glob("*.c")] + ["-o", str(output)], check=True)
+            ] + [str(p) for p in fat.glob("fat_*.c")] + ["-o", str(output)], check=True)
             lib = ctypes.CDLL(str(output))
             lib.remove_file.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
             cls.libraries.append(lib)
