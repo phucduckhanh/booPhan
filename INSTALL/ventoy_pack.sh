@@ -122,7 +122,21 @@ done
 
 format_ventoy_disk_mbr 0 $LOOP fdisk
 
-$GRUB_DIR/sbin/grub-bios-setup  --skip-fs-probe  --directory="./grub/i386-pc"  $LOOP
+if ! [ -f ./grub/i386-pc/core.img ]; then
+    echo "./grub/i386-pc/core.img not found, the BIOS boot stage was not built"
+    exit 1
+fi
+
+$GRUB_DIR/sbin/grub-bios-setup  --skip-fs-probe  --directory="./grub/i386-pc"  $LOOP || exit 1
+
+# GRUB's device check (ventoy_cmd.c, g_check_mbr_data) expects the GRUB boot
+# code in the MBR: jump "eb 63 90" and the "VT" message at offset 0x190.
+mbr_head=$(dd if=$LOOP bs=1 count=3 status=none | od -An -tx1 | tr -d ' \n')
+mbr_msg=$(dd if=$LOOP bs=1 skip=400 count=2 status=none)
+if [ "$mbr_head" != "eb6390" ] || [ "$mbr_msg" != "VT" ]; then
+    echo "MBR boot code check failed after grub-bios-setup: <$mbr_head> <$mbr_msg>"
+    exit 1
+fi
 
 curver=$(get_ventoy_version_from_cfg ./grub/grub.cfg)
 
