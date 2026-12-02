@@ -13,6 +13,8 @@ Sau mỗi lần cập nhật nhánh `master`, GitHub Actions tạo bộ cài ch�
 
 ## Tương thích khởi động
 
+Các yêu cầu cho bản tiếp theo — nhập YES không phân biệt hoa/thường, một lần xác nhận xóa, mặc định đa máy, bản quyền/logo và liên hệ đầy đủ — được ghi tại [Kế hoạch bản tiếp theo](DOC/yeu-cau-ban-tiep-theo.md). Đây là ghi chú phát triển, chưa phải tính năng đã triển khai.
+
 Phương án GPT, UEFI x64, Secure Boot và các giới hạn đã rà soát được ghi tại [Tài liệu tương thích khởi động UEFI](DOC/tuong-thich-khoi-dong-uefi.md).
 
 ### Kết quả thử trên máy thật
