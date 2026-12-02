@@ -110,6 +110,21 @@ int msgbox(GtkMessageType type, GtkButtonsType buttons, const char *strid)
 }
 
 
+static int confirm_disk_erase(ventoy_disk *disk)
+{
+    int ret;
+    GtkWidget *dialog;
+
+    dialog = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL,
+        GTK_MESSAGE_WARNING, GTK_BUTTONS_OK_CANCEL, "%s", language_string("STR_INSTALL_TIP"));
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog), "%s [%s] %s",
+        disk->disk_path, disk->human_readable_size, disk->disk_model);
+    gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_CANCEL);
+    ret = gtk_dialog_run(GTK_DIALOG(dialog));
+    gtk_widget_destroy(dialog);
+    return ret;
+}
+
 static void set_item_visible(const char *id, int visible)
 {
     GtkWidget *pWidget = NULL;
@@ -495,12 +510,7 @@ void on_clear_ventoy(GtkMenuItem *menuItem, gpointer data)
         return;
     }
 
-    if (GTK_RESPONSE_OK != msgbox(GTK_MESSAGE_WARNING, GTK_BUTTONS_OK_CANCEL, "STR_INSTALL_TIP"))
-    {
-        return;
-    }
-
-    if (GTK_RESPONSE_OK != msgbox(GTK_MESSAGE_WARNING, GTK_BUTTONS_OK_CANCEL, "STR_INSTALL_TIP2"))
+    if (GTK_RESPONSE_OK != confirm_disk_erase(g_disk_list + active))
     {
         return;
     }
@@ -694,12 +704,7 @@ void on_button_install_clicked(GtkWidget *widget, gpointer data)
     	}
     }
 
-    if (GTK_RESPONSE_OK != msgbox(GTK_MESSAGE_WARNING, GTK_BUTTONS_OK_CANCEL, "STR_INSTALL_TIP"))
-    {
-        return;
-    }
-
-    if (GTK_RESPONSE_OK != msgbox(GTK_MESSAGE_WARNING, GTK_BUTTONS_OK_CANCEL, "STR_INSTALL_TIP2"))
+    if (GTK_RESPONSE_OK != confirm_disk_erase(g_disk_list + active))
     {
         return;
     }

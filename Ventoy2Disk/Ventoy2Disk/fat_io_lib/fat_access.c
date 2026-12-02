@@ -688,6 +688,9 @@ int fatfs_mark_file_deleted(struct fatfs *fs, uint32 Cluster, char *shortname)
     uint8 item=0;
     uint16 recordoffset = 0;
     int x=0;
+    uint32 lfn_start = 0;
+    uint32 lfn_count = 0;
+    uint32 n, entries, sector, offset;
     struct fat_dir_entry *directoryEntry;
 
     // No write access?
@@ -710,13 +713,28 @@ int fatfs_mark_file_deleted(struct fatfs *fs, uint32 Cluster, char *shortname)
                 directoryEntry = (struct fat_dir_entry*)(fs->currentsector.sector+recordoffset);
 
 #if FATFS_INC_LFN_SUPPORT
+                // Deleted/free entries cannot belong to the next long name.
+                if (directoryEntry->Name[0] == FILE_HEADER_DELETED ||
+                    directoryEntry->Name[0] == FILE_HEADER_BLANK)
+                {
+                    lfn_count = 0;
+                    continue;
+                }
                 // Long File Name Text Found
                 if (fatfs_entry_lfn_text(directoryEntry) )
-                    ;
+                {
+                    if (lfn_count == 0)
+                        lfn_start = (x - 1) * FAT_DIR_ENTRIES_PER_SECTOR + item;
+                    lfn_count++;
+                    continue;
+                }
 
-                // If Invalid record found delete any long file name information collated
+                // Deleted/free entries break the sequence belonging to the next SFN.
                 else if (fatfs_entry_lfn_invalid(directoryEntry) )
-                    ;
+                {
+                    lfn_count = 0;
+                    continue;
+                }
 
                 // Normal Entry, only 8.3 Text
                 else
@@ -736,10 +754,33 @@ int fatfs_mark_file_deleted(struct fatfs *fs, uint32 Cluster, char *shortname)
                         // Update sfn entry
                         memcpy((uint8*)(fs->currentsector.sector+recordoffset), (uint8*)directoryEntry, sizeof(struct fat_dir_entry));
 
-                        // Write sector back
-                        return fs->disk_io.write_media(fs->currentsector.address, fs->currentsector.sector, 1);
+                        // Delete the SFN and its preceding LFN records. Leaving the
+                        // LFNs behind creates orphan names that macOS fsck rejects.
+                        if (!fs->disk_io.write_media(fs->currentsector.address, fs->currentsector.sector, 1))
+                            return 0;
+
+                        while (lfn_count > 0)
+                        {
+                            sector = lfn_start / FAT_DIR_ENTRIES_PER_SECTOR;
+                            offset = lfn_start % FAT_DIR_ENTRIES_PER_SECTOR;
+                            entries = FAT_DIR_ENTRIES_PER_SECTOR - offset;
+                            if (entries > lfn_count)
+                                entries = lfn_count;
+
+                            if (!fatfs_sector_reader(fs, Cluster, sector, 0))
+                                return 0;
+                            for (n = 0; n < entries; n++)
+                                fs->currentsector.sector[(offset + n) * FAT_DIR_ENTRY_SIZE] = FILE_HEADER_DELETED;
+                            if (!fs->disk_io.write_media(fs->currentsector.address, fs->currentsector.sector, 1))
+                                return 0;
+
+                            lfn_start += entries;
+                            lfn_count -= entries;
+                        }
+                        return 1;
                     }
                 }
+                lfn_count = 0;
             } // End of if
         }
         else

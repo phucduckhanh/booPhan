@@ -13,6 +13,13 @@ Nguồn: báo cáo trực tiếp và hai ảnh người dùng cung cấp ngày 0
 
 **Trạng thái iMac: đang điều tra, chưa xác nhận đã sửa trên máy thật.** Việc HP chạy được không chứng minh cấu trúc USB được firmware iMac nhận diện. Không xếp trường hợp này vào lỗi Normal/WIMBOOT của ISO vì chưa tới bước chọn ISO.
 
+### Thông tin bổ sung từ lượt thử của người dùng
+
+- USB vẫn được nhận khi đã vào hệ điều hành.
+- Đã thử GPT, MBR và bỏ Secure Boot Support; USB vẫn không hiện trong Startup Manager của iMac.
+- Chưa có tên/hash bản build hoặc bảng phân vùng của USB thực tế, nên chưa xác nhận các lượt thử đã dùng bản vá ESP mới.
+- Không tiếp tục coi đổi GPT/MBR hoặc tắt Secure Boot Support là giải pháp đã được xác nhận. [Kết quả kiểm tra ảnh boot và lỗi FAT tái hiện được](kiem-tra-anh-boot-imac.md).
+
 ## Khoanh vùng iMac không hiện USB trong Startup Manager
 
 1. Cắm USB trực tiếp vào iMac trước khi bật máy, thử cổng USB khác, giữ Option/Alt để vào Startup Manager. Tên mục có thể là `EFI Boot`, không nhất thiết là `booPhan`.

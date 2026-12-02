@@ -26,6 +26,8 @@ Ghi nhận ngày **02/12/2026** theo báo cáo của người dùng:
 
 Chi tiết bằng chứng, thông tin còn thiếu và cách khoanh vùng nằm trong [Kết quả thử phần cứng](DOC/ket-qua-thu-phan-cung.md). Không suy rộng kết quả HP cho mọi máy HP hoặc mọi ISO.
 
+Lượt thử bổ sung trên iMac: hệ điều hành vẫn nhận USB; GPT, MBR và bỏ Secure Boot Support đều chưa làm USB hiện trong menu Option. Xem [kiểm tra ảnh boot và lỗi bản ghi FAT đã tái hiện](DOC/kiem-tra-anh-boot-imac.md); chưa xác nhận khắc phục trên iMac thật.
+
 ## Cấu hình ổ đĩa
 
 | Phân vùng | Nhãn | Định dạng mặc định | Nội dung |

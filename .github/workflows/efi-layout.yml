@@ -35,3 +35,21 @@ jobs:
       - uses: microsoft/setup-msbuild@v2
       - name: Compile the Windows installer
         run: msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
+
+  linux-gui-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GUI headers
+        run: sudo apt-get update -qq && sudo apt-get install -y libgtk-3-dev qtbase5-dev
+      - name: Check GTK and Qt source
+        run: |
+          gcc -std=gnu99 -fsyntax-only $(pkg-config --cflags gtk+-3.0) \
+            -I LinuxGUI/Ventoy2Disk/Core -I LinuxGUI/Ventoy2Disk/Web \
+            -I LinuxGUI/Ventoy2Disk/GTK LinuxGUI/Ventoy2Disk/GTK/ventoy_gtk.c
+          mkdir -p "$RUNNER_TEMP/boophan-gui"
+          uic LinuxGUI/Ventoy2Disk/QT/ventoy2diskwindow.ui -o "$RUNNER_TEMP/boophan-gui/ui_ventoy2diskwindow.h"
+          g++ -std=c++11 -fPIC -fsyntax-only $(pkg-config --cflags Qt5Widgets) \
+            -I "$RUNNER_TEMP/boophan-gui" -I LinuxGUI/Ventoy2Disk/Core \
+            -I LinuxGUI/Ventoy2Disk/Web -I LinuxGUI/Ventoy2Disk/QT \
+            LinuxGUI/Ventoy2Disk/QT/ventoy2diskwindow.cpp

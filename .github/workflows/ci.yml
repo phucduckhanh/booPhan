@@ -36,8 +36,34 @@ jobs:
         name: xxx-build-log
         path: DOC/build.log
 
-  windows-single-file:
+  boot-image-validation:
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: internal-booPhan-build-input
+        path: build/payload
+    - name: Verify packaged EFI conversion and FAT directory integrity
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y dosfstools
+        python3 - <<'PY'
+        from pathlib import Path
+        import zipfile
+        for archive in Path('build/payload').glob('*.zip'):
+            with zipfile.ZipFile(archive) as bundle:
+                images = [name for name in bundle.namelist() if name.endswith('/ventoy/ventoy.disk.img.xz')]
+                if len(images) != 1:
+                    raise SystemExit('Expected exactly one packaged boot image')
+                Path('build/ventoy.disk.img.xz').write_bytes(bundle.read(images[0]))
+        PY
+        python3 tests/verify_packaged_boot.py build/ventoy.disk.img.xz --output build/direct-efi.img
+        fsck.fat -n build/direct-efi.img
+
+  windows-single-file:
+    needs: [build, boot-image-validation]
     runs-on: windows-2022
     steps:
     - uses: actions/checkout@v4
