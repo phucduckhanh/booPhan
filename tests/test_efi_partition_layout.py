@@ -28,7 +28,8 @@ ATTR = BOOT_ENTRY + 48
 
 
 def function(source, name):
-    match = re.search(r"^(?:static )?(?:int|BOOL) " + name + r"\([^;]*?\)\s*\{", source, re.M)
+    match = re.search(r"^(?:(?:static|STATIC) )?(?:int|BOOL|EFI_STATUS(?: EFIAPI)?) "
+                      + name + r"\s*\([^;]*?\)\s*\{", source, re.M)
     if not match:
         raise AssertionError("Cannot locate production function " + name)
     depth = 1

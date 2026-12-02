@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 force_copy() {
     [ -e "$2" ] && rm -f "$2"
@@ -100,8 +101,8 @@ build_qt_i386() {
 #build QT5 for x86_64
 build_qt_x86_64() {
     compile_lib "gcc" "ar" "x86_64"
-    QT_INC_PATH="/opt/Qt5.9.0/5.9/gcc_64/include"
-    QT_LIB_PATH="/opt/Qt5.9.0/5.9/gcc_64/lib"
+    QT_INC_PATH="${BOOPHAN_QT_INCLUDE:-/opt/Qt5.9.0/5.9/gcc_64/include}"
+    QT_LIB_PATH="${BOOPHAN_QT_LIB:-/opt/Qt5.9.0/5.9/gcc_64/lib}"
     LFLAGS="-Wl,-O1 -Wl,-rpath-link,$QT_LIB_PATH -L$QT_LIB_PATH"
     build_qt_app "g++"   "x86_64" "64"
     
@@ -153,7 +154,12 @@ sed "s#../Ventoy2Disk#..#g" -i ./Ventoy2Disk/QT/build/moc_ventoy2diskwindow.cpp
 #build qt5 i386 in centos 8 environment
 if [ "$1" = "VENTOY_I386_QT_BUILD" ]; then
     echo "build i386 qt ..."
-    build_qt_i386
+    if [ "$1" = "CI" ]; then
+    build_qt_x86_64
+    exit 0
+fi
+
+build_qt_i386
     exit 0
 fi
 

@@ -110,17 +110,35 @@ int msgbox(GtkMessageType type, GtkButtonsType buttons, const char *strid)
 }
 
 
+static void confirm_yes_changed(GtkEditable *editable, gpointer dialog)
+{
+    gtk_dialog_set_response_sensitive(GTK_DIALOG(dialog), GTK_RESPONSE_OK,
+        g_ascii_strcasecmp(gtk_entry_get_text(GTK_ENTRY(editable)), "YES") == 0);
+}
+
 static int confirm_disk_erase(ventoy_disk *disk)
 {
     int ret;
-    GtkWidget *dialog;
-
+    GtkWidget *dialog, *entry, *label, *content;
     dialog = gtk_message_dialog_new(NULL, GTK_DIALOG_MODAL,
         GTK_MESSAGE_WARNING, GTK_BUTTONS_OK_CANCEL, "%s", language_string("STR_INSTALL_TIP"));
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog), "%s [%s] %s",
         disk->disk_path, disk->human_readable_size, disk->disk_model);
-    gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_CANCEL);
+    content = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+    label = gtk_label_new("Type YES to confirm (case-insensitive).");
+    entry = gtk_entry_new();
+    gtk_entry_set_max_length(GTK_ENTRY(entry), 16);
+    gtk_entry_set_activates_default(GTK_ENTRY(entry), TRUE);
+    gtk_box_pack_start(GTK_BOX(content), label, FALSE, FALSE, 4);
+    gtk_box_pack_start(GTK_BOX(content), entry, FALSE, FALSE, 8);
+    gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_OK);
+    gtk_dialog_set_response_sensitive(GTK_DIALOG(dialog), GTK_RESPONSE_OK, FALSE);
+    g_signal_connect(entry, "changed", G_CALLBACK(confirm_yes_changed), dialog);
+    gtk_widget_show_all(dialog);
+    gtk_widget_grab_focus(entry);
     ret = gtk_dialog_run(GTK_DIALOG(dialog));
+    if (g_ascii_strcasecmp(gtk_entry_get_text(GTK_ENTRY(entry)), "YES") != 0)
+        ret = GTK_RESPONSE_CANCEL;
     gtk_widget_destroy(dialog);
     return ret;
 }

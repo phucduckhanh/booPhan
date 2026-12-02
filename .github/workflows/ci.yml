@@ -32,6 +32,7 @@ jobs:
         name: SHA256SUM
         path: INSTALL/sha256.txt
     - uses: actions/upload-artifact@v4
+      if: always()
       with:
         name: xxx-build-log
         path: DOC/build.log
@@ -76,7 +77,10 @@ jobs:
       shell: pwsh
       run: |
         $version = (Get-Content VERSION -Raw).Trim()
+        $source = (git rev-parse HEAD).Trim()
+        $short = $source.Substring(0,7)
         msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
+        if ($LASTEXITCODE -ne 0) { throw 'Windows interface build failed' }
         $app = Resolve-Path Ventoy2Disk\Release\booPhan.exe -ErrorAction SilentlyContinue
         if (-not $app) { throw 'Không tìm thấy booPhan.exe sau khi biên dịch giao diện.' }
         $zip = Get-ChildItem build\payload -Filter '*.zip' | Select-Object -First 1
@@ -86,19 +90,23 @@ jobs:
         if (-not $root -or -not (Test-Path (Join-Path $root.FullName 'boot\boot.img'))) { throw 'Gói dữ liệu Windows thiếu boot/boot.img.' }
         Copy-Item -LiteralPath $app.Path -Destination (Join-Path $root.FullName 'booPhan.exe') -Force
         Remove-Item -LiteralPath (Join-Path $root.FullName 'Ventoy2Disk.exe') -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath (Join-Path $root.FullName 'altexe') -Recurse -Force -ErrorAction SilentlyContinue
+        if (-not (Test-Path (Join-Path $root.FullName 'tool\VolumeRoot\.VolumeIcon.icns'))) { throw 'Missing data-volume icons' }
+        @("booPhan $version", "Source: $source", "Workflow: $env:GITHUB_RUN_ID", "Normal: block-mapped ISO; Apple bundled filesystem", "Secure Boot: custom EFI binaries are unsigned in this CI build; firmware verification requires a trusted signature") | Set-Content (Join-Path $root.FullName 'BUILD-INFO.txt')
         $env:BOOPHAN_STAGE = $root.FullName
         $env:BOOPHAN_ICON = (Resolve-Path ICON\VolumeRoot\booPhan.ico).Path
         choco install nsis --no-progress -y
         $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
         if (-not (Test-Path $makensis)) { throw 'Không tìm thấy NSIS để đóng gói tệp chạy đơn.' }
         New-Item -ItemType Directory -Force build\release | Out-Null
-        $env:BOOPHAN_OUTPUT = Join-Path (Resolve-Path build\release).Path "booPhan-$version-Windows.exe"
+        $env:BOOPHAN_OUTPUT = Join-Path (Resolve-Path build\release).Path "booPhan-$version-$short-Windows.exe"
         Push-Location build\release
         & $makensis "/DVERSION=$version" "/DSTAGE_PATH=$env:BOOPHAN_STAGE" "/DICON_PATH=$env:BOOPHAN_ICON" "/DOUTPUT_PATH=$env:BOOPHAN_OUTPUT" ..\..\Installer\Windows\booPhan.nsi
         if ($LASTEXITCODE -ne 0) { throw 'Đóng gói bộ cài Windows một tệp thất bại.' }
         Pop-Location
         $exe = Get-ChildItem build\release -Filter 'booPhan-*-Windows.exe' | Select-Object -First 1
         if (-not $exe) { throw 'Không tạo được tệp cài đặt booPhan đơn.' }
+        Copy-Item (Join-Path $root.FullName 'BUILD-INFO.txt') build\release\BUILD-INFO.txt
         Get-FileHash -Algorithm SHA256 $exe.FullName | ForEach-Object { "$($_.Hash)  $($exe.Name)" } | Set-Content build\release\SHA256SUM.txt
     - uses: actions/upload-artifact@v4
       with:
@@ -107,4 +115,6 @@ jobs:
     - uses: actions/upload-artifact@v4
       with:
         name: booPhan-windows-sha256
-        path: build/release/SHA256SUM.txt
+        path: |
+          build/release/SHA256SUM.txt
+          build/release/BUILD-INFO.txt

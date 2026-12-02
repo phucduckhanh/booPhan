@@ -1,7 +1,7 @@
 Unicode true
 Name "booPhan"
 !ifndef VERSION
-  !define VERSION "1.0.0"
+  !define VERSION "1.0.1"
 !endif
 !ifndef STAGE_PATH
   !error "STAGE_PATH must point to the prepared booPhan payload"
@@ -33,7 +33,12 @@ Section "Launch booPhan"
     Abort
 
   launch:
+    CreateDirectory "$LOCALAPPDATA\booPhan"
+    IfFileExists "$LOCALAPPDATA\booPhan\booPhan.ini" 0 +2
+      CopyFiles /SILENT "$LOCALAPPDATA\booPhan\booPhan.ini" "$PLUGINSDIR\booPhan\booPhan.ini"
     ExecWait '"$PLUGINSDIR\booPhan\booPhan.exe"'
+    IfFileExists "$PLUGINSDIR\booPhan\booPhan.ini" 0 +2
+      CopyFiles /SILENT "$PLUGINSDIR\booPhan\booPhan.ini" "$LOCALAPPDATA\booPhan\booPhan.ini"
     ; The payload lives in a temp folder that NSIS deletes on exit.
     ; Keep the installer log next to the downloaded setup file for support.
     IfFileExists "$PLUGINSDIR\booPhan\booPhan-InstallerLog.txt" 0 done

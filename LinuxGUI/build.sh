@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 build_func() {    
     libsuffix=$2

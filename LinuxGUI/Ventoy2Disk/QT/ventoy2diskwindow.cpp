@@ -3,6 +3,8 @@
 #include "partcfgdialog.h"
 
 #include <QMessageBox>
+#include <QInputDialog>
+#include <QLineEdit>
 
 extern "C" {
 #include "ventoy_define.h"
@@ -548,7 +550,10 @@ void Ventoy2DiskWindow::on_ButtonInstall_clicked()
     lang_string("STR_INSTALL_TIP", msg);
     msg = QString::fromUtf8(cur->disk_path) + " [" + QString::fromUtf8(cur->human_readable_size)
         + "] " + QString::fromUtf8(cur->disk_model) + "\n\n" + msg;
-    if (QMessageBox::Yes != QMessageBox::warning(NULL, title_warn, msg, QMessageBox::Yes | QMessageBox::No, QMessageBox::No))
+    bool eraseAccepted = false;
+    QString eraseAnswer = QInputDialog::getText(this, title_warn,
+        msg + "\n\nType YES to confirm (case-insensitive).", QLineEdit::Normal, QString(), &eraseAccepted);
+    if (!eraseAccepted || eraseAnswer.compare("YES", Qt::CaseInsensitive) != 0)
     {
         return;
     }
@@ -731,7 +736,10 @@ void Ventoy2DiskWindow::on_actionClear_Ventoy_triggered()
     lang_string("STR_INSTALL_TIP", msg);
     msg = QString::fromUtf8(cur->disk_path) + " [" + QString::fromUtf8(cur->human_readable_size)
         + "] " + QString::fromUtf8(cur->disk_model) + "\n\n" + msg;
-    if (QMessageBox::Yes != QMessageBox::warning(NULL, title_warn, msg, QMessageBox::Yes | QMessageBox::No, QMessageBox::No))
+    bool eraseAccepted = false;
+    QString eraseAnswer = QInputDialog::getText(this, title_warn,
+        msg + "\n\nType YES to confirm (case-insensitive).", QLineEdit::Normal, QString(), &eraseAccepted);
+    if (!eraseAccepted || eraseAnswer.compare("YES", Qt::CaseInsensitive) != 0)
     {
         return;
     }

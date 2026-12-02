@@ -77,12 +77,23 @@
             }
             
 			_dialog(options);
+            if (options.requireYes) {
+                var input = $('<input type="text" class="form-control erase-yes" maxlength="16" autocomplete="off" aria-label="Type YES to confirm">');
+                alr.find('.modal-body').append($('<p>').text('Type YES to confirm (case-insensitive).')).append(input);
+                alr.find('.ok').prop('disabled', true);
+                input.on('input', function() {
+                    alr.find('.ok').prop('disabled', !/^yes$/i.test(input.val()));
+                });
+                alr.one('shown.bs.modal', function() { input.focus(); });
+            }
 
 			return {
 				on : function(callback) {
 					if (callback && callback instanceof Function) {
 						alr.find('.ok').click(function() {
-							callback(true);
+							if (!options.requireYes || /^yes$/i.test(alr.find('.erase-yes').val())) {
+                                callback(true);
+                            }
 						});
 						alr.find('.cancel').click(function() {
 							callback(false);

@@ -46,11 +46,12 @@ static inline int strcpy_s(char *d, size_t n, const char *s) {
 typedef unsigned char BYTE;
 typedef int BOOL;
 #define SIZE_1MB (1024*1024)
+#define VENTOY_EFI_PART_SIZE (32*SIZE_1MB)
 void Log(const char *fmt, ...) { (void)fmt; }
 static BYTE *g_part_img_buf[32];
 '''
         code += "\n".join(function(source, name) for name in (
-            "VentoyFatMemRead", "VentoyFatMemWrite", "VentoyProcSecureBoot"))
+            "VentoyFatMemRead", "VentoyFatMemWrite", "VentoyProcSecureBoot", "BooPhanValidateBootImage"))
         code += '''
 int read_boot_file(unsigned char *image, const char *path, unsigned char *out, int capacity) {
     void *file; int size = -1;
@@ -67,7 +68,7 @@ int read_boot_file(unsigned char *image, const char *path, unsigned char *out, i
 }
 int use_direct_efi(unsigned char *image) {
     g_part_img_buf[0] = image;
-    return VentoyProcSecureBoot(0);
+    return VentoyProcSecureBoot(0) || BooPhanValidateBootImage();
 }
 '''
         (build / "test.c").write_text(code)
@@ -87,6 +88,10 @@ int use_direct_efi(unsigned char *image) {
                 raise ValueError("Missing or unreadable EFI: " + name)
             return buffer.raw[:size]
 
+        for name in ("booPhan.ico", "booPhan.png", ".VolumeIcon.icns", "._.", "autorun.inf"):
+            if read("/" + name) != (ROOT / "ICON/BootVolumeRoot" / name).read_bytes():
+                raise ValueError("Wrong EFI volume branding: " + name)
+        read("/booPhan/ventoy_x64.efi")
         expected = {arch: read("/EFI/BOOT/grub%s_real.efi" % arch) for arch in ("x64", "ia32")}
         read("/EFI/BOOT/BOOTX64.EFI")
         if lib.use_direct_efi(image) != 0:

@@ -30,6 +30,8 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/mount.h>
+#include <sys/wait.h>
+#include <ctype.h>
 #include <linux/fs.h>
 #include <linux/limits.h>
 #include <dirent.h>
@@ -719,6 +721,25 @@ static int ventoy_mbr_need_update(ventoy_disk *disk, MBR_HEAD *mbr)
     return update;
 }
 
+static int boophan_volume_icons(const char *disk)
+{
+    char part[PATH_MAX];
+    pid_t child;
+    int status;
+    pid_t waited;
+    snprintf(part, sizeof(part), "%s%s1", disk, isdigit((unsigned char)disk[strlen(disk) - 1]) ? "p" : "");
+    child = fork();
+    if (child == 0)
+    {
+        execl("/bin/sh", "sh", "./tool/booPhan-volume-icons.sh", part, (char *)NULL);
+        _exit(127);
+    }
+    if (child < 0) return 1;
+    do { waited = waitpid(child, &status, 0); } while (waited < 0 && errno == EINTR);
+    if (waited < 0) return 1;
+    return !WIFEXITED(status) || WEXITSTATUS(status) != 0;
+}
+
 static void * ventoy_update_thread(void *data)
 {
     int fd;
@@ -848,6 +869,11 @@ static void * ventoy_update_thread(void *data)
     g_current_progress = PT_SYNC_DATA2;
 
     vlog("====================================\n");
+    if (boophan_volume_icons(disk->disk_path) != 0)
+    {
+        vlog("booPhan: volume icon setup incomplete\n");
+        goto err;
+    }
     vlog("====== ventoy update success ======\n");
     vlog("====================================\n");
     goto end;
@@ -1020,6 +1046,11 @@ static void * ventoy_install_thread(void *data)
 
 
     vlog("====================================\n");
+    if (boophan_volume_icons(disk->disk_path) != 0)
+    {
+        vlog("booPhan: volume icon setup incomplete\n");
+        goto err;
+    }
     vlog("====== ventoy install success ======\n");
     vlog("====================================\n");
     goto end;

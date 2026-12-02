@@ -176,21 +176,21 @@ typedef struct ventoy_virt_chunk
 
 #if   defined (MDE_CPU_IA32)
   #define VENTOY_UEFI_DESC   L"IA32 UEFI"
-  #define ISO9660_EFI_DRIVER_PATH  L"\\ventoy\\iso9660_ia32.efi"
-  #define UDF_EFI_DRIVER_PATH  L"\\ventoy\\udf_ia32.efi"
+  #define ISO9660_EFI_DRIVER_PATH  L"\\booPhan\\iso9660_ia32.efi"
+  #define UDF_EFI_DRIVER_PATH  L"\\booPhan\\udf_ia32.efi"
 #elif defined (MDE_CPU_X64)
   #define VENTOY_UEFI_DESC   L"X64 UEFI"
-  #define ISO9660_EFI_DRIVER_PATH  L"\\ventoy\\iso9660_x64.efi"
-  #define UDF_EFI_DRIVER_PATH  L"\\ventoy\\udf_x64.efi"
+  #define ISO9660_EFI_DRIVER_PATH  L"\\booPhan\\iso9660_x64.efi"
+  #define UDF_EFI_DRIVER_PATH  L"\\booPhan\\udf_x64.efi"
 #elif defined (MDE_CPU_EBC)
 #elif defined (MDE_CPU_ARM)
   #define VENTOY_UEFI_DESC   L"ARM UEFI"
-  #define ISO9660_EFI_DRIVER_PATH  L"\\ventoy\\iso9660_arm.efi"
-  #define UDF_EFI_DRIVER_PATH  L"\\ventoy\\udf_arm.efi"
+  #define ISO9660_EFI_DRIVER_PATH  L"\\booPhan\\iso9660_arm.efi"
+  #define UDF_EFI_DRIVER_PATH  L"\\booPhan\\udf_arm.efi"
 #elif defined (MDE_CPU_AARCH64)
   #define VENTOY_UEFI_DESC   L"ARM64 UEFI"
-  #define ISO9660_EFI_DRIVER_PATH  L"\\ventoy\\iso9660_aa64.efi"
-  #define UDF_EFI_DRIVER_PATH  L"\\ventoy\\udf_aa64.efi"
+  #define ISO9660_EFI_DRIVER_PATH  L"\\booPhan\\iso9660_aa64.efi"
+  #define UDF_EFI_DRIVER_PATH  L"\\booPhan\\udf_aa64.efi"
 #else
   #error Unknown Processor Type
 #endif
@@ -406,6 +406,7 @@ extern ventoy_efi_file_replace g_efi_file_replace;
 extern ventoy_efi_file_replace g_img_file_replace[VTOY_MAX_CONF_REPLACE];
 extern ventoy_sector_flag *g_sector_flag;
 extern UINT32 g_sector_flag_num;
+extern BOOLEAN gAppleFirmware;
 extern BOOLEAN gMemdiskMode;
 extern BOOLEAN gSector512Mode;
 extern UINTN g_iso_buf_size;
@@ -415,6 +416,9 @@ extern ventoy_grub_param_file_replace *g_img_replace_list;
 extern BOOLEAN g_fixup_iso9660_secover_enable;
 extern EFI_SIMPLE_TEXT_INPUT_EX_PROTOCOL *g_con_simple_input_ex;
 extern BOOLEAN g_fix_windows_1st_cdrom_issue;
+EFI_STATUS EFIAPI ventoy_read_physical_bytes(
+    IN EFI_BLOCK_IO_PROTOCOL *BlockIo, IN UINT64 Offset,
+    IN UINTN Length, OUT VOID *Buffer);
 
 EFI_STATUS EFIAPI ventoy_wrapper_open_volume
 (

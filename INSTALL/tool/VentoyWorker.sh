@@ -23,6 +23,7 @@ print_usage() {
 
 
 SECUREBOOT="YES"
+SECUREBOOT_EXPLICIT=0
 VTGPT="YES"
 VTNEW_LABEL='ファン'
 RESERVE_SIZE_MB=0
@@ -40,8 +41,10 @@ while [ -n "$1" ]; do
         MODE="list"
     elif [ "$1" = "-s" ]; then
         SECUREBOOT="YES"
+        SECUREBOOT_EXPLICIT=1
     elif [ "$1" = "-S" ]; then
         SECUREBOOT="NO"
+        SECUREBOOT_EXPLICIT=1
     elif [ "$1" = "-g" ]; then
         VTGPT="YES"
     elif [ "$1" = "-m" ]; then
@@ -266,12 +269,11 @@ if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
     vtwarn "All the data on the disk $DISK will be lost!!!"
     echo ""
 
-    read -p 'Continue? (y/n) '  Answer
-    if [ "$Answer" != "y" ]; then
-        if [ "$Answer" != "Y" ]; then
-            exit 0
-        fi
-    fi
+    read -r -p 'Type YES to erase this disk: ' Answer
+    case "$Answer" in
+        [Yy][Ee][Ss]) ;;
+        *) exit 0 ;;
+    esac
 
     if [ $disk_sector_num -le $VENTOY_SECTOR_NUM ]; then
         vterr "No enough space in disk $DISK"
@@ -367,6 +369,7 @@ if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
     fi
 
     echo ""
+    sh ./tool/booPhan-volume-icons.sh "$(get_disk_part_name "$DISK" 1)" || { vterr "Không hoàn tất biểu tượng phân vùng dữ liệu"; exit 1; }
     vtinfo "Install booPhan to $DISK successfully finished."
     echo ""
 
@@ -539,6 +542,7 @@ elif [ "$MODE" = "install" -a -n "$NONDESTRUCTIVE" ]; then
         fi
         sync
         echo ""
+    sh ./tool/booPhan-volume-icons.sh "$(get_disk_part_name "$DISK" 1)" || { vterr "Không hoàn tất biểu tượng phân vùng dữ liệu"; exit 1; }
         vtinfo "booPhan non-destructive installation on $DISK successfully finished."
         echo ""
     else
@@ -549,6 +553,9 @@ elif [ "$MODE" = "install" -a -n "$NONDESTRUCTIVE" ]; then
     
 else
     vtdebug "update booPhan ..."
+    if [ "$SECUREBOOT_EXPLICIT" = 0 ]; then
+        if check_disk_secure_boot "$DISK"; then SECUREBOOT=YES; else SECUREBOOT=NO; fi
+    fi
     
     oldver=$(get_disk_ventoy_version $DISK)
     if [ $? -ne 0 ]; then
@@ -567,8 +574,10 @@ else
     if [ -z "$SECUREBOOT" ]; then
         if check_disk_secure_boot $DISK; then
             SECUREBOOT="YES"
+        SECUREBOOT_EXPLICIT=1
         else
             SECUREBOOT="NO"
+        SECUREBOOT_EXPLICIT=1
         fi
     fi
 
@@ -655,6 +664,7 @@ else
 
 
     echo ""
+    sh ./tool/booPhan-volume-icons.sh "$(get_disk_part_name "$DISK" 1)" || { vterr "Không hoàn tất biểu tượng phân vùng dữ liệu"; exit 1; }
     vtinfo "Update booPhan on $DISK successfully finished."
     echo ""
 

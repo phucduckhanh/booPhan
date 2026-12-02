@@ -497,7 +497,7 @@ static int ventoy_load_efiboot_template(char **buf, int *datalen, int *direntoff
     char *data = NULL;
     grub_uint32_t offset;
 
-    file = ventoy_grub_file_open(GRUB_FILE_TYPE_LINUX_INITRD, "%s/ventoy/ventoy_efiboot.img.xz", ventoy_get_env("vtoy_efi_part"));
+    file = ventoy_grub_file_open(GRUB_FILE_TYPE_LINUX_INITRD, "%s/ventoy_efiboot.img.xz", ventoy_get_env("vtoy_efi_path"));
     if (file == NULL)
     {
         debug("failed to open file <%s>\n", "ventoy_efiboot.img.xz");
@@ -561,6 +561,7 @@ static int ventoy_check_official_device(grub_device_t dev)
     grub_file_t file;
     grub_uint64_t offset;
     char devname[64];
+    const char *BootDir = "booPhan";
     grub_fs_t fs;
     grub_uint8_t mbr[512];
     grub_disk_t disk;
@@ -573,12 +574,18 @@ static int ventoy_check_official_device(grub_device_t dev)
         return ventoy_set_check_result(1 | 0x1000, "Internal Error");
     }
 
-    if (0 == ventoy_check_file_exist("(%s,2)/ventoy/ventoy.cpio", dev->disk->name) ||
+    if (!ventoy_check_file_exist("(%s,2)/booPhan/ventoy.cpio", dev->disk->name) &&
+        !ventoy_check_file_exist("(ventoydisk)/booPhan/ventoy.cpio", dev->disk->name))
+    {
+        BootDir = "ventoy";
+    }
+
+    if (0 == ventoy_check_file_exist("(%s,2)/%s/ventoy.cpio", dev->disk->name, BootDir) ||
         0 == ventoy_check_file_exist("(%s,2)/grub/localboot.cfg", dev->disk->name) ||
         0 == ventoy_check_file_exist("(%s,2)/tool/mount.exfat-fuse_aarch64", dev->disk->name))
     {
         #ifndef GRUB_MACHINE_EFI
-        if (0 == ventoy_check_file_exist("(ventoydisk)/ventoy/ventoy.cpio", dev->disk->name))
+        if (0 == ventoy_check_file_exist("(ventoydisk)/%s/ventoy.cpio", BootDir))
         {
             return ventoy_set_check_result(2 | 0x1000, "File ventoy/ventoy.cpio missing in VTOYEFI partition");
         }
@@ -600,11 +607,11 @@ static int ventoy_check_official_device(grub_device_t dev)
     /* We must have partition 2 */
     if (workaround)
     {
-        file = ventoy_grub_file_open(VENTOY_FILE_TYPE, "%s", "(ventoydisk)/ventoy/ventoy.cpio");
+        file = ventoy_grub_file_open(VENTOY_FILE_TYPE, "(ventoydisk)/%s/ventoy.cpio", BootDir);
     }
     else
     {
-        file = ventoy_grub_file_open(VENTOY_FILE_TYPE, "(%s,2)/ventoy/ventoy.cpio", dev->disk->name);
+        file = ventoy_grub_file_open(VENTOY_FILE_TYPE, "(%s,2)/%s/ventoy.cpio", dev->disk->name, BootDir);
     }
     if (!file)
     {

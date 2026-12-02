@@ -38,11 +38,11 @@ sh buildedk.sh >> $LOG 2>&1 || exit 1
 #cd $VTOY_PATH/VtoyTool
 #sh build.sh || exit 1
 
-#cd $VTOY_PATH/vtoycli/fat_io_lib
-#sh buildlib.sh
+cd $VTOY_PATH/vtoycli/fat_io_lib
+sh buildlib.sh >> $LOG 2>&1 || exit 1
 
-#cd $VTOY_PATH/vtoycli
-#sh build.sh || exit 1
+cd $VTOY_PATH/vtoycli
+sh build.sh >> $LOG 2>&1 || exit 1
 
 cd $VTOY_PATH/FUSEISO
 sh build.sh  >> $LOG 2>&1

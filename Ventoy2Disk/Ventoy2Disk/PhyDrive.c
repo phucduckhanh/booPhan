@@ -31,6 +31,73 @@
 #include "ff.h"
 #include "DiskService.h"
 
+/* Only partition 1 of the selected physical disk may receive data-volume assets. */
+static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
+{
+    static const char *Files[] = {"autorun.inf", "booPhan.ico", ".VolumeIcon.icns", "booPhan.png", "._."};
+    char Letters[64] = {0};
+    char Src[MAX_PATH], Dst[MAX_PATH], Root[8];
+    char Fs[MAX_PATH] = {0};
+    UINT64 Offset;
+    DWORD i, j, Size, Attr;
+    HANDLE File;
+    BYTE Afp[60] = {0};
+    BOOL Ok;
+
+    GetLettersBelongPhyDrive(Disk->PhyDrive, Letters, sizeof(Letters));
+    for (i = 0; Letters[i]; i++)
+    {
+        Offset = 0;
+        if (GetPhyDriveByLogicalDrive(Letters[i], &Offset) != Disk->PhyDrive || Offset != 2048ULL * 512)
+            continue;
+        sprintf_s(Root, sizeof(Root), "%c:\\", Letters[i]);
+        for (j = 0; j < sizeof(Files) / sizeof(Files[0]); j++)
+        {
+            sprintf_s(Src, sizeof(Src), ".\\tool\\VolumeRoot\\%s", Files[j]);
+            sprintf_s(Dst, sizeof(Dst), "\\\\?\\%c:\\%s", Letters[i], Files[j]);
+            Attr = GetFileAttributesA(Dst);
+            if (Attr != INVALID_FILE_ATTRIBUTES) SetFileAttributesA(Dst, FILE_ATTRIBUTE_NORMAL);
+            if (!CopyFileA(Src, Dst, FALSE))
+            {
+                Log("booPhan icon copy failed: %s error=%u", Files[j], LASTERR);
+                return 1;
+            }
+            if (strcmp(Files[j], "booPhan.png") != 0)
+                SetFileAttributesA(Dst, FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM);
+        }
+        if (GetVolumeInformationA(Root, NULL, 0, NULL, NULL, NULL, Fs, sizeof(Fs)) && _stricmp(Fs, "NTFS") == 0)
+        {
+            sprintf_s(Dst, sizeof(Dst), "%c:\\:AFP_AfpInfo", Letters[i]);
+            File = CreateFileA(Dst, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, 0, NULL);
+            if (File == INVALID_HANDLE_VALUE) return 1;
+            Size = 0;
+            Ok = ReadFile(File, Afp, sizeof(Afp), &Size, NULL);
+            if (!Ok || Size == 0)
+            {
+                memset(Afp, 0, sizeof(Afp));
+                memcpy(Afp, "AFP", 3); Afp[6] = 1;
+            }
+            else if (Size != sizeof(Afp) || memcmp(Afp, "AFP\0", 4) || Afp[6] != 1)
+            {
+                CloseHandle(File);
+                Log("Unexpected AFP metadata; preserved, icons incomplete");
+                return 1;
+            }
+            Afp[24] |= 4;
+            SetFilePointer(File, 0, NULL, FILE_BEGIN);
+            Size = 0;
+            Ok = WriteFile(File, Afp, sizeof(Afp), &Size, NULL) && Size == sizeof(Afp);
+            if (!FlushFileBuffers(File)) Ok = FALSE;
+            CloseHandle(File);
+            if (!Ok) return 1;
+        }
+        Log("booPhan data-volume icons and Finder metadata installed: %s", Root);
+        return 0;
+    }
+    Log("No mounted data partition of selected disk available for icons");
+    return 1;
+}
+
 static int g_backup_bin_index = 0;
 
 
@@ -934,10 +1001,22 @@ int VentoyProcSecureBoot(BOOL SecureBoot)
 
 			Log("ventoy efi file size %d ...", size);
 
-			filebuf = (char *)malloc(size);
+			filebuf = size > 0 && size <= VENTOY_EFI_PART_SIZE ? (char *)malloc(size) : NULL;
+            if (!filebuf)
+            {
+                fl_fclose(file);
+                rc = 1;
+                goto End;
+            }
 			if (filebuf)
 			{
-				fl_fread(filebuf, 1, size, file);
+				if (fl_fread(filebuf, 1, size, file) != size)
+                {
+                    free(filebuf);
+                    fl_fclose(file);
+                    rc = 1;
+                    goto End;
+                }
 			}
 
 			fl_fclose(file);
@@ -957,7 +1036,7 @@ int VentoyProcSecureBoot(BOOL SecureBoot)
 			{
 				if (filebuf)
 				{
-					fl_fwrite(filebuf, 1, size, file);
+					if (fl_fwrite(filebuf, 1, size, file) != size) rc = 1;
 				}
 				
 				fl_fflush(file);
@@ -980,10 +1059,22 @@ int VentoyProcSecureBoot(BOOL SecureBoot)
 
             Log("ventoy efi file size %d ...", size);
 
-            filebuf = (char *)malloc(size);
+            filebuf = size > 0 && size <= VENTOY_EFI_PART_SIZE ? (char *)malloc(size) : NULL;
+            if (!filebuf)
+            {
+                fl_fclose(file);
+                rc = 1;
+                goto End;
+            }
             if (filebuf)
             {
-                fl_fread(filebuf, 1, size, file);
+                if (fl_fread(filebuf, 1, size, file) != size)
+                {
+                    free(filebuf);
+                    fl_fclose(file);
+                    rc = 1;
+                    goto End;
+                }
             }
 
             fl_fclose(file);
@@ -1000,7 +1091,7 @@ int VentoyProcSecureBoot(BOOL SecureBoot)
             {
                 if (filebuf)
                 {
-                    fl_fwrite(filebuf, 1, size, file);
+                    if (fl_fwrite(filebuf, 1, size, file) != size) rc = 1;
                 }
 
                 fl_fflush(file);
@@ -1019,12 +1110,69 @@ int VentoyProcSecureBoot(BOOL SecureBoot)
 		rc = 1;
 	}
 
+End:
 	fl_shutdown();
 
 	return rc;
 }
 
 
+
+/* Validate the exact in-memory image that will be written and read back. */
+static int BooPhanValidateBootImage(void)
+{
+    BYTE Boot[512], A[512], B[512], Pe[64];
+    unsigned int Reserved, FatSectors, Sector, Offset, i;
+    static const char *Paths[] = {"/EFI/BOOT/BOOTX64.EFI", "/booPhan/ventoy_x64.efi", "/booPhan/iso9660_x64.efi", "/booPhan/udf_x64.efi"};
+    void *File;
+    int Valid = 1;
+    if (!VentoyFatMemRead(0, Boot, 1)) return 1;
+    Reserved = Boot[14] | ((unsigned int)Boot[15] << 8);
+    FatSectors = Boot[22] | ((unsigned int)Boot[23] << 8);
+    if (Boot[11] != 0 || Boot[12] != 2 || Boot[16] != 2 || !Reserved || !FatSectors ||
+        Reserved + 2 * FatSectors >= VENTOY_EFI_PART_SIZE / 512 || Boot[510] != 0x55 || Boot[511] != 0xAA)
+        return 1;
+    for (Sector = 0; Sector < FatSectors; Sector++)
+    {
+        if (!VentoyFatMemRead(Reserved + Sector, A, 1) ||
+            !VentoyFatMemRead(Reserved + FatSectors + Sector, B, 1) || memcmp(A, B, 512))
+            return 1;
+    }
+    fl_init();
+    if (fl_attach_media(VentoyFatMemRead, VentoyFatMemWrite) != 0) return 1;
+    for (i = 0; i < sizeof(Paths) / sizeof(Paths[0]); i++)
+    {
+        File = fl_fopen(Paths[i], "rb");
+        if (!File) { Valid = 0; break; }
+        if (fl_fread(Pe, 1, 64, File) != 64 || Pe[0] != 'M' || Pe[1] != 'Z') Valid = 0;
+        if (Valid)
+        {
+            Offset = Pe[60] | ((unsigned int)Pe[61] << 8) | ((unsigned int)Pe[62] << 16) | ((unsigned int)Pe[63] << 24);
+            if (Offset > 1024 * 1024 || fl_fseek(File, Offset, SEEK_SET) != 0 ||
+                fl_fread(Pe, 1, 6, File) != 6 || memcmp(Pe, "PE\0\0", 4) || Pe[4] != 0x64 || Pe[5] != 0x86)
+                Valid = 0;
+        }
+        fl_fclose(File);
+        if (!Valid) break;
+    }
+    File = fl_fopen("/.VolumeIcon.icns", "rb");
+    if (!File) Valid = 0;
+    else
+    {
+        if (fl_fread(Pe, 1, 4, File) != 4 || memcmp(Pe, "icns", 4)) Valid = 0;
+        fl_fclose(File);
+    }
+    File = fl_fopen("/._.", "rb");
+    if (!File) Valid = 0;
+    else
+    {
+        if (fl_fseek(File, 58, SEEK_SET) != 0 || fl_fread(Pe, 1, 1, File) != 1 || !(Pe[0] & 4)) Valid = 0;
+        fl_fclose(File);
+    }
+    fl_shutdown();
+    Log("booPhan boot validation: FAT mirrors, x64 EFI applications, icon metadata: %s", Valid ? "OK" : "FAILED");
+    return Valid ? 0 : 1;
+}
 
 static int disk_xz_flush(void *src, unsigned int size)
 {
@@ -1129,7 +1277,11 @@ static int FormatPart2Fat(HANDLE hDrive, UINT64 StartSectorId)
         {
             Log("decompress finished success");
 
-			VentoyProcSecureBoot(g_SecureBoot);
+			if (VentoyProcSecureBoot(g_SecureBoot) != 0 || BooPhanValidateBootImage() != 0)
+            {
+                rc = 1;
+                goto End;
+            }
 
             for (i = 0; i < VENTOY_EFI_PART_SIZE / SIZE_1MB; i++)
             {
@@ -1137,7 +1289,7 @@ static int FormatPart2Fat(HANDLE hDrive, UINT64 StartSectorId)
 				bRet = WriteFile(hDrive, g_part_img_buf[0] + i * SIZE_1MB, SIZE_1MB, &dwSize, NULL);
                 Log("Write part data bRet:%u dwSize:%u code:%u", bRet, dwSize, LASTERR);
 
-                if (!bRet)
+                if (!bRet || dwSize != SIZE_1MB)
                 {
                     rc = 1;
                     goto End;
@@ -1156,10 +1308,11 @@ static int FormatPart2Fat(HANDLE hDrive, UINT64 StartSectorId)
 
             for (i = 0; i < VENTOY_EFI_PART_SIZE / SIZE_1MB; i++)
             {
+                dwSize = 0;
                 bRet = ReadFile(hDrive, CheckBuf, SIZE_1MB, &dwSize, NULL);
                 Log("Read part data bRet:%u dwSize:%u code:%u", bRet, dwSize, LASTERR);
 
-                if (!bRet || memcmp(CheckBuf, g_part_img_buf[0] + i * SIZE_1MB, SIZE_1MB))
+                if (!bRet || dwSize != SIZE_1MB || memcmp(CheckBuf, g_part_img_buf[0] + i * SIZE_1MB, SIZE_1MB))
                 {
                     Log("### [Check Fail] The data write and read does not match");
                     rc = 1;
@@ -1205,7 +1358,11 @@ static int FormatPart2Fat(HANDLE hDrive, UINT64 StartSectorId)
         {
             Log("decompress finished success");
 			
-			VentoyProcSecureBoot(g_SecureBoot);
+			if (VentoyProcSecureBoot(g_SecureBoot) != 0 || BooPhanValidateBootImage() != 0)
+            {
+                rc = 1;
+                goto End;
+            }
 
             for (i = 0; i < VENTOY_EFI_PART_SIZE / SIZE_1MB; i++)
             {
@@ -1213,7 +1370,7 @@ static int FormatPart2Fat(HANDLE hDrive, UINT64 StartSectorId)
                 bRet = WriteFile(hDrive, g_part_img_buf[i], SIZE_1MB, &dwSize, NULL);
                 Log("Write part data bRet:%u dwSize:%u code:%u", bRet, dwSize, LASTERR);
 
-                if (!bRet)
+                if (!bRet || dwSize != SIZE_1MB)
                 {
                     rc = 1;
                     goto End;
@@ -1232,10 +1389,11 @@ static int FormatPart2Fat(HANDLE hDrive, UINT64 StartSectorId)
 
             for (i = 0; i < VENTOY_EFI_PART_SIZE / SIZE_1MB; i++)
             {
+                dwSize = 0;
                 bRet = ReadFile(hDrive, CheckBuf, SIZE_1MB, &dwSize, NULL);
                 Log("Read part data bRet:%u dwSize:%u code:%u", bRet, dwSize, LASTERR);
 
-                if (!bRet || memcmp(CheckBuf, g_part_img_buf[i], SIZE_1MB))
+                if (!bRet || dwSize != SIZE_1MB || memcmp(CheckBuf, g_part_img_buf[i], SIZE_1MB))
                 {
                     Log("### [Check Fail] The data write and read does not match");
                     rc = 1;
@@ -1829,7 +1987,11 @@ int InstallVentoy2FileImage(PHY_DRIVE_INFO *pPhyDrive, int PartStyle)
         Log("decompress finished success");
         g_part_img_buf[0] = pData + SIZE_1MB;
 
-        VentoyProcSecureBoot(g_SecureBoot);
+        if (VentoyProcSecureBoot(g_SecureBoot) != 0 || BooPhanValidateBootImage() != 0)
+            {
+                rc = 1;
+                goto End;
+            }
     }
     else
     {
@@ -2306,6 +2468,12 @@ End:
 
                 CHECK_CLOSE_HANDLE(hDrive);
             }
+        }
+
+        if (rc == 0 && BooPhanCopyVolumeIcons(pPhyDrive) != 0)
+        {
+            Log("booPhan boot written, but data-volume icon setup failed");
+            rc = 1;
         }
 
         Log("OK\n");
@@ -3323,6 +3491,12 @@ End:
 			}
 		}
 	}
+
+    if (rc == 0 && BooPhanCopyVolumeIcons(pPhyDrive) != 0)
+    {
+        Log("booPhan updated, but data-volume icon setup failed");
+        rc = 1;
+    }
 
     if (pGptInfo)
     {

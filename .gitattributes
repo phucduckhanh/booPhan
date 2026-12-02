@@ -1,0 +1,5 @@
+*.c whitespace=cr-at-eol
+*.h whitespace=cr-at-eol
+*.rc whitespace=cr-at-eol
+*.html whitespace=cr-at-eol
+*.js whitespace=cr-at-eol

@@ -94,7 +94,13 @@ cd -
 
 cd ../LinuxGUI
 sh language.sh || exit 1
-sh build.sh
+sh build.sh || exit 1
+if [ "$1" = "CI" ]; then
+    sh build_gtk.sh CI || exit 1
+    BOOPHAN_QT_INCLUDE=/usr/include/qt5 BOOPHAN_QT_LIB=/usr/lib64 sh build_qt.sh CI || exit 1
+    # Never distribute stale native frontends with the old erase policy.
+    rm -f ../INSTALL/tool/i386/Ventoy2Disk.* ../INSTALL/tool/aarch64/Ventoy2Disk.* ../INSTALL/tool/mips64el/Ventoy2Disk.*
+fi
 cd -
 
 cd ../Plugson
@@ -149,8 +155,9 @@ mkdir -p $tmpmnt
 mount ${LOOP}p2  $tmpmnt 
 
 # Embed the agreed booPhan volume icons in the FAT boot partition image.
-cp $OPT ../ICON/VolumeRoot/autorun.inf ../ICON/VolumeRoot/booPhan.ico \
-    ../ICON/VolumeRoot/.VolumeIcon.icns ../ICON/VolumeRoot/booPhan.png $tmpmnt/
+cp $OPT ../ICON/BootVolumeRoot/autorun.inf ../ICON/BootVolumeRoot/booPhan.ico \
+    ../ICON/BootVolumeRoot/.VolumeIcon.icns ../ICON/BootVolumeRoot/booPhan.png \
+    ../ICON/BootVolumeRoot/._. $tmpmnt/
 
 mkdir -p $tmpmnt/grub
 
@@ -192,7 +199,7 @@ cd ../../
 
 
 
-cp $OPT ./ventoy   $tmpmnt/
+cp $OPT ./ventoy   $tmpmnt/booPhan
 cp $OPT ./EFI   $tmpmnt/
 cp $OPT ./tool/ENROLL_THIS_KEY_IN_MOKMANAGER.cer $tmpmnt/
 
@@ -215,20 +222,20 @@ sign_efi $tmpmnt/EFI/BOOT/fbia32.efi
 sign_efi $tmpmnt/EFI/BOOT/fbaa64.efi
 sign_efi $tmpmnt/EFI/BOOT/grubx64_real.efi
 sign_efi $tmpmnt/EFI/BOOT/grubia32_real.efi
-sign_efi $tmpmnt/ventoy/iso9660_x64.efi
-sign_efi $tmpmnt/ventoy/iso9660_ia32.efi
-sign_efi $tmpmnt/ventoy/iso9660_aa64.efi
-sign_efi $tmpmnt/ventoy/udf_x64.efi
-sign_efi $tmpmnt/ventoy/udf_ia32.efi
-sign_efi $tmpmnt/ventoy/udf_aa64.efi
-sign_efi $tmpmnt/ventoy/ventoy_x64.efi
-sign_efi $tmpmnt/ventoy/ventoy_ia32.efi
-sign_efi $tmpmnt/ventoy/ventoy_aa64.efi
-sign_efi $tmpmnt/ventoy/vtoyutil_x64.efi
-sign_efi $tmpmnt/ventoy/vtoyutil_ia32.efi
-sign_efi $tmpmnt/ventoy/vtoyutil_aa64.efi
-sign_efi $tmpmnt/ventoy/wimboot.i386.efi.xz
-sign_efi $tmpmnt/ventoy/wimboot.x86_64.xz
+sign_efi $tmpmnt/booPhan/iso9660_x64.efi
+sign_efi $tmpmnt/booPhan/iso9660_ia32.efi
+sign_efi $tmpmnt/booPhan/iso9660_aa64.efi
+sign_efi $tmpmnt/booPhan/udf_x64.efi
+sign_efi $tmpmnt/booPhan/udf_ia32.efi
+sign_efi $tmpmnt/booPhan/udf_aa64.efi
+sign_efi $tmpmnt/booPhan/ventoy_x64.efi
+sign_efi $tmpmnt/booPhan/ventoy_ia32.efi
+sign_efi $tmpmnt/booPhan/ventoy_aa64.efi
+sign_efi $tmpmnt/booPhan/vtoyutil_x64.efi
+sign_efi $tmpmnt/booPhan/vtoyutil_ia32.efi
+sign_efi $tmpmnt/booPhan/vtoyutil_aa64.efi
+sign_efi $tmpmnt/booPhan/wimboot.i386.efi.xz
+sign_efi $tmpmnt/booPhan/wimboot.x86_64.xz
 
 #inject Ventoy Grub sign sha256 value into VtoyShim
 grub_sha256=$(sha256sum $tmpmnt/EFI/BOOT/grubx64_real.efi | awk '{print $1}')
@@ -248,6 +255,7 @@ echo -en "$echo_cmd" | dd bs=1 count=32 of=$tmpmnt/EFI/BOOT/fbx64.efi seek=$magi
 sign_efi $tmpmnt/EFI/BOOT/fbx64.efi
 
 
+: > $tmpmnt/booPhan-BootLog.txt
 umount $tmpmnt && rm -rf $tmpmnt
 
 
@@ -260,6 +268,8 @@ dd if=$LOOP of=$tmpdir/boot/core.img bs=512 count=2047 skip=1 status=none
 xz --check=crc32 $tmpdir/boot/core.img
 
 cp $OPT ./tool $tmpdir/
+mkdir -p $tmpdir/tool/VolumeRoot
+cp $OPT ../ICON/VolumeRoot/. $tmpdir/tool/VolumeRoot/
 rm -f $tmpdir/ENROLL_THIS_KEY_IN_MOKMANAGER.cer
 cp $OPT Ventoy2Disk.sh $tmpdir/booPhanInstall.sh
 cp $OPT VentoyWeb.sh $tmpdir/booPhanWeb.sh
@@ -381,6 +391,8 @@ done
 cp $OPT $tmpdir/tool/plugson.tar.xz $tmpdir/ventoy/
 cp $OPT $LANG_DIR/languages.json $tmpdir/ventoy/
 rm -rf $tmpdir/tool
+mkdir -p $tmpdir/tool/VolumeRoot
+cp $OPT ../ICON/VolumeRoot/. $tmpdir/tool/VolumeRoot/
 rm -f $tmpdir/*.sh
 rm -f $tmpdir/booPhanGUI.*
 rm -rf $tmpdir/WebUI

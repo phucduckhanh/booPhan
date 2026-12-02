@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 build_func() {    
     libsuffix=$2
@@ -89,6 +90,8 @@ build_func() {
 build_func "gcc" '64' 'x86_64' 'gtk3'
 
 build_func "gcc" '64' 'x86_64' 'gtk2'
+
+[ "$1" = "CI" ] && exit 0
 
 build_func "gcc -m32" '32' 'i386' 'gtk2'
 build_func "gcc -m32" '32' 'i386' 'gtk3'

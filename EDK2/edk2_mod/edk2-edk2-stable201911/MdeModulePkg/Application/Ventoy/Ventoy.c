@@ -43,6 +43,7 @@ BOOLEAN gDebugPrint = FALSE;
 BOOLEAN gBootFallBack = FALSE;
 BOOLEAN gDotEfiBoot = FALSE;
 BOOLEAN gLoadIsoEfi = FALSE;
+BOOLEAN gAppleFirmware = FALSE;
 BOOLEAN gIsoUdf = FALSE;
 ventoy_ram_disk g_ramdisk_param;
 ventoy_chain_head *g_chain;
@@ -342,8 +343,14 @@ STATIC VOID ventoy_write_boot_log(IN EFI_HANDLE ImageHandle, IN CONST CHAR16 *Ma
         return;
     }
 
-    Status = gBS->HandleProtocol(LoadedImage->DeviceHandle, &gEfiSimpleFileSystemProtocolGuid, (VOID **)&BootFs);
-    if (EFI_ERROR(Status) || BootFs == NULL)
+    /* GRUB may load this application from memory without a filesystem device.
+       Once the ISO disk has been matched, use its verified boot filesystem. */
+    BootFs = gBlockData.pDiskFs;
+    if (BootFs == NULL)
+    {
+        Status = gBS->HandleProtocol(LoadedImage->DeviceHandle, &gEfiSimpleFileSystemProtocolGuid, (VOID **)&BootFs);
+    }
+    if (BootFs == NULL)
     {
         VtoyDebug("booPhan: khong mo duoc he thong tep khoi dong de ghi log: %r\r\n", Status);
         return;
@@ -424,9 +431,10 @@ STATIC VOID ventoy_write_boot_log(IN EFI_HANDLE ImageHandle, IN CONST CHAR16 *Ma
 VOID EFIAPI ventoy_clear_input(VOID)
 {
     EFI_INPUT_KEY Key;
+    UINTN Attempts = 0;
 
     gST->ConIn->Reset(gST->ConIn, FALSE);
-    while (EFI_SUCCESS == gST->ConIn->ReadKeyStroke(gST->ConIn, &Key))
+    while (Attempts++ < 32 && EFI_SUCCESS == gST->ConIn->ReadKeyStroke(gST->ConIn, &Key))
     {
         ;
     }
@@ -875,7 +883,7 @@ STATIC EFI_STATUS EFIAPI ventoy_find_iso_disk(IN EFI_HANDLE ImageHandle)
             continue;
         }
 
-        Status = pBlockIo->ReadBlocks(pBlockIo, pBlockIo->Media->MediaId, 0, 512, pBuffer);
+        Status = ventoy_read_physical_bytes(pBlockIo, 0, 512, pBuffer);
         if (EFI_ERROR(Status))
         {
             debug("ReadBlocks filed %r", Status);
@@ -933,6 +941,10 @@ STATIC EFI_STATUS EFIAPI ventoy_find_iso_disk_fs(IN EFI_HANDLE ImageHandle)
     EFI_STATUS Status = EFI_SUCCESS;
     EFI_SIMPLE_FILE_SYSTEM_PROTOCOL *pFile = NULL;
     EFI_DEVICE_PATH_PROTOCOL *pDevPath = NULL;
+    EFI_FILE_PROTOCOL *Root = NULL;
+    EFI_FILE_PROTOCOL *Driver = NULL;
+    CHAR16 LegacyPath[128];
+    CONST CHAR16 *DriverPath = gIsoUdf ? gUdfEfiDriverPath : gIso9660EfiDriverPath;
 
     Status = gBS->LocateHandleBuffer(ByProtocol, &gEfiSimpleFileSystemProtocolGuid,
                                      NULL, &Count, &Handles);
@@ -967,6 +979,18 @@ STATIC EFI_STATUS EFIAPI ventoy_find_iso_disk_fs(IN EFI_HANDLE ImageHandle)
 
         if (Parent == gBlockData.RawBlockIoHandle)
         {
+            Status = pFile->OpenVolume(pFile, &Root);
+            if (EFI_ERROR(Status)) continue;
+            Status = Root->Open(Root, &Driver, (CHAR16 *)DriverPath, EFI_FILE_MODE_READ, 0);
+            if (Status == EFI_NOT_FOUND)
+            {
+                StrCpyS(LegacyPath, 128, L"\\ventoy\\");
+                StrCatS(LegacyPath, 128, DriverPath + 9);
+                Status = Root->Open(Root, &Driver, LegacyPath, EFI_FILE_MODE_READ, 0);
+            }
+            Root->Close(Root);
+            if (EFI_ERROR(Status)) continue;
+            Driver->Close(Driver);
             debug("Find ventoy disk fs");
             gBlockData.DiskFsHandle = Handles[i];
             gBlockData.pDiskFs = pFile;
@@ -977,7 +1001,7 @@ STATIC EFI_STATUS EFIAPI ventoy_find_iso_disk_fs(IN EFI_HANDLE ImageHandle)
 
     FreePool(Handles);
 
-    return EFI_SUCCESS;
+    return gBlockData.pDiskFs != NULL ? EFI_SUCCESS : EFI_NOT_FOUND;
 }
 
 STATIC EFI_STATUS EFIAPI ventoy_load_isoefi_driver(IN EFI_HANDLE ImageHandle)
@@ -986,21 +1010,25 @@ STATIC EFI_STATUS EFIAPI ventoy_load_isoefi_driver(IN EFI_HANDLE ImageHandle)
     EFI_STATUS Status = EFI_SUCCESS;
     CHAR16 LogVar[4] = L"5";
 
-    if (gIsoUdf)
+    CHAR16 LegacyPath[128];
+    CONST CHAR16 *DriverPath = gIsoUdf ? gUdfEfiDriverPath : gIso9660EfiDriverPath;
+
+    if (gBlockData.pDiskFsDevPath == NULL)
     {
-        Status = ventoy_load_image(ImageHandle, gBlockData.pDiskFsDevPath,
-                                   gUdfEfiDriverPath,
-                                   sizeof(gUdfEfiDriverPath),
-                                   &Image);
-        debug("load iso UDF efi driver status:%r", Status);
+        return EFI_NOT_FOUND;
     }
-    else
+    Status = ventoy_load_image(ImageHandle, gBlockData.pDiskFsDevPath,
+                               DriverPath, StrSize(DriverPath), &Image);
+    if (Status == EFI_NOT_FOUND)
     {
+        StrCpyS(LegacyPath, 128, L"\\ventoy\\");
+        StrCatS(LegacyPath, 128, DriverPath + 9);
         Status = ventoy_load_image(ImageHandle, gBlockData.pDiskFsDevPath,
-                                   gIso9660EfiDriverPath,
-                                   sizeof(gIso9660EfiDriverPath),
-                                   &Image);
-        debug("load iso 9660 efi driver status:%r", Status);
+                                   LegacyPath, StrSize(LegacyPath), &Image);
+    }
+    if (EFI_ERROR(Status))
+    {
+        return Status;
     }
 
     if (gDebugPrint)
@@ -1014,8 +1042,13 @@ STATIC EFI_STATUS EFIAPI ventoy_load_isoefi_driver(IN EFI_HANDLE ImageHandle)
                      EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS,
                      sizeof(LogVar), LogVar);
 
-    gBlockData.IsoDriverImage = Image;
     Status = gBS->StartImage(Image, NULL, NULL);
+    if (EFI_ERROR(Status))
+    {
+        gBS->UnloadImage(Image);
+        return Status;
+    }
+    gBlockData.IsoDriverImage = Image;
     debug("Start iso efi driver status:%r", Status);
 
     return EFI_SUCCESS;
@@ -1582,7 +1615,9 @@ EFI_STATUS EFIAPI VentoyEfiMain
     EfiArchitecture = L"ARM";
 #endif
 
-    ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=1", EFI_SUCCESS);
+    gST->ConOut->ClearScreen(gST->ConOut);
+    VtoyDebug("booPhan: UEFI loader entry\r\n");
+    ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=2", EFI_SUCCESS);
     ventoy_write_boot_log(ImageHandle, L"ung_dung_efi_bat_dau", EFI_SUCCESS);
     UnicodeSPrint(LogMarker, sizeof(LogMarker), L"hang_firmware=%s phien_ban=0x%08x uefi_revision=0x%08x efi_arch=%s",
                   gST->FirmwareVendor != NULL ? gST->FirmwareVendor : L"unknown",
@@ -1653,6 +1688,15 @@ EFI_STATUS EFIAPI VentoyEfiMain
         ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
     }
 
+    gAppleFirmware = (gST->FirmwareVendor != NULL &&
+                      StrStr(gST->FirmwareVendor, L"Apple") != NULL);
+    if (gAppleFirmware && !gMemdiskMode &&
+        g_os_param_reserved[2] == ventoy_chain_windows)
+    {
+        gLoadIsoEfi = TRUE;
+        ventoy_write_boot_log(ImageHandle, L"normal_apple_dung_driver_iso_doc_theo_khoi", EFI_SUCCESS);
+    }
+
     if (g_os_param_reserved[11])
     {
         ventoy_lock_res(g_os_param_reserved[11]);
@@ -1671,15 +1715,16 @@ EFI_STATUS EFIAPI VentoyEfiMain
         if (gLoadIsoEfi)
         {
             ventoy_find_iso_disk(ImageHandle);
-            ventoy_find_iso_disk_fs(ImageHandle);
-            ventoy_load_isoefi_driver(ImageHandle);
+            Status = ventoy_find_iso_disk_fs(ImageHandle);
+            if (!EFI_ERROR(Status)) Status = ventoy_load_isoefi_driver(ImageHandle);
+            if (EFI_ERROR(Status)) return Status;
         }
 
-        ventoy_install_blockio(ImageHandle, g_iso_buf_size);
-        ventoy_write_boot_log(ImageHandle, L"memdisk_cai_dat_block_io", EFI_SUCCESS);
+        Status = ventoy_install_blockio(ImageHandle, g_iso_buf_size);
+        ventoy_write_boot_log(ImageHandle, L"memdisk_cai_dat_block_io", Status);
         ventoy_debug_pause();
 
-        Status = ventoy_boot(ImageHandle);
+        if (!EFI_ERROR(Status)) Status = ventoy_boot(ImageHandle);
 
         ventoy_delete_ramdisk_param();
 
@@ -1700,23 +1745,31 @@ EFI_STATUS EFIAPI VentoyEfiMain
         ventoy_save_variable();
         ventoy_write_boot_log(ImageHandle, L"tim_dia_iso_bat_dau", EFI_SUCCESS);
         Status = ventoy_find_iso_disk(ImageHandle);
+        if (!EFI_ERROR(Status)) ventoy_find_iso_disk_fs(ImageHandle);
         ventoy_write_boot_log(ImageHandle, L"tim_dia_iso_ket_thuc", Status);
         if (!EFI_ERROR(Status))
         {
             if (gLoadIsoEfi)
             {
-                ventoy_find_iso_disk_fs(ImageHandle);
-                ventoy_load_isoefi_driver(ImageHandle);
+                Status = ventoy_find_iso_disk_fs(ImageHandle);
+                if (!EFI_ERROR(Status)) Status = ventoy_load_isoefi_driver(ImageHandle);
+                ventoy_write_boot_log(ImageHandle, L"nap_driver_iso", Status);
+                if (EFI_ERROR(Status))
+                {
+                    ventoy_clean_env();
+                    ventoy_enable_ex_filesystem();
+                    return Status;
+                }
             }
 
             ventoy_debug_pause();
 
-            ventoy_install_blockio(ImageHandle, g_chain->virt_img_size_in_bytes);
-            ventoy_write_boot_log(ImageHandle, L"iso_cai_dat_block_io", EFI_SUCCESS);
+            Status = ventoy_install_blockio(ImageHandle, g_chain->virt_img_size_in_bytes);
+            ventoy_write_boot_log(ImageHandle, L"iso_cai_dat_block_io", Status);
 
             ventoy_debug_pause();
 
-            Status = ventoy_boot(ImageHandle);
+            if (!EFI_ERROR(Status)) Status = ventoy_boot(ImageHandle);
         }
 
         ventoy_clean_env();
