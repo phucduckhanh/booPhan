@@ -1,32 +1,44 @@
+# booPhan boot menu theme
+# Fonts are loaded in grub.cfg (grub/fonts/dejavu_sans_*.pf2).
 
 desktop-image: "background.png"
+desktop-image-scale-method: "stretch"
+desktop-color: "#0b100e"
 title-text: " "
-title-color: "#ffffff"
-message-color: "#f2f2f2"
+message-font: "DejaVu Sans Regular 13"
+message-color: "#c9cfca"
 
 terminal-box: "terminal_box_*.png"
 
+# Wordmark
++ image {
+  left = 50%-130
+  top = 6%
+  width = 260
+  height = 64
+  file = "wordmark.png"
+}
+
 + boot_menu {
-  left = 10%
-  width = 80%
-  top = 30%
-  height = 50%
+  left = 17%
+  width = 66%
+  top = 20%
+  height = 60%
 
-  menu_pixmap_style = "menu_*.png"
+  item_font = "DejaVu Sans Regular 15"
+  item_color = "#c9cfca"
+  item_height = 32
+  item_spacing = 4
+  item_padding = 0
 
-  item_color = "#ffffff"  
-  item_height = 30
-  
-  item_spacing = 1
-  item_padding = 1
-
-  selected_item_color= "#f2f2f2"
+  selected_item_font = "DejaVu Sans Bold 15"
+  selected_item_color = "#ffffff"
   selected_item_pixmap_style = "select_*.png"
 
   item_icon_space = 0
 
   scrollbar = true
-  scrollbar_width = 10
+  scrollbar_width = 4
   scrollbar_thumb = "slider_*.png"
 }
 
@@ -34,63 +46,72 @@ terminal-box: "terminal_box_*.png"
   id = "__timeout__"
   text = "@TIMEOUT_NOTIFICATION_SHORT@"
 
-  left = 20%
-  width = 60%
-  top = 85%
+  left = 17%
+  width = 66%
+  top = 82%
+  height = 20
 
-  text_color = "red"
+  font = "DejaVu Sans Regular 13"
+  text_color = "#8f9a93"
   bar_style = "*"
   highlight_style = "*"
 }
 
-+ hbox{ 
-    left = 30%
-    top = 95%
-    width = 10%
-    height = 25
-    + label {text = "@VTOY_HOTKEY_TIP@" color = "blue" align = "left"} 
+# Bottom-left: hotkeys (the version line is added by booPhan below it)
++ hbox {
+  left = 4%
+  top = 100%-58
+  width = 10%
+  height = 20
+  + label {text = "@VTOY_HOTKEY_TIP@" font = "DejaVu Sans Regular 13" color = "#8f9a93" align = "left"}
 }
 
-
-+ hbox{ 
-    left = 30%
-    top = 95%-25
-    width = 10%
-    height = 25
-    + label {text = "@VTOY_MEM_DISK@" color = "red" align = "left"} 
+# Active boot modes
++ hbox {
+  left = 4%
+  top = 100%-84
+  width = 10%
+  height = 20
+  + label {text = "@VTOY_MEM_DISK@" font = "DejaVu Sans Bold 15" color = "#c9a15a" align = "left"}
 }
 
-
-+ hbox{ 
-    left = 30%
-    top = 95%-50
-    width = 10%
-    height = 25
-    + label {text = "@VTOY_ISO_RAW@" color = "red" align = "left"} 
++ hbox {
+  left = 4%+130
+  top = 100%-84
+  width = 10%
+  height = 20
+  + label {text = "@VTOY_ISO_RAW@" font = "DejaVu Sans Bold 15" color = "#c9a15a" align = "left"}
 }
 
-
-+ hbox{ 
-    left = 30%+200
-    top = 95%-50
-    width = 10%
-    height = 25
-    + label {text = "@VTOY_GRUB2_MODE@" color = "red" align = "left"} 
++ hbox {
+  left = 4%+300
+  top = 100%-84
+  width = 10%
+  height = 20
+  + label {text = "@VTOY_GRUB2_MODE@" font = "DejaVu Sans Bold 15" color = "#c9a15a" align = "left"}
 }
 
-+ hbox{ 
-    left = 30%+200
-    top = 95%-25
-    width = 10%
-    height = 25
-    + label {text = "@VTOY_WIMBOOT_MODE@" color = "red" align = "left"} 
++ hbox {
+  left = 4%+460
+  top = 100%-84
+  width = 10%
+  height = 20
+  + label {text = "@VTOY_WIMBOOT_MODE@" font = "DejaVu Sans Bold 15" color = "#c9a15a" align = "left"}
 }
 
-+ hbox{ 
-    left = 90%
-    top = 55 
-    width = 10%
-    height = 25
-    + label {text = "@VTOY_ISO_UEFI_DRV@" color = "red" align = "left"} 
++ hbox {
+  left = 4%
+  top = 24
+  width = 10%
+  height = 20
+  + label {text = "@VTOY_ISO_UEFI_DRV@" font = "DejaVu Sans Bold 15" color = "#c9a15a" align = "left"}
 }
 
+# Logo, bottom-right
++ image {
+  left = 100%-90
+  top = 100%-90
+  width = 72
+  height = 72
+  file = "logo.png"
+}

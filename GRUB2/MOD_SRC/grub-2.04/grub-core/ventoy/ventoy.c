@@ -542,9 +542,9 @@ static int ventoy_hwinfo_init(void)
 static global_var_cfg g_global_vars[] =
 {
     { "gfxmode",            "1024x768",   NULL },
-    { ventoy_left_key,      "5%",         NULL },
-    { ventoy_top_key,       "95%",        NULL },
-    { ventoy_color_key,     "#0000ff",    NULL },
+    { ventoy_left_key,      "4%",         NULL },
+    { ventoy_top_key,       "100%-32",    NULL },
+    { ventoy_color_key,     "#6f7a74",    NULL },
     { NULL,                 NULL,         NULL }
 };
 
