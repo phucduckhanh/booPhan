@@ -242,7 +242,7 @@ STATIC EFI_STATUS EFIAPI ventoy_read_iso_sector
                 secRead * 2048, pCurBuf);
             if (EFI_ERROR(Status))
             {
-                debug("Raw disk read block failed %r LBA:%lu Count:%u %p", Status, MapLba, secRead, pCurBuf);
+                debug("Raw disk read failed %r ISO sector:%lu Count:%u %p", Status, Sector, secRead, pCurBuf);
                 return Status;
             }
 
