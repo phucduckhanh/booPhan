@@ -52,7 +52,7 @@ Mục tiêu là dùng được với cấu hình mặc định trên các nhóm 
 | Nhóm máy | Trạng thái hiện tại / yêu cầu tiếp theo |
 |---|---|
 | HP Pro SFF 400 G9 Desktop PC | Người dùng đã báo dùng ổn; cần lưu thêm bản build, firmware, Secure Boot và ISO của từng lượt thử. |
-| iMac Late 2015 | Chưa xác nhận USB hiện lại trong menu Option sau hotfix. Phải thử USB hết lỗi FAT trước khi đánh dấu tương thích. |
+| iMac Late 2015 | Người dùng xác nhận đã Update bằng hotfix `2ae24b1` nhưng USB vẫn không hiện trong menu Option. Chưa khắc phục; cần kiểm tra EFI/FAT trên USB sau Update và tiếp tục khoanh vùng firmware/bộ nạp trước khi đánh dấu tương thích. |
 | PC UEFI Intel/AMD đời mới | Cần có máy/model/firmware cụ thể; thử cài mới và Update, Secure Boot, bộ nạp CA 2023 và các ISO trong phạm vi hỗ trợ. |
 
 Chỉ ghi “đã xác nhận” khi có kết quả trên tổ hợp máy + firmware + bản build + chế độ boot cụ thể. Xem [báo cáo phần cứng](ket-qua-thu-phan-cung.md) và [kiểm tra ảnh boot iMac](kiem-tra-anh-boot-imac.md).

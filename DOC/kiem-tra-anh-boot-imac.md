@@ -4,6 +4,16 @@
 
 USB được hệ điều hành nhận nhưng không hiện trong Startup Manager khi giữ Option. Người dùng đã thử GPT, MBR và bỏ Secure Boot Support, đều chưa khắc phục. Không có bằng chứng lỗi xảy ra ở bước boot ISO.
 
+**Báo lại ngày 02/12/2026:** người dùng xác nhận đã Update USB bằng `booPhan-1.0.0-2ae24b1-Windows.exe` và thử iMac, USB **vẫn không hiện để lựa chọn**. Hotfix chưa giải quyết trường hợp trên máy thật. Chưa có `verifyVolume` và dấu vân tay tệp EFI từ USB sau lần Update này; không mặc định rằng lỗi FAT còn tồn tại, cũng không mặc định rằng việc ghi lại EFI đã được xác minh.
+
+### Khoanh vùng tiếp theo sau hotfix
+
+1. Lấy lại `diskutil list` và `diskutil verifyVolume` của đúng phân vùng EFI trên USB vừa Update, ưu tiên chạy trên iMac. Số `disk4` trong ảnh cũ có thể thay đổi.
+2. Gắn phân vùng EFI ở chế độ chỉ đọc; lấy danh sách `/EFI/BOOT`, loại PE/kiến trúc và SHA-256 của `BOOTX64.EFI`. Phân biệt shim khi Secure Boot Support bật với GRUB trực tiếp khi tắt bằng tệp thực tế, không chỉ dựa vào dấu chọn trong bộ cài. Đối chiếu hash với đúng payload của bản `2ae24b1`.
+3. Nếu FAT hợp lệ và tệp boot đúng nhưng vẫn không hiện, thử đối chứng trên USB khác/cổng trực tiếp; dùng bộ nạp EFI x64 đã được xác nhận trên chính iMac để tách khả năng nhận USB của firmware khỏi chuỗi booPhan. Đây là hướng kiểm tra, chưa phải kết quả đã có; không đổi kích thước/vị trí ESP hoặc định dạng USB hiện có khi chưa có bằng chứng.
+
+[Ventoy issue #3774](https://github.com/ventoy/Ventoy/issues/3774) báo một nhóm Mac treo **sau khi đã chọn USB**, với Secure Boot Support bật và shim mới. Đây là bằng chứng về một vấn đề tương thích khác giai đoạn; không chứng minh nguyên nhân của USB **không được liệt kê** trên iMac này. Người dùng đã thử tắt hỗ trợ Secure Boot trước đó, nên không lặp lại thao tác đó như một cách sửa đã được xác nhận.
+
 ## Kiểm tra trực tiếp bản build
 
 Ngày kiểm tra: 02/12/2026. Nguồn: artifact `internal-booPhan-build-input`, workflow [46832030229](https://github.com/phucduckhanh/booPhan/actions/runs/46832030229), commit `80c30f8b676a9c87d93f9d3b72e08b6ec78a7ad8`. Đây là bản build được kiểm tra, chưa xác nhận là đúng bản người dùng đã ghi vào USB.
@@ -36,7 +46,7 @@ Bản sửa lưu số bảng FAT khai báo trong BPB và ghi các sector FAT16 t
 
 Bước phát hành yêu cầu cả kiểm tra LFN và `fsck.fat -n` thành công. Một kết quả kiểm tra macOS thành công riêng lẻ chưa đủ để kết luận hai bản FAT đã khớp.
 
-**Phạm vi kết luận:** đây là lỗi cấu trúc FAT đã tái hiện và sửa được. Chưa chứng minh firmware iMac bỏ qua USB vì lỗi LFN này; chưa xác nhận USB đã hiện lại trên iMac thật. Bản sửa ESP trong PR cũng chưa được xác nhận trên USB đang thử.
+**Phạm vi kết luận:** đây là lỗi cấu trúc FAT đã tái hiện và sửa được trên ảnh kiểm thử. Người dùng xác nhận USB Update bằng hotfix vẫn không hiện trên iMac thật; không được coi lỗi FAT/ESP là lời giải đã đủ cho sự cố này. Cần đọc lại USB sau Update để xác minh trạng thái thực tế của bản sửa.
 
 ## Thông tin cần lấy trên iMac
 
