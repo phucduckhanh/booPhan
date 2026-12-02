@@ -32,12 +32,16 @@ Người dùng xác nhận chọn đúng USB, tắt Secure Boot Support và Upda
 
 Như vậy lượt bật shim và lượt dùng GRUB trực tiếp trên hotfix đều chưa làm USB booPhan xuất hiện. Không yêu cầu lặp lại việc tắt Secure Boot Support, đổi GPT/MBR hoặc chạy lại các lệnh đã cho cùng kết quả nếu USB chưa thay đổi. Chưa xác định nguyên nhân duy nhất; cần tách tương thích của chiếc USB/cổng với cách firmware nhận bố cục booPhan.
 
+**Kết quả USB thứ hai:** sau hướng dẫn cài `2ae24b1`, GPT, Secure Boot Support tắt lên USB trống khác và thử cùng cổng iMac, người dùng tiếp tục báo **“Vẫn vậy”**. Ghi nhận USB thứ hai cũng không hiện; chưa có model/dung lượng và bản đọc GPT/EFI riêng của USB thứ hai. Không tiếp tục coi thay chiếc USB bằng cùng bố cục là cách sửa đã đủ. Đã chuẩn bị [ảnh EFI độc lập để thử bố cục khác và chuyển tiếp về USB booPhan gốc](thu-efi-doc-lap-imac.md); chưa có kết quả boot trên iMac của ảnh này.
+
 ### Khoanh vùng tiếp theo sau hotfix
 
 1. Đã có `diskutil list`, kiểm tra FAT mã 0, danh sách EFI, kiến trúc và hash `BOOTX64.EFI` sau Update trên máy Mac khác. Không yêu cầu lặp lại toàn bộ bước này nếu USB chưa thay đổi.
 2. Đã thử tắt Secure Boot Support và Update đúng hotfix; đọc lại USB xác nhận GRUB trực tiếp đúng hash, bảng phân vùng kiểm tra thành công, nhưng iMac vẫn không liệt kê. Bước đối chứng này đã hoàn tất với kết quả chưa khắc phục.
-3. Phép đối chứng tiếp theo: **USB trống khác**, cùng bản `2ae24b1`, GPT, GRUB trực tiếp và cùng cổng iMac. Người dùng xác nhận có USB trống khác; chưa có kết quả cài/thử. Chọn USB đích trước rồi đặt GPT/tắt Secure Boot Support để tránh nạp lại trạng thái khi đổi thiết bị. Chưa cần chép ISO để kiểm tra mục `EFI Boot` trong Option. Nếu USB đó hiện thì tập trung vào tương thích chiếc USB/bộ điều khiển hoặc trạng thái trên ổ cũ; nếu cũng không hiện thì tiếp tục nghiên cứu bố cục/nhận diện EFI. Không coi việc USB cài Windows/macOS khác hiện là tương đương USB khác cài cùng booPhan.
+3. Đã đề nghị thử **USB trống khác**, cùng bản `2ae24b1`, GPT, GRUB trực tiếp và cùng cổng iMac; người dùng báo vẫn không hiện. Chưa có metadata riêng của USB thứ hai. Chuyển sang thử bố cục/nhận diện EFI khác thay vì lặp lại cài cùng cấu hình.
 4. Nếu cần thử bố cục khác, dùng USB thử riêng hoặc ảnh sao lưu; đối chứng ESP FAT32 có dung lượng phù hợp và vị trí nhận diện theo firmware. Không ép FAT32 trên phân vùng 32 MiB hoặc chuyển/xóa phân vùng chứa ISO của USB hiện có. Việc tăng dung lượng/đổi bố cục phải sửa đồng bộ các giả định cố định trong bộ cài, GRUB/EFI, ảnh gói và đường Update; chưa xác nhận FAT16 là nguyên nhân hay FAT32 là cách sửa.
+
+Ảnh chẩn đoán đã chuẩn bị dùng ESP đầu ổ, FAT32 256 MiB, GPT attribute 0 và rEFInd x64 để chuyển tiếp vào bộ nạp trên USB gốc. Đây là phép thử thay nhiều yếu tố, không cô lập riêng FAT16/FAT32. GPT/FAT và tệp EFI trong ảnh đã kiểm tra thành công; firmware iMac chưa được thử. Không thay đổi bộ cài hoặc bố cục USB sản phẩm trong lượt này.
 
 [Ventoy issue #3774](https://github.com/ventoy/Ventoy/issues/3774) báo một nhóm Mac treo **sau khi đã chọn USB**, với Secure Boot Support bật và shim mới. Đây là bằng chứng về một vấn đề tương thích khác giai đoạn; không chứng minh nguyên nhân của USB **không được liệt kê** trên iMac này. Người dùng đã thử tắt hỗ trợ Secure Boot trước đó, nên không lặp lại thao tác đó như một cách sửa đã được xác nhận.
 

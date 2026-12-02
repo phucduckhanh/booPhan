@@ -1,0 +1,43 @@
+# Phép thử EFI độc lập cho iMac Late 2015
+
+Ngày chuẩn bị: 02/12/2026. **Chỉ là ảnh USB chẩn đoán; chưa phải bản sửa booPhan và chưa được thử trên firmware iMac.** Không thay mã ứng dụng hoặc phát hành bộ cài mới trong lượt này.
+
+## Vì sao cần phép thử khác
+
+Người dùng báo USB gốc và USB thứ hai cài cùng `2ae24b1`/GPT/GRUB trực tiếp đều không hiện trong menu Option, trong khi USB khởi động khác vẫn hiện. USB gốc có kết quả kiểm tra FAT mã 0, bảng phân vùng hợp lệ và GRUB trực tiếp đúng hash. Xem [lịch sử và phạm vi bằng chứng](kiem-tra-anh-boot-imac.md).
+
+Ảnh mới dùng ESP ở đầu ổ, FAT32 256 MiB, GPT attribute 0 và rEFInd x64 0.14.2. rEFInd có một mục thủ công trỏ đến volume `booPhan`, đường dẫn `EFI/BOOT/BOOTX64.EFI` trên USB gốc. Cấu hình `scanfor manual`, `use_nvram false`, không có bộ cài rEFInd vào ổ trong. Phép thử thay đồng thời nhiều yếu tố; không đủ để kết luận riêng FAT16 là nguyên nhân nếu ảnh mới hiện.
+
+## Tệp đã chuẩn bị trong chat
+
+| Tệp | Kích thước / SHA-256 |
+|---|---|
+| `booPhan-iMac-EFI-Probe.zip` | 9.521.060 byte; `9c08bb9ec16fb8c055c474bfb5a9b2e0637c79e3dc1676754c24a0eff83a925b` |
+| `booPhan-iMac-EFI-Probe-FAT32.img` trong ZIP | 270.532.608 byte (258 MiB); `3c481bd2ff269caa3e8cb50b7672b9470b720fb025f5dec56a6aa591ea904831` |
+| `BOOTX64.EFI` trong ảnh | rEFInd nguyên bản, 278.328 byte; `eac079520d3d263b652dcc5330182ccaf42a1d47b5540dbfc545f3eb145a7e74` |
+
+ZIP có hướng dẫn, script tạo ảnh chỉ ghi tệp thường, gói rEFInd binary gốc, mã nguồn 0.14.2, giấy phép, manifest và kết quả kiểm tra. Binary và source đã đối chiếu SHA-256 với các trang tải chính thức: [binary](https://sourceforge.net/projects/refind/files/0.14.2/refind-bin-0.14.2.zip/download), [source](https://sourceforge.net/projects/refind/files/0.14.2/refind-src-0.14.2.tar.gz/download).
+
+## Đã kiểm tra trên ảnh
+
+- GPT chính/dự phòng: CRC header/table, vị trí, loại ESP và attribute.
+- FAT32: hai bản FAT khớp từng byte, `fsck_msdos -n` thành công.
+- Dùng mã C của thư viện FAT để đọc lại EFI và `refind.conf` từ ảnh cuối, khớp byte/hash nguồn; kiểm tra cả tên dài của cấu hình.
+- ZIP CRC và hash ảnh sau giải nén khớp manifest.
+- Chưa kiểm tra boot trên iMac hoặc máy ảo UEFI. Không mở hay ghi ổ vật lý khi tạo/kiểm tra ảnh.
+
+## Cách đối chứng và đọc kết quả
+
+Giải nén ZIP, dùng [balenaEtcher](https://etcher.balena.io/) ghi IMG vào **USB phụ dùng để thử**; thao tác ghi ảnh xóa cấu trúc/dữ liệu trên USB được chọn. Giữ USB booPhan gốc làm đích chuyển tiếp, không chép IMG vào thư mục ISO và không dùng Update để ghi ảnh này.
+
+Cắm cả hai USB trực tiếp vào iMac, mở Option, tìm EFI Boot mới. Nếu rEFInd hiện, chọn `booPhan - original USB`:
+
+| Kết quả trên iMac | Ý nghĩa và bước tiếp theo |
+|---|---|
+| Ảnh chẩn đoán cũng không hiện | Chưa có cấu hình EFI độc lập được firmware nhận trên USB thử; ghi model USB/cổng/firmware và đối chiếu với bộ cài khác đã hiện. Không kết luận FAT16 là nguyên nhân. |
+| rEFInd hiện nhưng không có mục booPhan hoặc chuyển tiếp lỗi | Firmware đã khởi chạy bộ quản lý EFI từ bố cục mới; lấy nguyên thông báo lỗi, kiểm tra việc rEFInd đọc volume/đường dẫn trên USB gốc. |
+| Chuyển tiếp vào menu booPhan gốc | Có bằng chứng bộ nạp gốc chạy được khi được gọi qua bộ quản lý EFI khác; tập trung hướng tương thích vào phát hiện/khởi chạy ban đầu. Vẫn cần kiểm thử cấu hình một USB và từng ISO trước phát hành. |
+
+Ảnh có GPT theo kích thước tệp 258 MiB, tương tự cách ảnh USB boot hữu hạn được ghi lên USB lớn hơn; phần còn lại không dùng. Giữ nguyên ảnh trong phép đối chứng, không chạy repairDisk hoặc thay bố cục chỉ để dùng hết dung lượng. Hướng dẫn đầy đủ nằm trong `HUONG-DAN.txt` của ZIP.
+
+Không đánh dấu iMac đã tương thích trước khi có kết quả thật. Nếu bố cục mới phù hợp, việc tích hợp vào sản phẩm vẫn phải xử lý các giả định cố định về vị trí/dung lượng ESP, bộ nạp, đóng gói, Windows/Linux và Update USB cũ; không thay ngay ESP 32 MiB đang dùng.
