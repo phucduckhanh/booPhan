@@ -5561,6 +5561,97 @@ static grub_err_t ventoy_cmd_get_video_mode(grub_extcmd_context_t ctxt, int argc
     VENTOY_CMD_RETURN(0);
 }
 
+/*
+ * Pick a menu resolution with the same aspect ratio as the largest (usually
+ * native) video mode, so a 16:9 screen is not stretched from 1024x768.
+ * Prefer the largest such mode up to 1920x1200; otherwise the smallest one
+ * up to 2560 wide. Sets args[0] to "WxH", or leaves it unset.
+ */
+static int ventoy_same_aspect(ventoy_video_mode *m, ventoy_video_mode *ref)
+{
+    grub_uint64_t a = (grub_uint64_t)m->width * ref->height;
+    grub_uint64_t b = (grub_uint64_t)m->height * ref->width;
+
+    return (a * 50 <= b * 51) && (a * 51 >= b * 50);
+}
+
+static grub_err_t ventoy_cmd_get_best_video_mode(grub_extcmd_context_t ctxt, int argc, char **args)
+{
+    int i;
+    int best = -1;
+    char buf[32];
+    ventoy_video_mode *ref = NULL;
+    ventoy_video_mode *m = NULL;
+
+    (void)ctxt;
+
+    if (argc != 1)
+    {
+        return GRUB_ERR_NONE;
+    }
+
+    grub_env_unset(args[0]);
+
+    if (!g_video_mode_list)
+    {
+        ventoy_enum_video_mode();
+    }
+
+    if (!g_video_mode_list || g_video_mode_num <= 0)
+    {
+        VENTOY_CMD_RETURN(GRUB_ERR_NONE);
+    }
+
+    ref = g_video_mode_list;
+    if (ref->width == 0 || ref->height == 0)
+    {
+        VENTOY_CMD_RETURN(GRUB_ERR_NONE);
+    }
+
+    /* list is sorted from the largest mode down */
+    for (i = 0; i < g_video_mode_num; i++)
+    {
+        m = g_video_mode_list + i;
+        if (m->bpp < 24 || m->width < 1024 || m->height < 600)
+        {
+            continue;
+        }
+
+        if (m->width <= 1920 && m->height <= 1200 && ventoy_same_aspect(m, ref))
+        {
+            best = i;
+            break;
+        }
+    }
+
+    if (best < 0)
+    {
+        for (i = g_video_mode_num - 1; i >= 0; i--)
+        {
+            m = g_video_mode_list + i;
+            if (m->bpp < 24 || m->width < 1024 || m->height < 600 || m->width > 2560)
+            {
+                continue;
+            }
+
+            if (ventoy_same_aspect(m, ref))
+            {
+                best = i;
+                break;
+            }
+        }
+    }
+
+    if (best >= 0)
+    {
+        m = g_video_mode_list + best;
+        grub_snprintf(buf, sizeof(buf), "%ux%u", m->width, m->height);
+        grub_env_set(args[0], buf);
+    }
+
+    VENTOY_CMD_RETURN(GRUB_ERR_NONE);
+}
+
 static grub_err_t ventoy_cmd_get_efivdisk_offset(grub_extcmd_context_t ctxt, int argc, char **args)
 {
     grub_uint32_t i;
@@ -7045,6 +7136,7 @@ static cmd_para ventoy_cmds[] =
     { "vt_file_basefile", ventoy_cmd_basefile, 0, NULL, "", "", NULL },
     { "vt_enum_video_mode", ventoy_cmd_enum_video_mode, 0, NULL, "", "", NULL },
     { "vt_get_video_mode", ventoy_cmd_get_video_mode, 0, NULL, "", "", NULL },
+    { "vt_get_best_video_mode", ventoy_cmd_get_best_video_mode, 0, NULL, "", "", NULL },
     { "vt_update_cur_video_mode", vt_cmd_update_cur_video_mode, 0, NULL, "", "", NULL },
 
 
