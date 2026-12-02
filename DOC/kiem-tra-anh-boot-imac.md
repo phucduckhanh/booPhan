@@ -17,15 +17,27 @@ Người dùng cung cấp toàn bộ lịch sử Terminal từ `Socolas-MacBook-
 | Gắn phân vùng | `diskutil mount readOnly` không có sudo thất bại; **`sudo diskutil mount readOnly /dev/disk4s2` thành công**. Các lỗi `No such file` trước đó do chưa gắn phân vùng, không phải bằng chứng thiếu EFI. |
 | `EFI/BOOT/BOOTX64.EFI` | Có, **1.045.176 byte**, `PE32+ executable (EFI application) x86-64` |
 | SHA-256 của `BOOTX64.EFI` trên USB | `1ff3f223c2fcf5b11615d042fcb5674c4651bbbc8505b5b2987d60da0cb65d1a` — khớp `INSTALL/EFI/BOOT/BOOTX64.EFI` và tệp tương ứng trong ảnh gói đã kiểm tra |
-| Chuỗi bộ nạp | Còn `fbx64.efi`, `mmx64.efi` và `grubx64_real.efi` (**1.929.216 byte**); lượt mới nhất đang dùng cấu trúc **Secure Boot Support bật**, chưa thay `BOOTX64.EFI` bằng GRUB trực tiếp. |
+| Chuỗi bộ nạp ở lượt kiểm tra đầu | Còn `fbx64.efi`, `mmx64.efi` và `grubx64_real.efi` (**1.929.216 byte**); lượt có hash `1ff3...` dùng cấu trúc **Secure Boot Support bật**. Lượt đối chứng sau đó đã chuyển sang GRUB trực tiếp, như phần dưới. |
 
 Lịch sử còn xác nhận người dùng đã từng chạy `diskutil repairVolume`: ba LFN được loại bỏ và lần kiểm tra ngay sau sửa cũng trả về 0 (851 tệp). Sau lần Update, số tệp là 858 và kiểm tra vẫn trả về 0. Vì vậy không tiếp tục yêu cầu sửa FAT cho USB đang kiểm tra thành công; cũng không suy ra các bản FAT khớp từng byte chỉ từ một kết quả macOS thành công.
+
+### Đã đối chứng tắt Secure Boot Support trên đúng hotfix
+
+Người dùng xác nhận chọn đúng USB, tắt Secure Boot Support và Update lại bằng `2ae24b1`, nhưng iMac vẫn không hiện USB. Kết quả đọc lại trên máy Mac khác xác nhận:
+
+- `sudo diskutil verifyDisk /dev/disk4`: **`The partition map appears to be OK`**. Đây là kiểm tra toàn bảng phân vùng, bổ sung cho kết quả kiểm tra FAT trước đó.
+- `sudo diskutil mount readOnly /dev/disk4s2` thành công.
+- `BOOTX64.EFI` hiện **1.929.216 byte**, SHA-256 **`d680eb30e18089416ce516407b3cdfbfe12675643b461caf62aa7c1e2d7b6b11`**, khớp GRUB trực tiếp đã kiểm tra từ nguồn. USB thực tế đã thay shim; không chỉ là thay dấu chọn trong giao diện.
+- Người dùng xác nhận **USB khởi động khác vẫn hiện trong menu Option trên cùng iMac**. Chưa xác định loại bộ cài/model USB của lượt đối chứng; kết quả này không chứng minh iMac nhận chính chiếc USB booPhan đang lỗi ở giai đoạn firmware.
+
+Như vậy lượt bật shim và lượt dùng GRUB trực tiếp trên hotfix đều chưa làm USB booPhan xuất hiện. Không yêu cầu lặp lại việc tắt Secure Boot Support, đổi GPT/MBR hoặc chạy lại các lệnh đã cho cùng kết quả nếu USB chưa thay đổi. Chưa xác định nguyên nhân duy nhất; cần tách tương thích của chiếc USB/cổng với cách firmware nhận bố cục booPhan.
 
 ### Khoanh vùng tiếp theo sau hotfix
 
 1. Đã có `diskutil list`, kiểm tra FAT mã 0, danh sách EFI, kiến trúc và hash `BOOTX64.EFI` sau Update trên máy Mac khác. Không yêu cầu lặp lại toàn bộ bước này nếu USB chưa thay đổi.
-2. Phép đối chứng tiếp theo là dùng **đúng bản hotfix `2ae24b1`**, chọn đúng USB rồi bỏ chọn Secure Boot Support và **Update**, giữ GPT/cổng/USB và vùng ISO. Các lượt tắt hỗ trợ Secure Boot trước đây chưa xác nhận cùng bản vá FAT. Sau chuyển đổi, kiểm tra FAT phải vẫn trả về 0; `BOOTX64.EFI` phải là GRUB trực tiếp lấy từ `grubx64_real.efi`, thay cho shim 1.045.176 byte hiện tại. Ghi lại hash/kiến trúc và thử lại Option trên iMac. Đây là phép đối chứng chưa có kết quả, không phải cách sửa đã được xác nhận.
-3. Nếu FAT hợp lệ và tệp boot đúng nhưng vẫn không hiện, thử đối chứng trên USB khác/cổng trực tiếp; dùng bộ nạp EFI x64 đã được xác nhận trên chính iMac để tách khả năng nhận USB của firmware khỏi chuỗi booPhan. Đây là hướng kiểm tra, chưa phải kết quả đã có; không đổi kích thước/vị trí ESP hoặc định dạng USB hiện có khi chưa có bằng chứng.
+2. Đã thử tắt Secure Boot Support và Update đúng hotfix; đọc lại USB xác nhận GRUB trực tiếp đúng hash, bảng phân vùng kiểm tra thành công, nhưng iMac vẫn không liệt kê. Bước đối chứng này đã hoàn tất với kết quả chưa khắc phục.
+3. Phép đối chứng tiếp theo: **USB trống khác**, cùng bản `2ae24b1`, GPT, GRUB trực tiếp và cùng cổng iMac. Người dùng xác nhận có USB trống khác; chưa có kết quả cài/thử. Chọn USB đích trước rồi đặt GPT/tắt Secure Boot Support để tránh nạp lại trạng thái khi đổi thiết bị. Chưa cần chép ISO để kiểm tra mục `EFI Boot` trong Option. Nếu USB đó hiện thì tập trung vào tương thích chiếc USB/bộ điều khiển hoặc trạng thái trên ổ cũ; nếu cũng không hiện thì tiếp tục nghiên cứu bố cục/nhận diện EFI. Không coi việc USB cài Windows/macOS khác hiện là tương đương USB khác cài cùng booPhan.
+4. Nếu cần thử bố cục khác, dùng USB thử riêng hoặc ảnh sao lưu; đối chứng ESP FAT32 có dung lượng phù hợp và vị trí nhận diện theo firmware. Không ép FAT32 trên phân vùng 32 MiB hoặc chuyển/xóa phân vùng chứa ISO của USB hiện có. Việc tăng dung lượng/đổi bố cục phải sửa đồng bộ các giả định cố định trong bộ cài, GRUB/EFI, ảnh gói và đường Update; chưa xác nhận FAT16 là nguyên nhân hay FAT32 là cách sửa.
 
 [Ventoy issue #3774](https://github.com/ventoy/Ventoy/issues/3774) báo một nhóm Mac treo **sau khi đã chọn USB**, với Secure Boot Support bật và shim mới. Đây là bằng chứng về một vấn đề tương thích khác giai đoạn; không chứng minh nguyên nhân của USB **không được liệt kê** trên iMac này. Người dùng đã thử tắt hỗ trợ Secure Boot trước đó, nên không lặp lại thao tác đó như một cách sửa đã được xác nhận.
 
@@ -61,7 +73,7 @@ Bản sửa lưu số bảng FAT khai báo trong BPB và ghi các sector FAT16 t
 
 Bước phát hành yêu cầu cả kiểm tra LFN và `fsck.fat -n` thành công. Một kết quả kiểm tra macOS thành công riêng lẻ chưa đủ để kết luận hai bản FAT đã khớp.
 
-**Phạm vi kết luận:** lỗi LFN đã hết trong kết quả kiểm tra USB thật sau Update; bộ nạp x64 có mặt và khớp hash nguồn. Người dùng vẫn không thấy USB trên iMac; không được coi bản sửa FAT/ESP là lời giải đã đủ. Cần phép đối chứng GRUB trực tiếp trên bản đã vá và kiểm tra firmware/USB trên iMac.
+**Phạm vi kết luận:** đã có kiểm tra FAT mã 0, kiểm tra bảng phân vùng thành công và GRUB trực tiếp đúng hash trên USB thật. iMac vẫn không hiện USB booPhan dù nhận USB khởi động khác. Bản sửa FAT/ESP và việc bỏ shim chưa giải quyết trường hợp này; không tuyên bố đã tương thích iMac hoặc quy nguyên nhân chắc chắn cho FAT16, Secure Boot hay phần cứng.
 
 ## Thông tin cần lấy trên iMac
 
