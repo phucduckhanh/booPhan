@@ -254,6 +254,8 @@ void TrimString(CHAR *String);
 int VentoyFillMBR(UINT64 DiskSizeBytes, MBR_HEAD *pMBR, int PartStyle, UINT8 FsFlag);
 int VentoyFillGpt(UINT64 DiskSizeBytes, VTOY_GPT_INFO *pInfo);
 BOOL IsVentoyLogicalDrive(CHAR DriveLetter);
+void VentoyHideConfigDir(CHAR DriveLetter, BOOL Create);
+void VentoyHideConfigDirOnPhyDrive(int PhyDrive);
 int GetRegDwordValue(HKEY Key, LPCSTR SubKey, LPCSTR ValueName, DWORD *pValue);
 int GetPhysicalDriveCount(void);
 BOOL VentoyPhydriveMatch(PHY_DRIVE_INFO* pPhyDrive);

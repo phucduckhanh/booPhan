@@ -47,7 +47,7 @@
     "VTLANG_UTIL_SHOW_EFI_DRV": "Mostrar controladores EFI",
     "VTLANG_UTIL_FIX_BLINIT_FAIL": "Reparar error BlinitializeLibrary de Windows",
     
-    "VTLANG_JSON_CHK_JSON": "Comprobar configuración del complemento de json (ventoy.json)",
+    "VTLANG_JSON_CHK_JSON": "Comprobar configuración del complemento de json (booPhan.json)",
     "VTLANG_JSON_CHK_CONTROL": "Comprobar configuración del complemento de control global",
     "VTLANG_JSON_CHK_THEME": "Comprobar configuración del complemento de tema",
     "VTLANG_JSON_CHK_AUTOINS": "Comprobar configuración del complemento de autoinstalación",

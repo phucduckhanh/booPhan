@@ -90,6 +90,33 @@ void LogFlush(void)
     g_LogHead = g_LogTail = NULL;
 }
 
+/* Show the product name as booPhan in the installer log */
+static int LogBrand(char *Buf, int Max)
+{
+    int i = 0;
+    int n = 0;
+    int Len = (int)strlen(Buf);
+    char Tmp[1024];
+
+    while (i < Len && n < (int)sizeof(Tmp) - 8 && n < Max - 8)
+    {
+        if ((Len - i) >= 6 && _strnicmp(Buf + i, "ventoy", 6) == 0)
+        {
+            memcpy(Tmp + n, "booPhan", 7);
+            n += 7;
+            i += 6;
+        }
+        else
+        {
+            Tmp[n++] = Buf[i++];
+        }
+    }
+
+    memcpy(Buf, Tmp, n);
+    Buf[n] = 0;
+    return n;
+}
+
 void Log(const char *Fmt, ...)
 {
     va_list Arg;
@@ -108,6 +135,7 @@ void Log(const char *Fmt, ...)
     va_start(Arg, Fmt);
     Len += vsnprintf_s(szBuf + Len, sizeof(szBuf)-Len - 1, sizeof(szBuf)-Len-1, Fmt, Arg);
     va_end(Arg);
+    Len = LogBrand(szBuf, (int)sizeof(szBuf));
 
     if (g_LogCache)
     {
@@ -703,6 +731,73 @@ BOOL IsVentoyLogicalDrive(CHAR DriveLetter)
 }
 
 
+/*
+ * Hide the config folders on the data partition: X:\booPhan (plugins, themes)
+ * and the legacy X:\ventoy. Windows Explorer and macOS Finder both honour the
+ * hidden attribute on NTFS, exFAT and FAT32. The bootloader still reads them.
+ */
+static void VentoyHideOneDir(CHAR DriveLetter, const CHAR *Name, BOOL Create)
+{
+    BOOL bRet;
+    DWORD Attr;
+    CHAR Dir[MAX_PATH];
+
+    safe_sprintf(Dir, "%C:\\%s", DriveLetter, Name);
+
+    Attr = GetFileAttributesA(Dir);
+    if (Attr == INVALID_FILE_ATTRIBUTES)
+    {
+        if (!Create)
+        {
+            return;
+        }
+
+        bRet = CreateDirectoryA(Dir, NULL);
+        Log("Create config dir <%s> bRet:%u code:%u", Dir, bRet, GetLastError());
+
+        Attr = GetFileAttributesA(Dir);
+        if (Attr == INVALID_FILE_ATTRIBUTES)
+        {
+            return;
+        }
+    }
+
+    if ((Attr & FILE_ATTRIBUTE_DIRECTORY) == 0 || (Attr & FILE_ATTRIBUTE_HIDDEN))
+    {
+        return;
+    }
+
+    bRet = SetFileAttributesA(Dir, Attr | FILE_ATTRIBUTE_HIDDEN);
+    Log("Hide config dir <%s> bRet:%u code:%u", Dir, bRet, GetLastError());
+}
+
+void VentoyHideConfigDir(CHAR DriveLetter, BOOL Create)
+{
+    if (DriveLetter < 'A' || DriveLetter > 'Z')
+    {
+        return;
+    }
+
+    VentoyHideOneDir(DriveLetter, "booPhan", Create);
+    VentoyHideOneDir(DriveLetter, "ventoy", FALSE);
+}
+
+void VentoyHideConfigDirOnPhyDrive(int PhyDrive)
+{
+    int i;
+    CHAR DriveLetters[MAX_PATH] = { 0 };
+
+    GetLettersBelongPhyDrive(PhyDrive, DriveLetters, sizeof(DriveLetters));
+    for (i = 0; i < sizeof(DriveLetters) && DriveLetters[i]; i++)
+    {
+        if (!IsVentoyLogicalDrive(DriveLetters[i]))
+        {
+            VentoyHideConfigDir(DriveLetters[i], FALSE);
+        }
+    }
+}
+
+
 int VentoyFillMBRLocation(UINT64 DiskSizeInBytes, UINT32 StartSectorId, UINT32 SectorCount, PART_TABLE *Table)
 {
     BYTE Head;
@@ -974,7 +1069,7 @@ int VentoyFillGpt(UINT64 DiskSizeBytes, VTOY_GPT_INFO *pInfo)
     Table[0].StartLBA = 2048;
     Table[0].LastLBA = 2048 + Part1SectorCount - 1;
     Table[0].Attr = 0;
-    memcpy(Table[0].Name, L"Ventoy", 6 * 2);
+    memcpy(Table[0].Name, L"booPhan", 7 * 2);
 
     // Keep the boot partition typed as an EFI System Partition so Windows
     // does not assign it a drive letter and macOS does not auto-mount it.

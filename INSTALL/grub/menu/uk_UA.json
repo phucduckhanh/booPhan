@@ -47,7 +47,7 @@
     "VTLANG_UTIL_SHOW_EFI_DRV": "Показати драйвери EFI",
     "VTLANG_UTIL_FIX_BLINIT_FAIL": "Виправити помилку Windows 'BlinitializeLibrary Failure'",
     
-    "VTLANG_JSON_CHK_JSON": "Перевірити налаштування плагіну 'json' (ventoy.json)",
+    "VTLANG_JSON_CHK_JSON": "Перевірити налаштування плагіну 'json' (booPhan.json)",
     "VTLANG_JSON_CHK_CONTROL": "Перевірити налаштування плагіну 'global control'",
     "VTLANG_JSON_CHK_THEME": "Перевірити налаштування плагіну 'theme'",
     "VTLANG_JSON_CHK_AUTOINS": "Перевірити налаштування плагіну 'auto install'",

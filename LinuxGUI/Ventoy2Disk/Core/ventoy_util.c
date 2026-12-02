@@ -434,7 +434,7 @@ int ventoy_fill_gpt(uint64_t size, uint64_t reserve, int align4k, VTOY_GPT_INFO 
     Table[0].StartLBA = 2048;
     Table[0].LastLBA = 2048 + Part1SectorCount - 1;
     Table[0].Attr = 0;
-    ventoy_fill_gpt_partname(Table[0].Name, "Ventoy");
+    ventoy_fill_gpt_partname(Table[0].Name, "booPhan");
 
     // to fix windows issue
     //memcpy(&(Table[1].PartType), &EspPartType, sizeof(GUID));

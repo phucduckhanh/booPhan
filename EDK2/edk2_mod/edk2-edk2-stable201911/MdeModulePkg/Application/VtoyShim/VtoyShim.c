@@ -234,7 +234,7 @@ STATIC EFI_STATUS EFIAPI CheckVtoyGrub
 
     if (CompareMem(Sha256Hash, gVtoyGrubSha256Hash, 32) != 0)
     {
-        vErr(L"Ventoy hash check failed.");
+        vErr(L"booPhan hash check failed.");
         gRT->ResetSystem(EfiResetWarm, EFI_SECURITY_VIOLATION, 0, NULL);
         return EFI_SECURITY_VIOLATION;
     }

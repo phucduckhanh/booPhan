@@ -5,11 +5,8 @@
     ],
     
     "theme": {
-        "file": "/ventoy/theme/theme.txt",        
-        "display_mode": "GUI",
-        "ventoy_left": "5%",
-        "ventoy_top": "95%",
-        "ventoy_color": "#0000ff"
+        "file": "/booPhan/theme/theme.txt",        
+        "display_mode": "GUI"
     },
     
     
@@ -42,17 +39,17 @@
     "auto_install": [
         {
             "image": "/ISO/cn_windows_10.iso",
-            "template": "/ventoy/script/windows_unattended.cfg"
+            "template": "/booPhan/script/windows_unattended.cfg"
         },
         {
             "image": "/ISO/cn_windows_server_2012_r2_vl_x64_dvd_2979220.iso",
             "template": [
-                "/ventoy/script/windows_unattended1.xml",
-                "/ventoy/script/windows_unattended2.xml",
-                "/ventoy/script/windows_unattended3.xml",
-                "/ventoy/script/windows_unattended4.xml",
-                "/ventoy/script/windows_unattended5.xml",
-                "/ventoy/script/windows_unattended6.xml"
+                "/booPhan/script/windows_unattended1.xml",
+                "/booPhan/script/windows_unattended2.xml",
+                "/booPhan/script/windows_unattended3.xml",
+                "/booPhan/script/windows_unattended4.xml",
+                "/booPhan/script/windows_unattended5.xml",
+                "/booPhan/script/windows_unattended6.xml"
             ]
         }
     ]

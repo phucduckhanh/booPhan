@@ -47,7 +47,7 @@
   "VTLANG_UTIL_SHOW_EFI_DRV": "Prikaži gonilnike EFI",
   "VTLANG_UTIL_FIX_BLINIT_FAIL": "Popravek napake Windows BlinitializeLibrary",
 
-  "VTLANG_JSON_CHK_JSON": "Preverite konfiguracijo vtičnika json (ventoy.json)",
+  "VTLANG_JSON_CHK_JSON": "Preverite konfiguracijo vtičnika json (booPhan.json)",
   "VTLANG_JSON_CHK_CONTROL": "Preverite konfiguracijo globalnega nadzornega vtičnika",
   "VTLANG_JSON_CHK_THEME": "Preverite konfiguracijo vtičnika teme",
   "VTLANG_JSON_CHK_AUTOINS": "Preverite konfiguracijo vtičnika za samodejno namestitev",

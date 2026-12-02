@@ -445,7 +445,7 @@ format_ventoy_disk_gpt() {
     parted -a none --script $DISK \
         mklabel gpt \
         unit s \
-        mkpart Ventoy ntfs $part1_start_sector $part1_end_sector \
+        mkpart booPhan ntfs $part1_start_sector $part1_end_sector \
         mkpart VTOYEFI fat16 $part2_start_sector $part2_end_sector \
         $vt_set_efi_type \
         quit

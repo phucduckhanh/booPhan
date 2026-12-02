@@ -47,7 +47,7 @@
     "VTLANG_UTIL_SHOW_EFI_DRV": "Tampilkan Driver EFI",
     "VTLANG_UTIL_FIX_BLINIT_FAIL": "Memperbaiki Kegagalan Windows BlinitializeLibrary",
     
-    "VTLANG_JSON_CHK_JSON": "Periksa setelan plugin (ventoy.json)",
+    "VTLANG_JSON_CHK_JSON": "Periksa setelan plugin (booPhan.json)",
     "VTLANG_JSON_CHK_CONTROL": "Periksa setelan plugin global control",
     "VTLANG_JSON_CHK_THEME": "Periksa setelan plugin theme",
     "VTLANG_JSON_CHK_AUTOINS": "Periksa setelan plugin auto install",

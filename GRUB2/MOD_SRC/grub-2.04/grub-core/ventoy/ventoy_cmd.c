@@ -580,15 +580,15 @@ static int ventoy_check_official_device(grub_device_t dev)
         #ifndef GRUB_MACHINE_EFI
         if (0 == ventoy_check_file_exist("(ventoydisk)/ventoy/ventoy.cpio", dev->disk->name))
         {
-            return ventoy_set_check_result(2 | 0x1000, "File ventoy/ventoy.cpio missing in VTOYEFI partition");
+            return ventoy_set_check_result(2 | 0x1000, "File ventoy/ventoy.cpio missing in booPhan boot partition");
         }
         else if (0 == ventoy_check_file_exist("(ventoydisk)/grub/localboot.cfg", dev->disk->name))
         {
-            return ventoy_set_check_result(2 | 0x1000, "File grub/localboot.cfg missing in VTOYEFI partition");
+            return ventoy_set_check_result(2 | 0x1000, "File grub/localboot.cfg missing in booPhan boot partition");
         }
         else if (0 == ventoy_check_file_exist("(ventoydisk)/tool/mount.exfat-fuse_aarch64", dev->disk->name))
         {
-            return ventoy_set_check_result(2 | 0x1000, "File tool/mount.exfat-fuse_aarch64 missing in VTOYEFI partition");
+            return ventoy_set_check_result(2 | 0x1000, "File tool/mount.exfat-fuse_aarch64 missing in booPhan boot partition");
         }
         else
         {
@@ -608,19 +608,19 @@ static int ventoy_check_official_device(grub_device_t dev)
     }
     if (!file)
     {
-        return ventoy_set_check_result(3 | 0x1000, "File ventoy/ventoy.cpio open failed in VTOYEFI partition");
+        return ventoy_set_check_result(3 | 0x1000, "File ventoy/ventoy.cpio open failed in booPhan boot partition");
     }
 
     if (NULL == grub_strstr(file->fs->name, "fat"))
     {
         grub_file_close(file);
-        return ventoy_set_check_result(4 | 0x1000, "VTOYEFI partition is not FAT filesystem");
+        return ventoy_set_check_result(4 | 0x1000, "booPhan boot partition is not FAT filesystem");
     }
 
     partition = dev->disk->partition;
     if (partition->number != 0 || partition->start != 2048)
     {
-        return ventoy_set_check_result(5, "Ventoy partition is not start at 1MB");
+        return ventoy_set_check_result(5, "booPhan partition is not start at 1MB");
     }
 
     if (workaround)
@@ -708,7 +708,8 @@ static int ventoy_check_ignore_flag(const char *filename, const struct grub_dirh
 {
     if (0 == info->dir)
     {
-        if (filename && filename[0] == '.' && 0 == grub_strncmp(filename, ".ventoyignore", 13))
+        if (filename && filename[0] == '.' &&
+            (0 == grub_strncmp(filename, ".booPhanignore", 14) || 0 == grub_strncmp(filename, ".ventoyignore", 13)))
         {
             *((int *)data) = 1;
             return 0;
@@ -4931,7 +4932,7 @@ static grub_err_t ventoy_cmd_acpi_param(grub_extcmd_context_t ctxt, int argc, ch
     grub_memcpy(acpi->signature, "VTOY", 4);
     acpi->length = buflen;
     acpi->revision = 1;
-    grub_memcpy(acpi->oemid, "VENTOY", 6);
+    grub_memcpy(acpi->oemid, "BOOPHN", 6);
     grub_memcpy(acpi->oemtable, "OSPARAMS", 8);
     acpi->oemrev = 1;
     acpi->creator_id[0] = 1;

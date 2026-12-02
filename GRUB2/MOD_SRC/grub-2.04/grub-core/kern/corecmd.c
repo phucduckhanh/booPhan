@@ -85,7 +85,7 @@ grub_core_cmd_insmod (struct grub_command *cmd __attribute__ ((unused)),
   }
 
   if (grub_strcmp(argv[0], "steamenv") == 0) {
-      grub_printf("Ventoy skip module steamenv ...\n");
+      grub_printf("booPhan skip module steamenv ...\n");
       return 0;
   }
 

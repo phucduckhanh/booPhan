@@ -2458,6 +2458,21 @@ static int ventoy_parse_plugin_config(VTOY_JSON *json, const char *isodisk)
     return 0;
 }
 
+/* booPhan config: booPhan/booPhan.json, legacy ventoy/ventoy.json */
+static grub_file_t ventoy_plugin_open_json(const char *root)
+{
+    grub_file_t file;
+
+    file = ventoy_grub_file_open(GRUB_FILE_TYPE_LINUX_INITRD, "%s/booPhan/booPhan.json", root);
+    if (file)
+    {
+        return file;
+    }
+
+    grub_errno = GRUB_ERR_NONE;
+    return ventoy_grub_file_open(GRUB_FILE_TYPE_LINUX_INITRD, "%s/ventoy/ventoy.json", root);
+}
+
 grub_err_t ventoy_cmd_load_plugin(grub_extcmd_context_t ctxt, int argc, char **args)
 {
     int ret = 0;
@@ -2475,7 +2490,7 @@ grub_err_t ventoy_cmd_load_plugin(grub_extcmd_context_t ctxt, int argc, char **a
     grub_env_set("VTOY_TIP_COLOR", "blue");
     grub_env_set("VTOY_TIP_ALIGN", "left");
 
-    file = ventoy_grub_file_open(GRUB_FILE_TYPE_LINUX_INITRD, "%s/ventoy/ventoy.json", args[0]);
+    file = ventoy_plugin_open_json(args[0]);
     if (!file)
     {
         return GRUB_ERR_NONE;
@@ -3259,10 +3274,10 @@ grub_err_t ventoy_cmd_plugin_check_json(grub_extcmd_context_t ctxt, int argc, ch
         return 0;
     }
 
-    file = ventoy_grub_file_open(GRUB_FILE_TYPE_LINUX_INITRD, "%s/ventoy/ventoy.json", args[0]);
+    file = ventoy_plugin_open_json(args[0]);
     if (!file)
     {
-        grub_printf("Plugin json file /ventoy/ventoy.json does NOT exist.\n");
+        grub_printf("Plugin json file /booPhan/booPhan.json does NOT exist.\n");
         grub_printf("Attention: directory name and filename are both case-sensitive.\n");
         goto end;
     }

@@ -47,7 +47,7 @@
     "VTLANG_UTIL_SHOW_EFI_DRV": "EFIドライバを表示する",
     "VTLANG_UTIL_FIX_BLINIT_FAIL": "Windowsが「BlinitializeLibrary Failure」で起動しないのを修正する",
     
-    "VTLANG_JSON_CHK_JSON": "拡張機能のJSON構成ファイル (ventoy.json) を検査する",
+    "VTLANG_JSON_CHK_JSON": "拡張機能のJSON構成ファイル (booPhan.json) を検査する",
     "VTLANG_JSON_CHK_CONTROL": "拡張機能「global control」の構成を検査する",
     "VTLANG_JSON_CHK_THEME": "拡張機能「theme」の構成を検査する",
     "VTLANG_JSON_CHK_AUTOINS": "拡張機能「auto install」の構成を検査する",

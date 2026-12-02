@@ -171,7 +171,8 @@ static int ventoy_browser_iterate_partition(struct grub_disk *disk, const grub_p
 
     fs->fs_label(dev, &Label);
 
-    if (ventoy_check_file_exist("(%s)/.ventoyignore", partname))
+    if (ventoy_check_file_exist("(%s)/.booPhanignore", partname) ||
+        ventoy_check_file_exist("(%s)/.ventoyignore", partname))
     {
         return 0;
     }
@@ -330,8 +331,14 @@ static int ventoy_browser_check_ignore(const char *device, const char *root, con
     grub_file_t file;
     char fullpath[1024] = {0};
 
-    grub_snprintf(fullpath, 1023, "(%s)%s/%s/.ventoyignore", device, root, dir);
+    grub_snprintf(fullpath, 1023, "(%s)%s/%s/.booPhanignore", device, root, dir);
     file = grub_file_open(fullpath, GRUB_FILE_TYPE_NONE);
+    if (!file)
+    {
+        grub_errno = 0;
+        grub_snprintf(fullpath, 1023, "(%s)%s/%s/.ventoyignore", device, root, dir);
+        file = grub_file_open(fullpath, GRUB_FILE_TYPE_NONE);
+    }
     if (!file)
     {
         grub_errno = 0;

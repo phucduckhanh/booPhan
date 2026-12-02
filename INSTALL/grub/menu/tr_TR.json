@@ -47,7 +47,7 @@
     "VTLANG_UTIL_SHOW_EFI_DRV": "EFI Sürücülerini Göster",
     "VTLANG_UTIL_FIX_BLINIT_FAIL": "Windows BlinitializeLibrary Hatasını Düzelt",
 
-    "VTLANG_JSON_CHK_JSON": "json (ventoy.json) Yapılandırma Dosyası Ayarlarını kontrol et",
+    "VTLANG_JSON_CHK_JSON": "json (booPhan.json) Yapılandırma Dosyası Ayarlarını kontrol et",
     "VTLANG_JSON_CHK_CONTROL": "(Global Control Plugin) yapılandırma ayarları",
     "VTLANG_JSON_CHK_THEME": "(Theme Plugin) yapılandırma ayarları",
     "VTLANG_JSON_CHK_AUTOINS": "(Auto Install Plugin) yapılandırma ayarları",

@@ -51,7 +51,9 @@ Windows có thể không áp dụng biểu tượng AutoRun trên ổ tháo rờ
 
 booPhan được phát triển dựa trên mã nguồn mở [Ventoy](https://github.com/ventoy/Ventoy) của tác giả longpanda, phát hành theo GPL-3.0-or-later. Các thông báo bản quyền gốc trong mã nguồn được giữ nguyên theo yêu cầu của giấy phép.
 
-Một số tên kỹ thuật vẫn giữ nguyên để bộ nạp, plugin và USB đã cài trước đó tiếp tục hoạt động: thư mục `ventoy/` và tệp `ventoy.json` trên phân vùng dữ liệu, tên phân vùng GPT `Ventoy`/`VTOYEFI`, tên hàm, biến môi trường và tên tệp nội bộ trong mã nguồn. Đây không phải giao diện người dùng nên không đổi tên.
+Thư mục cấu hình trên phân vùng dữ liệu là `booPhan/` (tệp `booPhan.json`, `booPhan_grub.cfg`, `booPhan_wimboot.img`, `booPhan_vhdboot.img`, `booPhan_openwrt.xz`; tệp bỏ qua `.booPhanignore`). Bộ cài tự tạo thư mục này và đặt thuộc tính ẩn để Windows Explorer và macOS Finder không hiện. USB cũ dùng `ventoy/ventoy.json` vẫn chạy bình thường.
+
+Một số tên kỹ thuật vẫn giữ nguyên để bộ nạp và USB đã cài tiếp tục hoạt động: tên phân vùng GPT `VTOYEFI` của phân vùng khởi động ẩn, các tệp bên trong phân vùng đó, tên thiết bị device-mapper khi khởi động Linux, tên hàm, biến và tệp nội bộ trong mã nguồn.
 
 ## Giấy phép
 

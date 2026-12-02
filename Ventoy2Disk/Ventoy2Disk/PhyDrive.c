@@ -1837,7 +1837,7 @@ int InstallVentoy2FileImage(PHY_DRIVE_INFO *pPhyDrive, int PartStyle)
         goto End;
     }
 
-    fopen_s(&fp, "VentoySparseImg.vtsi", "wb+");
+    fopen_s(&fp, "booPhanSparseImg.vtsi", "wb+");
     if (!fp)
     {
         Log("Failed to create Ventoy img file");
@@ -2306,6 +2306,11 @@ End:
 
                 CHECK_CLOSE_HANDLE(hDrive);
             }
+        }
+
+        if (state && ReformatOK)
+        {
+            VentoyHideConfigDir(MountDrive, TRUE);
         }
 
         Log("OK\n");
@@ -3258,6 +3263,7 @@ End:
 
     if (rc == 0)
     {
+        VentoyHideConfigDirOnPhyDrive(pPhyDrive->PhyDrive);
         Log("OK");
     }
     else

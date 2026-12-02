@@ -47,7 +47,7 @@
     "VTLANG_UTIL_SHOW_EFI_DRV": "顯示 UEFI 驅動",
     "VTLANG_UTIL_FIX_BLINIT_FAIL": "修復 Windows BlinitializeLibrary 錯誤",
     
-    "VTLANG_JSON_CHK_JSON": "檢查外掛程式設定檔 (ventoy.json)",
+    "VTLANG_JSON_CHK_JSON": "檢查外掛程式設定檔 (booPhan.json)",
     "VTLANG_JSON_CHK_CONTROL": "設定檢查 —— 全域控制外掛程式",
     "VTLANG_JSON_CHK_THEME": "設定檢查 —— 主題風格外掛程式",
     "VTLANG_JSON_CHK_AUTOINS": "設定檢查 —— 自動安裝外掛程式",

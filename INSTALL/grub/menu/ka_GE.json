@@ -47,7 +47,7 @@
     "VTLANG_UTIL_SHOW_EFI_DRV": "EFI დრაივერების ჩვენება",
     "VTLANG_UTIL_FIX_BLINIT_FAIL": "Windows BlinitializeLibrary ხარვეზის გასწორება",
 
-    "VTLANG_JSON_CHK_JSON": "მოდულების json კონფიგურაციის შემოწმება (ventoy.json)",
+    "VTLANG_JSON_CHK_JSON": "მოდულების json კონფიგურაციის შემოწმება (booPhan.json)",
     "VTLANG_JSON_CHK_CONTROL": "global control მოდულის კონფიგურაციის შემოწმება",
     "VTLANG_JSON_CHK_THEME": "theme მოდულის კონფიგურაციის შემოწმება",
     "VTLANG_JSON_CHK_AUTOINS": "auto install მოდულის კონფიგურაციის შემოწმება",

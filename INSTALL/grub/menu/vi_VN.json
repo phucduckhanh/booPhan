@@ -47,7 +47,7 @@
     "VTLANG_UTIL_SHOW_EFI_DRV": "Hiển thị các driver EFI",
     "VTLANG_UTIL_FIX_BLINIT_FAIL": "Sửa lỗi BlinitializeLibrary của Windows",
     
-    "VTLANG_JSON_CHK_JSON": "Kiểm tra cấu hình plugin json (ventoy.json)",
+    "VTLANG_JSON_CHK_JSON": "Kiểm tra cấu hình plugin json (booPhan.json)",
     "VTLANG_JSON_CHK_CONTROL": "Kiểm tra cấu hình plugin điều khiển toàn cục",
     "VTLANG_JSON_CHK_THEME": "Kiểm tra cấu hình plugin chủ đề",
     "VTLANG_JSON_CHK_AUTOINS": "Kiểm tra cấu hình plugin tự động cài đặt",

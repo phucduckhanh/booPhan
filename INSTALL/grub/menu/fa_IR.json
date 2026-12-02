@@ -47,7 +47,7 @@
     "VTLANG_UTIL_SHOW_EFI_DRV": "نمایش درایور های EFI",
     "VTLANG_UTIL_FIX_BLINIT_FAIL": "رفع خطای Windows BlinitializeLibrary",
     
-    "VTLANG_JSON_CHK_JSON": "بررسی پیکربندی json افزونه (ventoy.json)",
+    "VTLANG_JSON_CHK_JSON": "بررسی پیکربندی json افزونه (booPhan.json)",
     "VTLANG_JSON_CHK_CONTROL": "بررسی پیکربندی افزونه کنترل سراسری",
     "VTLANG_JSON_CHK_THEME": "بررسی پیکربندی افزونه قالب",
     "VTLANG_JSON_CHK_AUTOINS": "بررسی پیکربندی افزونه نصب خودکار",
