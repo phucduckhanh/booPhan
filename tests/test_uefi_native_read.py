@@ -44,7 +44,8 @@ typedef uint64_t EFI_LBA;
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 #define CopyMem memcpy
 #define SetMem(p,n,c) memset(p,c,n)
-#define debug(...) ((void)0)
+static void mock_debug(const char *fmt, ...) { (void)fmt; }
+#define debug(...) mock_debug(__VA_ARGS__)
 typedef struct { UINT32 MediaId; UINT32 BlockSize; UINT32 IoAlign; UINT64 LastBlock; int MediaPresent; } MEDIA;
 typedef struct BLOCK BLOCK;
 struct BLOCK { MEDIA *Media; EFI_STATUS (*ReadBlocks)(BLOCK *, UINT32, EFI_LBA, UINTN, VOID *); };
@@ -64,6 +65,37 @@ static EFI_STATUS mock_read(BLOCK *io, UINT32 id, EFI_LBA lba, UINTN bytes, VOID
 '''
         source = SOURCE.read_text()
         code += function(source, 'ventoy_read_physical_bytes')
+        code += r"""
+#define TRUE 1
+#define FALSE 0
+#define VENTOY_ISO9660_SECTOR_OVERFLOW 0xFFFFFFFF
+static struct { UINT32 disk_sector_size; UINT64 real_img_size_in_bytes; } mapped_chain;
+static struct { EFI_BLOCK_IO_PROTOCOL *pRawBlockIo; } gBlockData;
+typedef struct { UINT64 img_start_sector, img_end_sector, disk_start_sector; } ventoy_img_chunk;
+typedef struct { UINT64 img_offset; UINT32 override_size; UINT8 override_data[512]; } ventoy_override_chunk;
+typedef struct { UINT32 first_sector; } ventoy_iso9660_override;
+static ventoy_img_chunk mapped_chunks[2], *g_chunk=mapped_chunks;
+static ventoy_override_chunk overrides[1], *g_override_chunk=overrides;
+static UINT32 g_img_chunk_num, g_override_chunk_num;
+static int g_fixup_iso9660_secover_enable, g_fixup_iso9660_secover_start;
+static UINT32 g_fixup_iso9660_secover_cur_secs;
+static int g_blockio_start_record_bcd, g_blockio_bcd_read_done;
+#define g_chain (&mapped_chain)
+"""
+        code += function(source, 'ventoy_read_iso_sector').replace('ventoy_read_iso_sector', 'mapped_iso_read')
+        code += r"""
+#undef g_chain
+EFI_STATUS run_mapped(UINT32 block, UINT32 chain_sector, VOID *out, int gap, int fail) {
+    MEDIA m={17,block,16384,2097152/block-1,1}; BLOCK io={&m,mock_read};
+    mapped_chain.disk_sector_size=chain_sector; mapped_chain.real_img_size_in_bytes=8192;
+    mapped_chunks[0]=(ventoy_img_chunk){0,1,4};
+    mapped_chunks[1]=(ventoy_img_chunk){gap ? 3 : 2,3,33};
+    g_img_chunk_num=2; g_override_chunk_num=0; gBlockData.pRawBlockIo=&io;
+    read_count=bad_calls=0; fail_at=fail; fail_alloc=0;
+    return mapped_iso_read(0,4,out);
+}
+"""
+
         code += r'''
 EFI_STATUS run_native(UINT32 block, UINT32 align, UINT64 off, UINTN len, VOID *out, int fail, int alloc) {
     MEDIA m={17,block,align,block ? (2097152/block-1) : 0,1}; BLOCK io={&m,mock_read};
@@ -78,7 +110,6 @@ typedef struct { UINT32 flag; UINT64 remap_lba; } ventoy_sector_flag;
 typedef struct { UINT64 mem_sector_start,mem_sector_end,mem_sector_offset,remap_sector_start,remap_sector_end,org_sector_start; } ventoy_virt_chunk;
 static CHAIN chain;
 static CHAIN *g_chain=&chain;
-static int g_fixup_iso9660_secover_start;
 static ventoy_sector_flag flags[512], *g_sector_flag=flags;
 static UINT32 g_sector_flag_num=512;
 static ventoy_virt_chunk node, *g_virt_chunk=&node;
@@ -104,6 +135,8 @@ EFI_STATUS run_virtual(int scenario, int error, VOID *out) {
         (p / 'read.c').write_text(code)
         subprocess.run(['cc', '-shared', '-fPIC', '-std=c99', str(p / 'read.c'), '-o', str(p / 'read.so')], check=True)
         cls.lib = ctypes.CDLL(str(p / 'read.so'))
+        cls.lib.run_mapped.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
+        cls.lib.run_mapped.restype = ctypes.c_uint64
         cls.lib.run_native.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint64,
                                       ctypes.c_size_t, ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
         cls.lib.run_native.restype = ctypes.c_uint64
@@ -127,6 +160,19 @@ EFI_STATUS run_virtual(int scenario, int error, VOID *out) {
                         self.assertEqual(self.lib.bad(),0)
                         self.assertEqual(self.lib.leaks(),0)
                         if length>131072: self.assertGreater(self.lib.reads(),1)
+
+    def test_fragmented_iso_extents_native_geometry_and_incomplete_map(self):
+        for block in (512, 4096):
+            for chain_sector in (512, 4096):
+                out = ctypes.create_string_buffer(8193)
+                ptr = ctypes.addressof(out) + 1
+                self.assertEqual(self.lib.run_mapped(block, chain_sector, ptr, 0, 0), 0)
+                expected = b"".join(bytes((start * chain_sector + i) % 251 for i in range(4096)) for start in (4, 33))
+                self.assertEqual(ctypes.string_at(ptr, 8192), expected)
+                self.assertEqual(self.lib.bad(), 0)
+                self.assertEqual(self.lib.leaks(), 0)
+                self.assertEqual(self.lib.run_mapped(block, chain_sector, ptr, 1, 0), 7)
+                self.assertEqual(self.lib.run_mapped(block, chain_sector, ptr, 0, 1), 7)
 
     def test_failure_is_returned_without_copying_invalid_scratch_data(self):
         out = ctypes.create_string_buffer(b'X'*4096)

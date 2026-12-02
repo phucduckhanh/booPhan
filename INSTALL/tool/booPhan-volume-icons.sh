@@ -22,8 +22,10 @@ else
 fi
 mounted=1
 for file in autorun.inf booPhan.ico booPhan.png .VolumeIcon.icns ._.; do
-    cp -f "$assets/$file" "$mnt/$file"
-    cmp "$assets/$file" "$mnt/$file"
+    source=$file
+    [ "$file" != ._. ] || source=FinderInfo.appledouble
+    cp -f "$assets/$source" "$mnt/$file"
+    cmp "$assets/$source" "$mnt/$file"
 done
 if [ "$fs" = ntfs ]; then
     afp="$mnt/:AFP_AfpInfo"

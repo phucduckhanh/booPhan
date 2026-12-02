@@ -156,8 +156,8 @@ mount ${LOOP}p2  $tmpmnt
 
 # Embed the agreed booPhan volume icons in the FAT boot partition image.
 cp $OPT ../ICON/BootVolumeRoot/autorun.inf ../ICON/BootVolumeRoot/booPhan.ico \
-    ../ICON/BootVolumeRoot/.VolumeIcon.icns ../ICON/BootVolumeRoot/booPhan.png \
-    ../ICON/BootVolumeRoot/._. $tmpmnt/
+    ../ICON/BootVolumeRoot/.VolumeIcon.icns ../ICON/BootVolumeRoot/booPhan.png $tmpmnt/
+cp $OPT ../ICON/BootVolumeRoot/FinderInfo.appledouble $tmpmnt/._.
 
 mkdir -p $tmpmnt/grub
 

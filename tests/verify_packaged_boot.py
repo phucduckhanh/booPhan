@@ -89,7 +89,7 @@ int use_direct_efi(unsigned char *image) {
             return buffer.raw[:size]
 
         for name in ("booPhan.ico", "booPhan.png", ".VolumeIcon.icns", "._.", "autorun.inf"):
-            if read("/" + name) != (ROOT / "ICON/BootVolumeRoot" / name).read_bytes():
+            if read("/" + name) != (ROOT / "ICON/BootVolumeRoot" / ("FinderInfo.appledouble" if name == "._." else name)).read_bytes():
                 raise ValueError("Wrong EFI volume branding: " + name)
         read("/booPhan/ventoy_x64.efi")
         expected = {arch: read("/EFI/BOOT/grub%s_real.efi" % arch) for arch in ("x64", "ia32")}

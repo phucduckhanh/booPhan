@@ -53,7 +53,7 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
         sprintf_s(Root, sizeof(Root), "%c:\\", Letters[i]);
         for (j = 0; j < sizeof(Files) / sizeof(Files[0]); j++)
         {
-            sprintf_s(Src, sizeof(Src), ".\\tool\\VolumeRoot\\%s", Files[j]);
+            sprintf_s(Src, sizeof(Src), ".\\tool\\VolumeRoot\\%s", strcmp(Files[j], "._.") == 0 ? "FinderInfo.appledouble" : Files[j]);
             sprintf_s(Dst, sizeof(Dst), "\\\\?\\%c:\\%s", Letters[i], Files[j]);
             Attr = GetFileAttributesA(Dst);
             if (Attr != INVALID_FILE_ATTRIBUTES) SetFileAttributesA(Dst, FILE_ATTRIBUTE_NORMAL);
