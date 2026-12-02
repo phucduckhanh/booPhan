@@ -7,14 +7,16 @@ Tài liệu này xác định cấu hình hợp lý để hướng tới iMac In
 | Hạng mục | Mặc định đề xuất | Lựa chọn tương thích bổ sung |
 |---|---|---|
 | Kiểu bảng phân vùng USB | GPT | MBR cho máy BIOS/CSM cũ đã kiểm chứng |
-| Phân vùng khởi động | EFI System Partition, FAT32, có `EFI/BOOT/BOOTX64.EFI` | Bản nạp Legacy riêng cho máy BIOS/CSM |
+| Phân vùng khởi động | EFI System Partition, FAT16 32 MiB hiện có, có `EFI/BOOT/BOOTX64.EFI` | FAT32 cần kích thước/định dạng phù hợp và sửa đồng bộ đường cài/cập nhật; Legacy có bộ nạp riêng |
 | Phân vùng ISO/dữ liệu | NTFS theo yêu cầu dự án | Định dạng khác chỉ khi người dùng chọn và đã kiểm tra trên cả Windows/macOS |
 | Secure Boot | Chuỗi ký số phải được cập nhật, xác nhận theo CA mà firmware tin cậy | Hướng dẫn tắt Secure Boot chỉ như phương án khắc phục có giải thích rủi ro |
 | Kiến trúc chung cho iMac 2015 và PC hiện đại | UEFI x64 | Bản EFI x86/ARM là bản riêng, không dùng chéo kiến trúc |
 
 **Lý do chọn GPT:** iMac Intel và PC UEFI hiện đại phù hợp với GPT/ESP; GPT cũng không bị giới hạn bốn phân vùng chính và giới hạn dung lượng 2 TiB của MBR. UEFI có thể xử lý thiết bị theo GPT hoặc MBR, nhưng firmware và hệ điều hành đích có khác biệt triển khai. GPT là cấu hình mặc định phù hợp hơn cho USB đa dụng hướng tới UEFI; MBR vẫn nên được giữ như một chế độ cài riêng cho máy BIOS/CSM cũ. Không nên tạo hybrid MBR như cách “bao phủ mọi máy” vì làm cấu trúc đĩa khó dự đoán và khó bảo trì.
 
-**Tình trạng mã nguồn sau thay đổi:** cấu hình mới của bộ cài Windows GUI/CLI, Linux GUI/CLI và môi trường LiveCD mặc định GPT; người dùng vẫn chọn được MBR cho Legacy/CSM. Hồ sơ cấu hình cũ đã lưu MBR tiếp tục được tôn trọng. Các nhánh cài đặt GPT có ESP; phải biên dịch lại bộ cài và xác nhận trên thiết bị thật trước khi phát hành.
+**Tình trạng mã nguồn:** cấu hình mới của bộ cài Windows GUI/CLI, Linux GUI/CLI và môi trường LiveCD mặc định GPT; người dùng vẫn chọn được MBR cho Legacy/CSM. Hồ sơ cấu hình cũ đã lưu MBR tiếp tục được tôn trọng. Cần kiểm tra cả lượt cài mới lẫn cập nhật để bảo đảm phân vùng boot GPT giữ loại ESP. Mã nguồn GTK/WebUI dùng chung phần tạo GPT, nhưng các tệp GUI Linux dựng sẵn cần được biên dịch lại riêng; pipeline đóng gói hiện chỉ tự dựng lại WebUI. Không coi thay đổi mã nguồn là kết quả đã chạy trên USB thật.
+
+Ảnh boot hiện có kích thước 32 MiB và được tạo bằng FAT16. UEFI cho phép FAT16 trên thiết bị tháo rời; không kết luận FAT16 gây lỗi chỉ vì Startup Manager không hiện USB. Không chỉ đổi `mkfs.vfat -F 16` thành `-F 32` trên ảnh 32 MiB: số cluster có thể không đạt ngưỡng FAT32. Tăng dung lượng cần sửa đồng bộ các bộ cài, GRUB, EFI và bảo vệ đường cập nhật USB 32 MiB cũ.
 
 ## Secure Boot: tình trạng cần xử lý trước khi tuyên bố hỗ trợ máy mới
 
@@ -24,7 +26,7 @@ Secure Boot xác thực chữ ký của từng EFI trước khi chạy; đây kh
 
 Do đó, trạng thái hiện tại **chưa đủ cơ sở để cam kết Secure Boot hoạt động trên mọi PC mới**. Cần có bộ nạp được ký qua quy trình tin cậy phù hợp với CA 2023, kiểm tra việc duy trì tương thích với máy chỉ có CA 2011, cập nhật các thành phần bị thu hồi trong DBX/SBAT, rồi thử trên firmware thật. Không thể khắc phục chênh lệch CA bằng cách tự ký EFI bằng khóa của dự án: firmware không có khóa công khai đó trong cơ sở tin cậy.
 
-Trên iMac Late 2015, Apple xác định chính sách Secure Boot và Startup Security Utility chỉ áp dụng cho máy Mac có chip T2. iMac Late 2015 không thuộc nhóm T2; vì thế mục tiêu boot USB của máy này là UEFI x64 và Startup Manager, không phải dựa vào Secure Boot kiểu T2 của Apple. Máy vẫn có thể bị giới hạn bởi firmware password hoặc thiết lập khởi động ngoài nếu được cấu hình.
+Trên iMac Late 2015, Apple xác định chính sách Secure Boot của Startup Security Utility chỉ áp dụng cho máy Mac có chip T2. iMac Late 2015 không thuộc nhóm T2; vì thế mục tiêu boot USB của máy này là UEFI x64 và Startup Manager, không phải dựa vào Secure Boot kiểu T2 của Apple. Máy vẫn có thể bị giới hạn bởi firmware password. Chính sách cho phép boot ngoài trong Startup Security Utility của Mac T2 không áp dụng cho iMac 2015. Xem [phân biệt Secure Boot Support và Secure Boot firmware](../SecureBoot.md).
 
 ### Cách triển khai Secure Boot an toàn
 
@@ -36,7 +38,7 @@ Trên iMac Late 2015, Apple xác định chính sách Secure Boot và Startup Se
 
 ## Đường boot UEFI và Legacy
 
-- Mục tiêu iMac Late 2015 và PC x64 hiện đại: UEFI x64, ESP FAT32 và đường fallback `EFI/BOOT/BOOTX64.EFI`. UEFI không chạy bộ nạp chéo kiến trúc.
+- Mục tiêu iMac Late 2015 và PC x64 hiện đại: UEFI x64, ESP FAT và đường fallback `EFI/BOOT/BOOTX64.EFI`. Ảnh hiện tại dùng FAT16 32 MiB; khả năng nhận diện phải thử trên firmware thật. UEFI không chạy bộ nạp chéo kiến trúc.
 - Mục tiêu máy cũ: BIOS/Legacy cần mã khởi động Legacy riêng. Nhiều bo mạch chủ mới không còn CSM, nên không thể lấy Legacy làm cấu hình mặc định.
 - MBR/GPT mô tả cách chia đĩa, không tự quyết định máy chạy UEFI hay Legacy. Cần ghi rõ chế độ firmware của từng lượt thử.
 - Phân vùng chính NTFS chứa ISO không nhất thiết được firmware đọc trực tiếp. Bộ nạp booPhan phải đọc phân vùng này sau khi firmware đã chạy EFI từ ESP FAT32.
@@ -56,7 +58,7 @@ Ghi lại model máy/bo mạch chủ, phiên bản firmware, GPT/MBR, UEFI/Legac
 
 | Nền tảng | Thiết lập cần thử | Nội dung thử |
 |---|---|---|
-| iMac Late 2015 | GPT, UEFI x64, Startup Manager bằng Option/Alt, các cổng USB trực tiếp; ghi lại firmware password/thiết lập boot ngoài nếu có | Windows 10/11, WinPE, Linux; bộ cài macOS tạo theo hướng dẫn Apple |
+| iMac Late 2015 | GPT và lượt đối chiếu MBR, UEFI x64, Startup Manager bằng Option/Alt, các cổng USB trực tiếp; ghi lại firmware password nếu có | Trước tiên xác nhận hiện USB và vào được menu; sau đó thử Windows 10/11, WinPE, Linux; bộ cài macOS tạo theo hướng dẫn Apple |
 | Bo mạch chủ UEFI mới Intel/AMD | GPT, UEFI x64, Secure Boot bật; thử CA 2011, CA 2023 hoặc cấu hình OEM thực tế; thử USB-A/USB-C riêng | Cùng ISO chuẩn; thêm WinPE tùy biến thuộc phạm vi hỗ trợ |
 | PC Legacy/CSM cũ | MBR, Legacy/CSM bật; thử riêng GPT Legacy nếu dự kiến hỗ trợ | ISO chỉ có BIOS boot và các công cụ cứu hộ |
 

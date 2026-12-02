@@ -2821,13 +2821,41 @@ static int DeleteVtoyEFIMountPoint(int PhyDrive)
     return 0;
 }
 
+/* Keep a successful update discoverable as an ESP. On failure, restore the
+ * original Basic Data type only when this attempt changed it temporarily. */
+static int VentoyFinishEfiPartitionType(PHY_DRIVE_INFO *pPhyDrive, UINT64 StartSector,
+    BOOL WasESP, BOOL TypeChanged, int UpdateResult)
+{
+    BOOL ret = TRUE;
+
+    if (UpdateResult == 0 && !WasESP && !TypeChanged)
+    {
+        Log("Change updated GPT boot partition type to ESP");
+        ret = DISK_ChangeVtoyEFI2ESP(pPhyDrive->PhyDrive, StartSector * 512ULL);
+    }
+    else if (UpdateResult != 0 && TypeChanged && !WasESP)
+    {
+        Log("Restore original Basic Data type after failed update");
+        ret = DISK_ChangeVtoyEFI2Basic(pPhyDrive->PhyDrive, StartSector * 512ULL);
+    }
+
+    if (!ret)
+    {
+        Log("Failed to finalize GPT boot partition type");
+        return 1;
+    }
+    return UpdateResult;
+}
+
 int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
 {
 	int i;
 	int rc = 0;
 	int MaxRetry = 4;
 	BOOL ForceMBR = FALSE;
-	BOOL Esp2Basic = FALSE;
+	BOOL EfiTypeChanged = FALSE;
+	BOOL BootPartWasESP = FALSE;
+	const GUID EspPartType = { 0xc12a7328, 0xf81f, 0x11d2, { 0xba, 0x4b, 0x00, 0xa0, 0xc9, 0x3e, 0xc9, 0x3b } };
 	BOOL ChangeAttr = FALSE;
 	BOOL CleanDisk = FALSE;
 	BOOL DelEFI = FALSE;
@@ -2882,6 +2910,7 @@ int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
 		SetFilePointer(hDrive, 0, NULL, FILE_BEGIN);
 		ReadFile(hDrive, pGptInfo, sizeof(VTOY_GPT_INFO), &dwSize, NULL);
 		memcpy(pGptBkup, pGptInfo, sizeof(VTOY_GPT_INFO));
+		BootPartWasESP = (memcmp(&pGptInfo->PartTbl[1].PartType, &EspPartType, sizeof(GUID)) == 0);
 
 		//MBR will be used to compare with local boot image
 		memcpy(&MBR, &pGptInfo->MBR, sizeof(MBR_HEAD));
@@ -2932,7 +2961,7 @@ int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
 			Log("Change GPT partition type to ESP");
 			if (DISK_ChangeVtoyEFI2ESP(pPhyDrive->PhyDrive, StartSector * 512ULL))
 			{
-				Esp2Basic = TRUE;
+				EfiTypeChanged = TRUE;
 				Sleep(3000);
 			}
 		}
@@ -3009,7 +3038,7 @@ int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
 	{
 		Status = ERROR_NOT_FOUND;
 	}
-	else if (Esp2Basic)
+	else if (EfiTypeChanged)
 	{
 		Status = ERROR_NOT_FOUND;
 	}
@@ -3079,7 +3108,7 @@ int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
     }
 
 	bRet = TryWritePart2(hDrive, StartSector);
-	if (FALSE == bRet && Esp2Basic)
+	if (FALSE == bRet && EfiTypeChanged)
 	{
 		Log("TryWritePart2 agagin ...");
 		Sleep(3000);
@@ -3268,10 +3297,10 @@ End:
 
     CHECK_CLOSE_HANDLE(hDrive);
 
-    if (Esp2Basic)
+    if (pPhyDrive->PartStyle == 1)
     {
-		Log("Recover GPT partition type to basic");
-		DISK_ChangeVtoyEFI2Basic(pPhyDrive->PhyDrive, StartSector * 512);
+        rc = VentoyFinishEfiPartitionType(pPhyDrive, StartSector,
+            BootPartWasESP, EfiTypeChanged, rc);
     }
 
 

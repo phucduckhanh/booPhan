@@ -374,6 +374,46 @@ static int ventoy_fill_gpt_partname(uint16_t Name[36], const char *asciiName)
     return 0;
 }
 
+int ventoy_normalize_efi_part(VTOY_GPT_INFO *gpt)
+{
+    const ventoy_guid EspPartType = { 0xc12a7328, 0xf81f, 0x11d2, { 0xba, 0x4b, 0x00, 0xa0, 0xc9, 0x3e, 0xc9, 0x3b } };
+    VTOY_GPT_PART_TBL *part = &gpt->PartTbl[1];
+    uint32_t crc;
+
+    /* Only operate on the fixed GPT layout already recognized by the installer. */
+    if (memcmp(gpt->Head.Signature, "EFI PART", 8) ||
+        gpt->Head.Length != 92 || gpt->Head.PartTblTotNum != 128 ||
+        gpt->Head.PartTblEntryLen != sizeof(VTOY_GPT_PART_TBL) ||
+        part->StartLBA == 0 || part->LastLBA < part->StartLBA ||
+        part->LastLBA - part->StartLBA + 1 != VTOYEFI_PART_SECTORS)
+    {
+        return -1;
+    }
+
+    crc = gpt->Head.Crc;
+    gpt->Head.Crc = 0;
+    if (ventoy_crc32(&gpt->Head, gpt->Head.Length) != crc ||
+        ventoy_crc32(gpt->PartTbl, sizeof(gpt->PartTbl)) != gpt->Head.PartTblCrc)
+    {
+        gpt->Head.Crc = crc;
+        return -1;
+    }
+    gpt->Head.Crc = crc;
+
+    if (memcmp(&part->PartType, &EspPartType, sizeof(EspPartType)) == 0 &&
+        part->Attr == VTOYEFI_PART_ATTR)
+    {
+        return 0;
+    }
+
+    memcpy(&part->PartType, &EspPartType, sizeof(EspPartType));
+    part->Attr = VTOYEFI_PART_ATTR;
+    gpt->Head.PartTblCrc = ventoy_crc32(gpt->PartTbl, sizeof(gpt->PartTbl));
+    gpt->Head.Crc = 0;
+    gpt->Head.Crc = ventoy_crc32(&gpt->Head, gpt->Head.Length);
+    return 1;
+}
+
 int ventoy_fill_gpt(uint64_t size, uint64_t reserve, int align4k, VTOY_GPT_INFO *gpt)
 {
     uint64_t ReservedSector = 33;
@@ -383,7 +423,7 @@ int ventoy_fill_gpt(uint64_t size, uint64_t reserve, int align4k, VTOY_GPT_INFO 
     VTOY_GPT_HDR *Head = &gpt->Head;
     VTOY_GPT_PART_TBL *Table = gpt->PartTbl;
     ventoy_guid WindowsDataPartType = { 0xebd0a0a2, 0xb9e5, 0x4433, { 0x87, 0xc0, 0x68, 0xb6, 0xb7, 0x26, 0x99, 0xc7 } };
-    //ventoy_guid EspPartType = { 0xc12a7328, 0xf81f, 0x11d2, { 0xba, 0x4b, 0x00, 0xa0, 0xc9, 0x3e, 0xc9, 0x3b } };
+    ventoy_guid EspPartType = { 0xc12a7328, 0xf81f, 0x11d2, { 0xba, 0x4b, 0x00, 0xa0, 0xc9, 0x3e, 0xc9, 0x3b } };
 	//ventoy_guid BiosGrubPartType = { 0x21686148, 0x6449, 0x6e6f, { 0x74, 0x4e, 0x65, 0x65, 0x64, 0x45, 0x46, 0x49 } };
 
     VentoyFillProtectMBR(size, &gpt->MBR);
@@ -436,13 +476,12 @@ int ventoy_fill_gpt(uint64_t size, uint64_t reserve, int align4k, VTOY_GPT_INFO 
     Table[0].Attr = 0;
     ventoy_fill_gpt_partname(Table[0].Name, "Ventoy");
 
-    // to fix windows issue
-    //memcpy(&(Table[1].PartType), &EspPartType, sizeof(GUID));
-    memcpy(&(Table[1].PartType), &WindowsDataPartType, sizeof(ventoy_guid));
+    /* Firmware must be able to discover this partition as an ESP. */
+    memcpy(&(Table[1].PartType), &EspPartType, sizeof(ventoy_guid));
     ventoy_gen_preudo_uuid(&(Table[1].PartGuid));
     Table[1].StartLBA = Table[0].LastLBA + 1;
     Table[1].LastLBA = Table[1].StartLBA + VTOYEFI_PART_BYTES / 512 - 1;
-    Table[1].Attr = 0x8000000000000000ULL;
+    Table[1].Attr = VTOYEFI_PART_ATTR;
     ventoy_fill_gpt_partname(Table[1].Name, "VTOYEFI");
 
 #if 0

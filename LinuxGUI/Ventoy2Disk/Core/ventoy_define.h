@@ -30,6 +30,8 @@
 
 #define VTOYEFI_PART_BYTES    (32 * 1024 * 1024)
 #define VTOYEFI_PART_SECTORS  65536
+/* No automatic Windows drive letter; do not set UEFI's ignore-partition bit 1. */
+#define VTOYEFI_PART_ATTR     0x8000000000000000ULL
 
 #pragma pack(1)
 
