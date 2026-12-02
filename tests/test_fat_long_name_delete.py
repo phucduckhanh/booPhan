@@ -147,6 +147,11 @@ int remove_file(unsigned char *image, const char *path) {
                             if slot <= i <= slot + 2:
                                 expected[0] = 0xE5
                             self.assertEqual(after[at:at + 32], expected)
+                        first_fat = after[512:(1 + FAT_SECTORS) * 512]
+                        second_fat = after[(1 + FAT_SECTORS) * 512:(1 + 2 * FAT_SECTORS) * 512]
+                        self.assertEqual(first_fat, second_fat)
+                        target_cluster = 3 if subdirectory else 2
+                        self.assertEqual(struct.unpack_from("<H", first_fat, target_cluster * 2)[0], 0)
                         # No directory cluster was freed while removing the file.
                         if subdirectory:
                             self.assertEqual(struct.unpack_from("<H", after, 512 + 4)[0], 4)

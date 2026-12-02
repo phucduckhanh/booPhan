@@ -1,0 +1,126 @@
+name: Windows installer hotfix
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'Ventoy2Disk/**'
+      - 'Installer/Windows/**'
+      - 'tests/**'
+      - '.github/workflows/windows-hotfix.yml'
+  workflow_dispatch:
+    inputs:
+      payload_run_id:
+        description: Existing successful build job providing unchanged boot assets
+        default: '46837921276'
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  validate-boot-assets:
+    runs-on: ubuntu-latest
+    env:
+      PAYLOAD_RUN_ID: ${{ inputs.payload_run_id || '46837921276' }}
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      compatible: ${{ steps.runtime.outputs.compatible }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require unchanged firmware and boot assets
+        id: runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PAYLOAD_RUN_ID" --jq '.head_sha')
+          source_build=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PAYLOAD_RUN_ID/jobs" --jq '.jobs[] | select(.name == "build") | .conclusion')
+          test "$source_build" = success
+          git cat-file -e "$source_sha^{commit}"
+          while IFS= read -r path; do
+            case "$path" in
+              Ventoy2Disk/*|Installer/Windows/*|LinuxGUI/*|vtoycli/*|tests/*|.github/*|DOC/*.md|DOC/*.txt|README.md|SecureBoot.md|INSTALL/tool/VentoyWorker.sh) ;;
+              *)
+                echo "Boot inputs changed ($path); use the full booPhan CI package."
+                echo 'compatible=false' >> "$GITHUB_OUTPUT"
+                exit 0
+                ;;
+            esac
+          done < <(git diff --name-only "$source_sha" HEAD)
+          echo 'compatible=true' >> "$GITHUB_OUTPUT"
+          echo "Reusing boot assets built from $source_sha in run $PAYLOAD_RUN_ID"
+      - uses: actions/download-artifact@v4
+        if: steps.runtime.outputs.compatible == 'true'
+        with:
+          name: internal-booPhan-build-input
+          run-id: ${{ env.PAYLOAD_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: build/payload
+      - name: Validate direct EFI conversion and FAT mirrors
+        if: steps.runtime.outputs.compatible == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y dosfstools
+          python3 -m unittest discover -s tests -v
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+          archives = list(Path('build/payload').glob('*.zip'))
+          if len(archives) != 1:
+              raise SystemExit('Expected exactly one Windows payload')
+          with zipfile.ZipFile(archives[0]) as bundle:
+              images = [n for n in bundle.namelist() if n.endswith('/ventoy/ventoy.disk.img.xz')]
+              if len(images) != 1:
+                  raise SystemExit('Expected exactly one boot image')
+              Path('build/ventoy.disk.img.xz').write_bytes(bundle.read(images[0]))
+          PY
+          python3 tests/verify_packaged_boot.py build/ventoy.disk.img.xz --output build/direct-efi.img
+          fsck.fat -n build/direct-efi.img
+      - uses: actions/upload-artifact@v4
+        if: steps.runtime.outputs.compatible == 'true'
+        with:
+          name: internal-booPhan-hotfix-payload
+          path: build/payload/*.zip
+
+  package-windows:
+    needs: validate-boot-assets
+    if: needs.validate-boot-assets.outputs.compatible == 'true'
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: internal-booPhan-hotfix-payload
+          path: build/payload
+      - name: Build and package current Windows installer
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          $short = (git rev-parse --short=7 HEAD).Trim()
+          msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
+          if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
+          $app = Resolve-Path Ventoy2Disk\Release\booPhan.exe
+          $zip = Get-ChildItem build\payload -Filter '*.zip' | Select-Object -First 1
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath build\stage -Force
+          $root = Get-ChildItem build\stage -Directory | Select-Object -First 1
+          if (-not $root -or -not (Test-Path (Join-Path $root.FullName 'boot\boot.img'))) { throw 'Invalid Windows payload' }
+          Copy-Item -LiteralPath $app.Path -Destination (Join-Path $root.FullName 'booPhan.exe') -Force
+          Remove-Item -LiteralPath (Join-Path $root.FullName 'Ventoy2Disk.exe') -Force -ErrorAction SilentlyContinue
+          choco install nsis --no-progress -y
+          $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+          New-Item -ItemType Directory -Force build\release | Out-Null
+          $output = Join-Path (Resolve-Path build\release).Path "booPhan-$version-$short-Windows.exe"
+          $icon = (Resolve-Path ICON\VolumeRoot\booPhan.ico).Path
+          & $makensis "/DVERSION=$version" "/DSTAGE_PATH=$($root.FullName)" "/DICON_PATH=$icon" "/DOUTPUT_PATH=$output" Installer\Windows\booPhan.nsi
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS packaging failed' }
+          Get-FileHash -Algorithm SHA256 $output | ForEach-Object { "$($_.Hash)  $([IO.Path]::GetFileName($_.Path))" } | Set-Content build\release\SHA256SUMS.txt
+          "Source commit: $(git rev-parse HEAD)" | Set-Content build\release\BUILD-INFO.txt
+          "Boot payload run: ${{ inputs.payload_run_id || '46837921276' }}" | Add-Content build\release\BUILD-INFO.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: booPhan-windows-hotfix
+          path: build/release/*

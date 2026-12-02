@@ -28,6 +28,14 @@ Bản sửa đánh dấu xóa cả chuỗi LFN và SFN, kể cả khi chuỗi đ
 
 Sau bản sửa, cùng phép chuyển đổi trên cùng ảnh boot không còn báo lỗi LFN và `fsck_msdos -n` trả về 0. `BOOTX64.EFI` trực tiếp vẫn có SHA-256 `d680eb30e18089416ce516407b3cdfbfe12675643b461caf62aa7c1e2d7b6b11`, giống tệp GRUB nguồn.
 
+### Bổ sung: đồng bộ các bản sao FAT16
+
+Kiểm tra gói hoàn chỉnh bằng `fsck.fat -n` trên Linux phát hiện thêm `FATs differ but appear to be intact`, dù kiểm tra macOS đã trả về 0. Thư viện cũ chỉ ghi các sector FAT thay đổi vào bảng đầu tiên. Đây là lỗi khác với LFN, tái hiện trong ảnh chuyển đổi.
+
+Bản sửa lưu số bảng FAT khai báo trong BPB và ghi các sector FAT16 thay đổi vào tất cả bản sao. Kiểm thử trên cả ba bản mã thư viện đối chiếu các bảng FAT bằng từng byte sau khi xóa tệp và giải phóng cluster. Phép chuyển EFI trên ảnh gói cũng kiểm tra các bản sao khớp nhau. Thay đổi này dành cho FAT16; không thay đổi chính sách bảng hoạt động của FAT32.
+
+Bước phát hành yêu cầu cả kiểm tra LFN và `fsck.fat -n` thành công. Một kết quả kiểm tra macOS thành công riêng lẻ chưa đủ để kết luận hai bản FAT đã khớp.
+
 **Phạm vi kết luận:** đây là lỗi cấu trúc FAT đã tái hiện và sửa được. Chưa chứng minh firmware iMac bỏ qua USB vì lỗi LFN này; chưa xác nhận USB đã hiện lại trên iMac thật. Bản sửa ESP trong PR cũng chưa được xác nhận trên USB đang thử.
 
 ## Thông tin cần lấy trên iMac
@@ -68,6 +76,8 @@ Không áp dụng hướng dẫn tắt Secure Boot T2 cho iMac Late 2015. Không
 ## Phát hành
 
 Phải biên dịch lại bộ cài Windows và Linux GUI để nhận bản sửa thư viện FAT. GTK/Qt và `vtoycli` dựng sẵn không tự đổi theo mã nguồn: pipeline hiện chỉ tự dựng lại WebUI ở phía Linux. Đường Linux CLI dùng `vtoycli partresize -s` vẫn cần bản công cụ được dựng với thư viện FAT đã sửa hoặc được thay thế trước khi tuyên bố khắc phục lỗi LFN cho CLI. Không đánh dấu iMac là tương thích chỉ vì CI xanh.
+
+Workflow `Windows installer hotfix` có thể dùng lại ảnh boot đã biên dịch từ một job build thành công khi chỉ mã bộ cài/kiểm tra thay đổi. Workflow đối chiếu commit nguồn, từ chối đường nhanh nếu có thay đổi đầu vào firmware/boot ngoài danh sách cho phép, chạy lại kiểm thử C và chuyển EFI + fsck trên ảnh, rồi biên dịch giao diện Windows hiện tại và đóng gói. Tên file chứa commit ngắn và có SHA-256 để phân biệt với các bản `1.0.0` cũ.
 
 ## Khắc phục metadata hiện có bằng macOS
 

@@ -122,6 +122,9 @@ int fatfs_init(struct fatfs *fs)
     fs->sectors_per_cluster = fs->currentsector.sector[BPB_SECPERCLUS];
     reserved_sectors = GET_16BIT_WORD(fs->currentsector.sector, BPB_RSVDSECCNT);
     num_of_fats = fs->currentsector.sector[BPB_NUMFATS];
+    if (num_of_fats == 0)
+        return FAT_INIT_WRONG_FILESYS_TYPE;
+    fs->num_of_fats = num_of_fats;
     fs->root_entry_count = GET_16BIT_WORD(fs->currentsector.sector, BPB_ROOTENTCNT);
 
     if(GET_16BIT_WORD(fs->currentsector.sector, BPB_FATSZ16) != 0)

@@ -11,6 +11,7 @@ import lzma
 import os
 from pathlib import Path
 import shlex
+import struct
 import subprocess
 import tempfile
 
@@ -95,6 +96,15 @@ int use_direct_efi(unsigned char *image) {
             if actual != expected[arch]:
                 raise ValueError("EFI differs from GRUB source: " + target)
             print(target, len(actual), hashlib.sha256(actual).hexdigest())
+        data = image.raw
+        reserved = struct.unpack_from("<H", data, 14)[0]
+        fat_sectors = struct.unpack_from("<H", data, 22)[0]
+        first = data[reserved * 512:(reserved + fat_sectors) * 512]
+        for copy in range(1, data[16]):
+            begin = (reserved + copy * fat_sectors) * 512
+            if data[begin:begin + len(first)] != first:
+                raise ValueError("FAT16 mirror differs after direct EFI conversion")
+        print("FAT16 mirrors match")
         if output:
             if output.exists() and not output.is_file():
                 raise ValueError("Output must be a regular file")
