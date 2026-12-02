@@ -42,6 +42,8 @@ typedef uint64_t EFI_LBA;
 #define EFI_ERROR(x) ((x) != 0)
 #define MAX(a,b) ((a) > (b) ? (a) : (b))
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
+#define DivU64x32(a,b) ((a)/(b))
+#define MultU64x32(a,b) ((a)*(UINT64)(b))
 #define CopyMem memcpy
 #define SetMem(p,n,c) memset(p,c,n)
 static void mock_debug(const char *fmt, ...) { (void)fmt; }

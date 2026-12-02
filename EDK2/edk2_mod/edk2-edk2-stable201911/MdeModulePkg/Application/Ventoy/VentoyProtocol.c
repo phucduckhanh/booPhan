@@ -23,6 +23,7 @@
 #include <Library/PrintLib.h>
 #include <Library/UefiLib.h>
 #include <Library/BaseMemoryLib.h>
+#include <Library/BaseLib.h>
 #include <Library/DevicePathLib.h>
 #include <Library/MemoryAllocationLib.h>
 #include <Library/UefiBootServicesTableLib.h>
@@ -107,12 +108,12 @@ EFI_STATUS EFIAPI ventoy_read_physical_bytes(
     if (BlockSize == 0 || BlockSize > MaxRead ||
         (BlockSize & (BlockSize - 1)) || (Alignment & (Alignment - 1)))
         return EFI_UNSUPPORTED;
-    if ((Offset + Length - 1) / BlockSize > BlockIo->Media->LastBlock)
+    if (DivU64x32(Offset + Length - 1, (UINT32)BlockSize) > BlockIo->Media->LastBlock)
         return EFI_INVALID_PARAMETER;
 
     while (Length > 0)
     {
-        Skip = (UINTN)(Offset % BlockSize);
+        Skip = (UINTN)(Offset & (BlockSize - 1));
         CopyBytes = MIN(Length, MaxRead - Skip);
         ReadBytes = ((Skip + CopyBytes + BlockSize - 1) / BlockSize) * BlockSize;
         Target = Output;
@@ -130,7 +131,7 @@ EFI_STATUS EFIAPI ventoy_read_physical_bytes(
             Target = Aligned;
         }
         Status = BlockIo->ReadBlocks(BlockIo, BlockIo->Media->MediaId,
-                                    Offset / BlockSize, ReadBytes, Target);
+                                    DivU64x32(Offset, (UINT32)BlockSize), ReadBytes, Target);
         if (EFI_ERROR(Status))
             break;
         if (Target != Output)
@@ -237,7 +238,7 @@ STATIC EFI_STATUS EFIAPI ventoy_read_iso_sector
             /* Map the file extent in bytes; EFI and GRUB may expose different
              * native sector sizes. This also retains the odd half of a 4K block. */
             Status = ventoy_read_physical_bytes(pRawBlockIo,
-                pchunk->disk_start_sector * (UINT64)g_chain->disk_sector_size +
+                MultU64x32(pchunk->disk_start_sector, g_chain->disk_sector_size) +
                 (Sector - pchunk->img_start_sector) * 2048,
                 secRead * 2048, pCurBuf);
             if (EFI_ERROR(Status))

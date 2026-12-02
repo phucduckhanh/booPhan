@@ -14,11 +14,12 @@ jobs:
     steps:
     - uses: actions/checkout@v3
     - name: Run docker compose up
-      run: docker compose up
+      run: docker compose up --abort-on-container-exit --exit-code-from ventoy
     - uses: actions/upload-artifact@v4
       with:
         name: internal-booPhan-build-input
         path: INSTALL/booPhan-*-windows.zip
+        if-no-files-found: error
     - uses: actions/upload-artifact@v4
       with:
         name: booPhan-linux
