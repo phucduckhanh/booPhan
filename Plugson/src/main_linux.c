@@ -94,7 +94,7 @@ int main(int argc, char **argv)
     rc = ventoy_http_start(ip, port);
     if (rc)
     {
-        printf("Ventoy failed to start http server, check ./ventoy/plugson.log for detail\n");
+        printf("booPhan failed to start http server, check ./ventoy/plugson.log for detail\n");
     }
     else
     {

@@ -2120,7 +2120,7 @@ grub_err_t ventoy_cmd_windows_chain_data(grub_extcmd_context_t ctxt, int argc, c
 
     if (NULL == g_img_chunk_list.chunk)
     {
-        grub_printf("ventoy not ready\n");
+        grub_printf("booPhan not ready\n");
         return 1;
     }
 
@@ -2439,7 +2439,7 @@ static grub_err_t ventoy_vlnk_wim_chain_data(grub_file_t wimfile)
 
     if (NULL == g_wimiso_chunk_list.chunk || NULL == g_wimiso_path)
     {
-        grub_printf("ventoy not ready\n");
+        grub_printf("booPhan not ready\n");
         return 1;
     }
 
@@ -2600,7 +2600,7 @@ static grub_err_t ventoy_normal_wim_chain_data(grub_file_t wimfile)
 
     if (NULL == g_wimiso_chunk_list.chunk || NULL == g_wimiso_path)
     {
-        grub_printf("ventoy not ready\n");
+        grub_printf("booPhan not ready\n");
         return 1;
     }
 

@@ -55,7 +55,7 @@ const WCHAR *g_msg_cn[MSGID_BUTT] =
     L"不支持的文件后缀名",
     L"获取磁盘信息时发生错误",
     L"Vlnk 文件创建成功。",
-    L"请先关闭正在运行的 VentoyVlnk 程序！",
+    L"请先关闭正在运行的 booPhanVlnk 程序！",
     L"创建文件失败",
     L"此文件已经是一个vlnk文件了！",
     L"非法的vlnk文件!",
@@ -76,7 +76,7 @@ const WCHAR *g_msg_en[MSGID_BUTT] =
     L"Unsupported file suffix!",
     L"Error when getting disk info",
     L"Vlnk file successfully created!",
-    L"Please close another running VentoyVlnk instance!",
+    L"Please close another running booPhanVlnk instance!",
     L"Failed to create file!",
     L"This file is already a vlnk file!",
     L"Invalid vlnk file!",
@@ -919,7 +919,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 
     if (g_ShowHelp)
     {
-        VtoyMessageBox(NULL, L"VentoyVlnk.exe  CMD\r\n  -i  Input file path\r\n  -o  Output vlnk file path\r\n  -q  Quite mode (no log)", L"Tip", MB_OK);
+        VtoyMessageBox(NULL, L"booPhanVlnk.exe  CMD\r\n  -i  Input file path\r\n  -o  Output vlnk file path\r\n  -q  Quite mode (no log)", L"Tip", MB_OK);
         return 0;
     }
     else if (g_CmdInFile[0] && g_CmdOutFile[0])

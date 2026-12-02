@@ -183,6 +183,8 @@ BOOL CMD_FormatVolume(char DriveLetter, int fs, DWORD ClusterSize)
     const char* fsname = NULL;
     CHAR CmdBuf[256];
     CHAR FsName[128];
+    WCHAR RootDirectory[] = L"?:\\";
+    WCHAR VolumeLabel[] = { 0x30D5, 0x30A1, 0x30F3, 0 };
 
     Log("FormatVolumeByCmd <%C:>", DriveLetter);
 
@@ -195,16 +197,22 @@ BOOL CMD_FormatVolume(char DriveLetter, int fs, DWORD ClusterSize)
 
     if (ClusterSize > 0)
     {
-        sprintf_s(CmdBuf, sizeof(CmdBuf), "cmd.exe /c \"echo Y|format %C: /V:Ventoy /fs:%s /q /A:%u /X\"", DriveLetter, fsname, ClusterSize);
+        sprintf_s(CmdBuf, sizeof(CmdBuf), "cmd.exe /c \"echo Y|format %C: /V:booPhan /fs:%s /q /A:%u /X\"", DriveLetter, fsname, ClusterSize);
     }
     else
     {
-        sprintf_s(CmdBuf, sizeof(CmdBuf), "cmd.exe /c \"echo Y|format %C: /V:Ventoy /fs:%s /q /X\"", DriveLetter, fsname);
+        sprintf_s(CmdBuf, sizeof(CmdBuf), "cmd.exe /c \"echo Y|format %C: /V:booPhan /fs:%s /q /X\"", DriveLetter, fsname);
     }
 
     Log("Cmd.exe <%s>", CmdBuf);
 
     CMD_CommProc(CmdBuf);
+
+    RootDirectory[0] = (WCHAR)DriveLetter;
+    if (!SetVolumeLabelW(RootDirectory, VolumeLabel))
+    {
+        Log("Could not set the data volume label: %u", GetLastError());
+    }
 
     sprintf_s(CmdBuf, sizeof(CmdBuf), "%C:\\", DriveLetter);
     GetVolumeInformationA(CmdBuf, NULL, 0, NULL, NULL, NULL, FsName, sizeof(FsName));
