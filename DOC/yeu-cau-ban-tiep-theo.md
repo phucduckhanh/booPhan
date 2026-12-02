@@ -36,6 +36,22 @@ Ghi nhận ngày 02/12/2026. **Trạng thái: yêu cầu cho bản sau, chưa tr
 - Link có thể bấm và mở đúng `https://t.me/phucduckhanh` trong ứng dụng/trình duyệt mặc định.
 - Bố trí footer đủ rộng để không cắt link, logo hoặc bản quyền; không che nút thao tác và thanh tiến trình. Kiểm tra DPI 100%, 125%, 150%, 200% và các ngôn ngữ được hỗ trợ.
 
+## Logo trên cả hai phân vùng USB
+
+- Người dùng báo logo volume vẫn chưa hiện như đã thống nhất. Yêu cầu áp dụng cho **cả phân vùng dữ liệu/ISO và phân vùng EFI booPhan**, ngoài logo trong giao diện bộ cài.
+- Dùng đúng bộ nhận diện đã thống nhất, giữ ảnh nguồn và độ trong suốt. Chuẩn bị đầy đủ `autorun.inf`, `booPhan.ico`, `.VolumeIcon.icns` và ảnh nguồn tại vị trí cần thiết trên mỗi volume.
+- Kiểm tra mã hiện tại có bước đưa icon vào ảnh FAT trong `INSTALL/ventoy_pack.sh`; chưa tìm thấy bước tương ứng chép bộ icon vào vùng dữ liệu trong các đường cài/cập nhật Windows và Linux đã rà soát. Có asset trong repo hoặc trong một ảnh EFI chưa đáp ứng yêu cầu hiển thị trên cả hai phân vùng.
+- `ICON/VolumeRoot` và `ICON/BootVolumeRoot` hiện có PNG/ICNS khác hash. Đồng nhất từ đúng ảnh nguồn đã thống nhất cho cả hai volume; không mặc định hai bộ đang giống nhau chỉ vì trùng tên tệp.
+- Hoàn thiện cả cài mới và Update USB cũ, giữ ISO/cấu hình người dùng. Kiểm tra tệp ẩn `.VolumeIcon.icns` cũng được đóng gói và chép đúng; rà soát metadata/cách nhận icon trên macOS.
+- Nghiệm thu bằng hiển thị thực tế trên Finder và Windows Explorer khi từng volume được gắn, ghi phiên bản hệ điều hành và giới hạn chính sách icon. Tách kiểm tra icon trong Startup Manager vì firmware có cách hiển thị riêng. Không đánh dấu xong chỉ dựa trên tên tệp hoặc icon của file EXE.
+
+## Thư mục ventoy còn hiện trên phân vùng booPhan
+
+- Người dùng báo phân vùng booPhan vẫn có thư mục `ventoy`; ghi nhận phần nhận diện này chưa được hoàn thiện.
+- Thư mục đang chứa dữ liệu bộ nạp và được tham chiếu bằng đường dẫn cố định: `INSTALL/grub/grub.cfg` dùng `/ventoy/ventoy.cpio`, `ventoy_wimboot.img`, `ventoy_vhdboot.img`; mã GRUB còn tìm `/ventoy/ventoy_efiboot.img.xz` và cấu hình `/ventoy/ventoy.json`.
+- Nếu đổi thư mục hiển thị sang `booPhan`, phải đổi đồng bộ đường dẫn trong GRUB, thành phần EFI, plugin, đóng gói, bộ cài Windows/Linux và tài liệu; duy trì đọc cấu hình USB cũ hoặc có bước chuyển cấu hình rõ ràng. Không đổi tên/xóa riêng thư mục trên USB hiện có vì có thể làm hỏng boot/plugin.
+- Thử cài mới, Update từ USB cũ, vào menu, khởi động ISO và tải plugin trước khi phát hành. Việc thay tên sản phẩm không thay thế các ghi công/bản quyền Ventoy cần giữ.
+
 ## Tương thích máy đời mới và duy trì về sau
 
 Mục tiêu là dùng được với cấu hình mặc định trên các nhóm máy đã công bố, hạn chế việc phải đổi bảng phân vùng hoặc tắt Secure Boot thủ công. Không cam kết mọi máy chưa ra mắt sẽ hoạt động chỉ dựa vào mặc định GPT/Secure Boot Support.
@@ -52,7 +68,7 @@ Mục tiêu là dùng được với cấu hình mặc định trên các nhóm 
 | Nhóm máy | Trạng thái hiện tại / yêu cầu tiếp theo |
 |---|---|
 | HP Pro SFF 400 G9 Desktop PC | Người dùng đã báo dùng ổn; cần lưu thêm bản build, firmware, Secure Boot và ISO của từng lượt thử. |
-| iMac Late 2015 | Người dùng xác nhận đã Update bằng hotfix `2ae24b1` nhưng USB vẫn không hiện trong menu Option. Chưa khắc phục; cần kiểm tra EFI/FAT trên USB sau Update và tiếp tục khoanh vùng firmware/bộ nạp trước khi đánh dấu tương thích. |
+| iMac Late 2015 | Update bằng hotfix `2ae24b1` vẫn không hiện trong menu Option. USB qua kiểm tra FAT mã 0 trên Mac khác; đọc được EFI x64, hash khớp shim nguồn. Cần đối chứng GRUB trực tiếp trên bản đã vá và kiểm tra firmware/USB trên iMac; chưa khắc phục. |
 | PC UEFI Intel/AMD đời mới | Cần có máy/model/firmware cụ thể; thử cài mới và Update, Secure Boot, bộ nạp CA 2023 và các ISO trong phạm vi hỗ trợ. |
 
 Chỉ ghi “đã xác nhận” khi có kết quả trên tổ hợp máy + firmware + bản build + chế độ boot cụ thể. Xem [báo cáo phần cứng](ket-qua-thu-phan-cung.md) và [kiểm tra ảnh boot iMac](kiem-tra-anh-boot-imac.md).

@@ -4,12 +4,27 @@
 
 USB được hệ điều hành nhận nhưng không hiện trong Startup Manager khi giữ Option. Người dùng đã thử GPT, MBR và bỏ Secure Boot Support, đều chưa khắc phục. Không có bằng chứng lỗi xảy ra ở bước boot ISO.
 
-**Báo lại ngày 02/12/2026:** người dùng xác nhận đã Update USB bằng `booPhan-1.0.0-2ae24b1-Windows.exe` và thử iMac, USB **vẫn không hiện để lựa chọn**. Hotfix chưa giải quyết trường hợp trên máy thật. Chưa có `verifyVolume` và dấu vân tay tệp EFI từ USB sau lần Update này; không mặc định rằng lỗi FAT còn tồn tại, cũng không mặc định rằng việc ghi lại EFI đã được xác minh.
+**Báo lại ngày 02/12/2026:** người dùng xác nhận đã Update USB bằng `booPhan-1.0.0-2ae24b1-Windows.exe` và thử iMac, USB **vẫn không hiện để lựa chọn**. Hotfix chưa giải quyết trường hợp trên máy thật. Kết quả đọc USB sau Update từ máy Mac khác đã xác nhận kiểm tra FAT thành công và có bộ nạp EFI x64; chi tiết bên dưới. Không đồng nhất việc macOS đọc được USB với firmware iMac liệt kê USB để khởi động.
+
+### Đã kiểm tra USB sau Update
+
+Người dùng cung cấp toàn bộ lịch sử Terminal từ `Socolas-MacBook-Air-3`; đây là máy đọc USB, không phải kết quả chạy công cụ trên iMac:
+
+| Hạng mục | Kết quả mới |
+|---|---|
+| Bảng phân vùng | GPT, USB ngoài 8,0 GB; `disk4s2` loại EFI, 33,6 MB |
+| `diskutil verifyVolume /dev/disk4s2` | Mã thoát **0**, không còn ba cảnh báo LFN trước đó; 858 tệp, 5358 KiB trống. Dòng `Warning: 858 files...` là thống kê, không phải lỗi LFN. |
+| Gắn phân vùng | `diskutil mount readOnly` không có sudo thất bại; **`sudo diskutil mount readOnly /dev/disk4s2` thành công**. Các lỗi `No such file` trước đó do chưa gắn phân vùng, không phải bằng chứng thiếu EFI. |
+| `EFI/BOOT/BOOTX64.EFI` | Có, **1.045.176 byte**, `PE32+ executable (EFI application) x86-64` |
+| SHA-256 của `BOOTX64.EFI` trên USB | `1ff3f223c2fcf5b11615d042fcb5674c4651bbbc8505b5b2987d60da0cb65d1a` — khớp `INSTALL/EFI/BOOT/BOOTX64.EFI` và tệp tương ứng trong ảnh gói đã kiểm tra |
+| Chuỗi bộ nạp | Còn `fbx64.efi`, `mmx64.efi` và `grubx64_real.efi` (**1.929.216 byte**); lượt mới nhất đang dùng cấu trúc **Secure Boot Support bật**, chưa thay `BOOTX64.EFI` bằng GRUB trực tiếp. |
+
+Lịch sử còn xác nhận người dùng đã từng chạy `diskutil repairVolume`: ba LFN được loại bỏ và lần kiểm tra ngay sau sửa cũng trả về 0 (851 tệp). Sau lần Update, số tệp là 858 và kiểm tra vẫn trả về 0. Vì vậy không tiếp tục yêu cầu sửa FAT cho USB đang kiểm tra thành công; cũng không suy ra các bản FAT khớp từng byte chỉ từ một kết quả macOS thành công.
 
 ### Khoanh vùng tiếp theo sau hotfix
 
-1. Lấy lại `diskutil list` và `diskutil verifyVolume` của đúng phân vùng EFI trên USB vừa Update, ưu tiên chạy trên iMac. Số `disk4` trong ảnh cũ có thể thay đổi.
-2. Gắn phân vùng EFI ở chế độ chỉ đọc; lấy danh sách `/EFI/BOOT`, loại PE/kiến trúc và SHA-256 của `BOOTX64.EFI`. Phân biệt shim khi Secure Boot Support bật với GRUB trực tiếp khi tắt bằng tệp thực tế, không chỉ dựa vào dấu chọn trong bộ cài. Đối chiếu hash với đúng payload của bản `2ae24b1`.
+1. Đã có `diskutil list`, kiểm tra FAT mã 0, danh sách EFI, kiến trúc và hash `BOOTX64.EFI` sau Update trên máy Mac khác. Không yêu cầu lặp lại toàn bộ bước này nếu USB chưa thay đổi.
+2. Phép đối chứng tiếp theo là dùng **đúng bản hotfix `2ae24b1`**, chọn đúng USB rồi bỏ chọn Secure Boot Support và **Update**, giữ GPT/cổng/USB và vùng ISO. Các lượt tắt hỗ trợ Secure Boot trước đây chưa xác nhận cùng bản vá FAT. Sau chuyển đổi, kiểm tra FAT phải vẫn trả về 0; `BOOTX64.EFI` phải là GRUB trực tiếp lấy từ `grubx64_real.efi`, thay cho shim 1.045.176 byte hiện tại. Ghi lại hash/kiến trúc và thử lại Option trên iMac. Đây là phép đối chứng chưa có kết quả, không phải cách sửa đã được xác nhận.
 3. Nếu FAT hợp lệ và tệp boot đúng nhưng vẫn không hiện, thử đối chứng trên USB khác/cổng trực tiếp; dùng bộ nạp EFI x64 đã được xác nhận trên chính iMac để tách khả năng nhận USB của firmware khỏi chuỗi booPhan. Đây là hướng kiểm tra, chưa phải kết quả đã có; không đổi kích thước/vị trí ESP hoặc định dạng USB hiện có khi chưa có bằng chứng.
 
 [Ventoy issue #3774](https://github.com/ventoy/Ventoy/issues/3774) báo một nhóm Mac treo **sau khi đã chọn USB**, với Secure Boot Support bật và shim mới. Đây là bằng chứng về một vấn đề tương thích khác giai đoạn; không chứng minh nguyên nhân của USB **không được liệt kê** trên iMac này. Người dùng đã thử tắt hỗ trợ Secure Boot trước đó, nên không lặp lại thao tác đó như một cách sửa đã được xác nhận.
@@ -46,7 +61,7 @@ Bản sửa lưu số bảng FAT khai báo trong BPB và ghi các sector FAT16 t
 
 Bước phát hành yêu cầu cả kiểm tra LFN và `fsck.fat -n` thành công. Một kết quả kiểm tra macOS thành công riêng lẻ chưa đủ để kết luận hai bản FAT đã khớp.
 
-**Phạm vi kết luận:** đây là lỗi cấu trúc FAT đã tái hiện và sửa được trên ảnh kiểm thử. Người dùng xác nhận USB Update bằng hotfix vẫn không hiện trên iMac thật; không được coi lỗi FAT/ESP là lời giải đã đủ cho sự cố này. Cần đọc lại USB sau Update để xác minh trạng thái thực tế của bản sửa.
+**Phạm vi kết luận:** lỗi LFN đã hết trong kết quả kiểm tra USB thật sau Update; bộ nạp x64 có mặt và khớp hash nguồn. Người dùng vẫn không thấy USB trên iMac; không được coi bản sửa FAT/ESP là lời giải đã đủ. Cần phép đối chứng GRUB trực tiếp trên bản đã vá và kiểm tra firmware/USB trên iMac.
 
 ## Thông tin cần lấy trên iMac
 
@@ -60,7 +75,7 @@ Bước phát hành yêu cầu cả kiểm tra LFN và `fsck.fat -n` thành côn
 
 Phân vùng boot của USB đã có loại ESP đúng. Phân vùng dữ liệu mang loại Microsoft Basic Data là bình thường. `diskutil info /dev/disk4s2` xác nhận FAT16, đúng 33.554.432 byte / 65.536 sector 512 byte. Phân vùng đang không được gắn; trạng thái không gắn không đồng nghĩa thiếu tệp boot.
 
-`diskutil verifyVolume /dev/disk4s2` trên USB thật đã báo:
+`diskutil verifyVolume /dev/disk4s2` trên USB thật **trước sửa/cập nhật** đã báo:
 
 ```text
 Warning: Invalid long filename entry for /tool
@@ -70,7 +85,7 @@ File system check exit code is 206
 Error: -69845: File system verify or repair failed
 ```
 
-Đây là bằng chứng USB thật có cùng nhóm lỗi LFN đã tái hiện trong phép chuyển bộ nạp. Không còn chỉ là giả thuyết từ mã nguồn. Tuy nhiên chưa chứng minh lỗi đó là nguyên nhân duy nhất khiến iMac không liệt kê USB; cần cập nhật bằng bộ cài đã sửa, xác nhận kiểm tra FAT trả về 0 và thử lại Startup Manager.
+Đây là bằng chứng lịch sử USB thật có cùng nhóm lỗi LFN đã tái hiện trong phép chuyển bộ nạp. Kết quả mới ở đầu tài liệu đã trả về 0 sau sửa/cập nhật nhưng iMac vẫn không liệt kê USB; lỗi LFN không giải thích đầy đủ sự cố còn lại.
 
 Bước đọc thông tin tiếp theo với thiết bị đang được đánh số như ảnh:
 
@@ -90,6 +105,8 @@ Phải biên dịch lại bộ cài Windows và Linux GUI để nhận bản s�
 Workflow `Windows installer hotfix` có thể dùng lại ảnh boot đã biên dịch từ một job build thành công khi chỉ mã bộ cài/kiểm tra thay đổi. Workflow đối chiếu commit nguồn, từ chối đường nhanh nếu có thay đổi đầu vào firmware/boot ngoài danh sách cho phép, chạy lại kiểm thử C và chuyển EFI + fsck trên ảnh, rồi biên dịch giao diện Windows hiện tại và đóng gói. Tên file chứa commit ngắn và có SHA-256 để phân biệt với các bản `1.0.0` cũ.
 
 ## Khắc phục metadata hiện có bằng macOS
+
+**Phần này mô tả xử lý lỗi LFN trước đây. USB người dùng vừa kiểm tra đã trả về 0, không cần tiếp tục repairVolume chỉ vì chưa boot được iMac.**
 
 Trên bản sao ảnh có đúng ba lỗi LFN nói trên, đã kiểm tra `fsck_msdos -y`: công cụ loại bỏ các bản ghi tên dài mồ côi, sau đó `fsck_msdos -n` trả về 0. Đây là phép thử trên ảnh sao chép, không phải kết quả sửa USB thật của người dùng.
 
