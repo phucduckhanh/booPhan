@@ -1,5 +1,7 @@
 # Kết quả thử booPhan trên phần cứng
 
+> **Thử 1.0.1 ngày 03/12/2026:** người dùng xác nhận máy iMac trước đây không hiện USB vẫn không hiện. Chưa có xác nhận thử lại 1.0.1 ở máy còn lại. Chuyển sang [thu log trước EFI và đối chứng GPT trên ổ thật](thu-log-va-doi-chung-imac.md), không coi bản 1.0.1 đã sửa xong nhận diện USB.
+
 > **Đối chứng bổ sung 03/12/2026:** hai iMac Late 2015 thử đúng cùng một USB booPhan, giữ nguyên phiên bản và cấu hình: một máy hiện trong Option, một máy không hiện. USB phụ EFI Probe không hiện trên cả hai máy. Chưa có Model Identifier/Boot ROM riêng của hai máy; không suy rộng thành mọi iMac Late 2015 đã boot được. Lỗi nhận diện USB và lỗi Normal sau khi vào menu được theo dõi riêng.
 
 > **Cập nhật cuối 02/12/2026:** người dùng xác nhận USB booPhan gốc đã hiện EFI Boot trên iMac Late 2015 và vào thẳng menu booPhan, không qua rEFInd. USB phụ ghi ảnh EFI Probe không hiện. Với cùng `Socola's Boot.ISO`, Normal treo khi màn hình vẫn ở menu; WIMBOOT vào được môi trường boot. Cùng ISO chạy Normal trên HP Pro SFF 400 G9. Đây là lỗi ở đường Normal sau khi đã vào menu; không còn được mô tả là USB gốc hoàn toàn không được firmware nhận. Kết quả cũ bên dưới là lịch sử, không phải trạng thái hiện tại.

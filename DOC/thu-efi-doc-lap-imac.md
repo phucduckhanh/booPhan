@@ -45,6 +45,6 @@ Cắm cả hai USB trực tiếp vào iMac, mở Option, tìm EFI Boot mới. N�
 | rEFInd hiện nhưng không có mục booPhan hoặc chuyển tiếp lỗi | Firmware đã khởi chạy bộ quản lý EFI từ bố cục mới; lấy nguyên thông báo lỗi, kiểm tra việc rEFInd đọc volume/đường dẫn trên USB gốc. |
 | Chuyển tiếp vào menu booPhan gốc | Có bằng chứng bộ nạp gốc chạy được khi được gọi qua bộ quản lý EFI khác; tập trung hướng tương thích vào phát hiện/khởi chạy ban đầu. Vẫn cần kiểm thử cấu hình một USB và từng ISO trước phát hành. |
 
-Ảnh có GPT theo kích thước tệp 258 MiB, tương tự cách ảnh USB boot hữu hạn được ghi lên USB lớn hơn; phần còn lại không dùng. Giữ nguyên ảnh trong phép đối chứng, không chạy repairDisk hoặc thay bố cục chỉ để dùng hết dung lượng. Hướng dẫn đầy đủ nằm trong `HUONG-DAN.txt` của ZIP.
+**Đính chính 03/12/2026:** ảnh chỉ được kiểm tra GPT theo kích thước tệp 258 MiB; chưa xác nhận GPT dự phòng sau khi ghi lên USB lớn hơn. Không dùng kết quả này để coi USB phụ thật là đối chứng hợp lệ. Trước khi thử lại, dùng [bộ thu log và cách tạo USB theo dung lượng thật](thu-log-va-doi-chung-imac.md). Không tự repair/format USB gốc để lấy log.
 
 Không đánh dấu iMac đã tương thích trước khi có kết quả thật. Nếu bố cục mới phù hợp, việc tích hợp vào sản phẩm vẫn phải xử lý các giả định cố định về vị trí/dung lượng ESP, bộ nạp, đóng gói, Windows/Linux và Update USB cũ; không thay ngay ESP 32 MiB đang dùng.
