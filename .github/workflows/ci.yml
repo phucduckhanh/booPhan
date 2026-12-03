@@ -8,47 +8,54 @@ on:
   
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.build-id.outputs.release_tag }}
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
+    - name: Identify isolated test build
+      id: build-id
+      shell: bash
+      run: echo "release_tag=normal-test1-build-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
     - name: Test Normal handoff and disk regressions
       run: python3 -m unittest discover -s tests -v
     - name: Run docker compose up
-      run: docker compose up --abort-on-container-exit --exit-code-from ventoy
-    - uses: actions/upload-artifact@v4
-      with:
-        name: internal-booPhan-build-input
-        path: INSTALL/booPhan-*-windows.zip
-        if-no-files-found: error
-    - uses: actions/upload-artifact@v4
-      with:
-        name: booPhan-linux
-        path: INSTALL/booPhan-*-linux.tar.gz
-    - uses: actions/upload-artifact@v4
-      with:
-        name: booPhan-livecd
-        path: INSTALL/booPhan-*-livecd.iso
-    - uses: actions/upload-artifact@v4
-      with:
-        name: SHA256SUM
-        path: INSTALL/sha256.txt
-    - uses: actions/upload-artifact@v4
+      run: |
+        if ! docker compose up --abort-on-container-exit --exit-code-from ventoy; then
+          echo 'Compiler/build details:'
+          tail -n 180 DOC/build.log || true
+          exit 1
+        fi
+    - name: Preserve build files in an isolated draft release
       if: always()
-      with:
-        name: xxx-build-log
-        path: DOC/build.log
+      shell: bash
+      env:
+        TEST_TAG: ${{ steps.build-id.outputs.release_tag }}
+      run: |
+        gh release view "$TEST_TAG" >/dev/null 2>&1 || gh release create "$TEST_TAG" --draft --prerelease --target "$GITHUB_SHA" --title "booPhan 1.0.0 Normal test build inputs" --notes "Isolated development build. Not a stable release. Preserves v1.0.1 unchanged."
+        if test -f DOC/build.log; then gh release upload "$TEST_TAG" DOC/build.log --clobber; fi
+        for archive in INSTALL/booPhan-*-windows.zip; do
+          if test -f "$archive"; then gh release upload "$TEST_TAG" "$archive" --clobber; fi
+        done
 
   boot-image-validation:
     needs: build
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
-    - uses: actions/download-artifact@v4
-      with:
-        name: internal-booPhan-build-input
-        path: build/payload
+    - name: Download the matching boot payload
+      shell: bash
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
     - name: Verify packaged EFI conversion and FAT directory integrity
       run: |
         sudo apt-get update -qq
@@ -72,10 +79,11 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: microsoft/setup-msbuild@v2
-    - uses: actions/download-artifact@v4
-      with:
-        name: internal-booPhan-build-input
-        path: build/payload
+    - name: Download the matching boot payload
+      shell: bash
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
     - name: Build the branded Windows interface
       shell: pwsh
       run: |
@@ -111,13 +119,11 @@ jobs:
         if (-not $exe) { throw 'Không tạo được tệp cài đặt booPhan đơn.' }
         Copy-Item (Join-Path $root.FullName 'BUILD-INFO.txt') build\release\BUILD-INFO.txt
         Get-FileHash -Algorithm SHA256 $exe.FullName | ForEach-Object { "$($_.Hash)  $($exe.Name)" } | Set-Content build\release\SHA256SUM.txt
-    - uses: actions/upload-artifact@v4
-      with:
-        name: booPhan-windows
-        path: build/release/booPhan-*-Windows.exe
-    - uses: actions/upload-artifact@v4
-      with:
-        name: booPhan-windows-sha256
-        path: |
-          build/release/SHA256SUM.txt
-          build/release/BUILD-INFO.txt
+    - name: Save installer and checksums for verification
+      shell: pwsh
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: |
+        $assets = Get-ChildItem build/release -File | ForEach-Object { $_.FullName }
+        gh release upload $env:TEST_TAG @assets --clobber
+        if ($LASTEXITCODE -ne 0) { throw 'Could not preserve test installer' }
