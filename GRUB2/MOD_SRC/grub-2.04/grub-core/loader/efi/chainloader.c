@@ -20,6 +20,7 @@
 /* TODO: support load options.  */
 
 #include <grub/loader.h>
+#include <grub/env.h>
 #include <grub/file.h>
 #include <grub/err.h>
 #include <grub/device.h>
@@ -43,6 +44,7 @@
 GRUB_MOD_LICENSE ("GPLv3+");
 
 static grub_dl_t my_mod;
+static int boophan_normal_trace;
 
 static grub_efi_physical_address_t address;
 static grub_efi_uintn_t pages;
@@ -77,7 +79,12 @@ grub_chainloader_boot (void)
   grub_efi_char16_t *exit_data = NULL;
 
   b = grub_efi_system_table->boot_services;
+  if (boophan_normal_trace)
+    grub_printf ("BP-GRUB G30 UEFI StartImage begin\n");
   status = efi_call_3 (b->start_image, image_handle, &exit_data_size, &exit_data);
+  if (boophan_normal_trace)
+    grub_printf ("BP-GRUB G31 UEFI StartImage returned: 0x%llx\n",
+                 (unsigned long long) status);
   if (status != GRUB_EFI_SUCCESS)
     {
       if (exit_data)
@@ -215,6 +222,12 @@ grub_cmd_chainloader (grub_command_t cmd __attribute__ ((unused)),
   if (argc == 0)
     return grub_error (GRUB_ERR_BAD_ARGUMENT, N_("filename expected"));
   filename = argv[0];
+  {
+    const char *trace = grub_env_get ("boophan_normal_trace");
+    boophan_normal_trace = trace && grub_strcmp (trace, "1") == 0;
+  }
+  if (boophan_normal_trace)
+    grub_printf ("BP-GRUB G10 read EFI: %s\n", filename);
 
   grub_dl_ref (my_mod);
 
@@ -330,9 +343,15 @@ grub_cmd_chainloader (grub_command_t cmd __attribute__ ((unused)),
     }
 #endif
 
+  if (boophan_normal_trace)
+    grub_printf ("BP-GRUB G20 UEFI LoadImage begin: %llu bytes\n",
+                 (unsigned long long) size);
   status = efi_call_6 (b->load_image, 0, grub_efi_image_handle, file_path,
 		       boot_image, size,
 		       &image_handle);
+  if (boophan_normal_trace)
+    grub_printf ("BP-GRUB G21 UEFI LoadImage returned: 0x%llx\n",
+                 (unsigned long long) status);
   if (status != GRUB_EFI_SUCCESS)
     {
       if (status == GRUB_EFI_OUT_OF_RESOURCES)

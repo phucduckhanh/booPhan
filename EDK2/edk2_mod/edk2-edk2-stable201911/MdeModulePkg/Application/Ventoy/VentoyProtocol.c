@@ -1170,30 +1170,39 @@ EFI_STATUS EFIAPI ventoy_install_blockio(IN EFI_HANDLE ImageHandle, IN UINT64 Im
 
 	pBlockIo->FlushBlocks = ventoy_block_io_flush;
 
+    Print(L"BP-EFI B10 install virtual disk protocols begin\r\n");
     Status = gBS->InstallMultipleProtocolInterfaces(&gBlockData.Handle,
             &gEfiBlockIoProtocolGuid, &gBlockData.BlockIo,
             &gEfiDevicePathProtocolGuid, gBlockData.Path,
             NULL);
     debug("Install protocol %r %p", Status, gBlockData.Handle);
+    Print(L"BP-EFI B11 install virtual disk protocols: %r\r\n", Status);
+    if (EFI_ERROR(Status)) return Status;
     if (EFI_ERROR(Status))
     {
         return Status;
     }
 
+    Print(L"BP-EFI B20 connect Disk IO begin\r\n");
     Status = ventoy_connect_driver(gBlockData.Handle, L"Disk I/O Driver");
+    Print(L"BP-EFI B21 connect Disk IO: %r\r\n", Status);
     debug("Connect disk IO driver %r", Status);
 
+    Print(L"BP-EFI B30 connect Partition driver begin\r\n");
     Status = ventoy_connect_driver(gBlockData.Handle, L"Partition Driver");
+    Print(L"BP-EFI B31 connect Partition driver: %r\r\n", Status);
     debug("Connect partition driver %r", Status);
     if (EFI_ERROR(Status))
     {
+        Print(L"BP-EFI B40 firmware ConnectController begin\r\n");
         Status = gBS->ConnectController(gBlockData.Handle, NULL, NULL, TRUE);
+        Print(L"BP-EFI B41 firmware ConnectController: %r\r\n", Status);
         debug("Connect all controller %r", Status);
     }
 
     ventoy_debug_pause();
 
-    return EFI_SUCCESS;
+    return Status;
 }
 
 #if 0

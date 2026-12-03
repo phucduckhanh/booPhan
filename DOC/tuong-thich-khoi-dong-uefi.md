@@ -1,3 +1,5 @@
+> **Đính chính 03/12/2026:** iMac không hiện USB được người dùng xác nhận bị lỗi cổng USB. Cổng hoạt động đã vào được menu; Normal vẫn treo tại lượt thử trong IMG_3149.HEIC. Giữ nguyên 1.0.1, chuyển điều tra về [nền 1.0.0 và mốc bàn giao EFI](normal-imac-1.0.0-test.md). Các mô tả không nhận USB bên dưới là lịch sử.
+
 # Tương thích khởi động UEFI của booPhan
 
 Tài liệu này xác định cấu hình hợp lý để hướng tới iMac Intel Late 2015, PC cũ còn BIOS/CSM và bo mạch chủ UEFI mới. Không thể bảo đảm mọi ISO khởi động trên mọi firmware chỉ bằng một lựa chọn MBR/GPT hay một công tắc Secure Boot. Cần tách khả năng firmware chạy booPhan khỏi khả năng booPhan khởi chạy từng ISO.

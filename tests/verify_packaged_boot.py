@@ -87,6 +87,15 @@ int use_direct_efi(unsigned char *image) {
                 raise ValueError("Missing or unreadable EFI: " + name)
             return buffer.raw[:size]
 
+        config = read("/grub/grub.cfg")
+        if b"BP-GRUB 02 chainloader" not in config or b"themes/boophan/theme.txt" not in config:
+            raise ValueError("Packaged image lacks the Normal test config/theme")
+        if read("/grub/themes/boophan/booPhan-logo.png") != (ROOT/"ICON/BootVolumeRoot/booPhan.png").read_bytes():
+            raise ValueError("Packaged booPhan logo differs from its source")
+        read("/grub/themes/boophan/theme.txt")
+        if "BP-EFI E01 application entry".encode("utf-16-le") not in read("/ventoy/ventoy_x64.efi"):
+            raise ValueError("Packaged Normal EFI lacks the new entry marker")
+        print("Packaged Normal config, boot theme/logo and fresh EFI markers verified")
         expected = {arch: read("/EFI/BOOT/grub%s_real.efi" % arch) for arch in ("x64", "ia32")}
         read("/EFI/BOOT/BOOTX64.EFI")
         if lib.use_direct_efi(image) != 0:

@@ -1,3 +1,5 @@
+> **Đính chính 03/12/2026:** iMac không hiện USB được người dùng xác nhận bị lỗi cổng USB. Cổng hoạt động đã vào được menu; Normal vẫn treo tại lượt thử trong IMG_3149.HEIC. Giữ nguyên 1.0.1, chuyển điều tra về [nền 1.0.0 và mốc bàn giao EFI](normal-imac-1.0.0-test.md). Các mô tả không nhận USB bên dưới là lịch sử.
+
 # Kết quả thử booPhan trên phần cứng
 
 Tài liệu ghi nhận kết quả thực tế do người dùng báo lại. Một kết quả thành công chỉ áp dụng cho máy và lượt thử đó; không suy rộng thành hỗ trợ mọi máy cùng hãng hoặc mọi ISO.
