@@ -1,5 +1,7 @@
 # Kết quả thử booPhan trên phần cứng
 
+> **Đối chứng bổ sung 03/12/2026:** hai iMac Late 2015 thử đúng cùng một USB booPhan, giữ nguyên phiên bản và cấu hình: một máy hiện trong Option, một máy không hiện. USB phụ EFI Probe không hiện trên cả hai máy. Chưa có Model Identifier/Boot ROM riêng của hai máy; không suy rộng thành mọi iMac Late 2015 đã boot được. Lỗi nhận diện USB và lỗi Normal sau khi vào menu được theo dõi riêng.
+
 > **Cập nhật cuối 02/12/2026:** người dùng xác nhận USB booPhan gốc đã hiện EFI Boot trên iMac Late 2015 và vào thẳng menu booPhan, không qua rEFInd. USB phụ ghi ảnh EFI Probe không hiện. Với cùng `Socola's Boot.ISO`, Normal treo khi màn hình vẫn ở menu; WIMBOOT vào được môi trường boot. Cùng ISO chạy Normal trên HP Pro SFF 400 G9. Đây là lỗi ở đường Normal sau khi đã vào menu; không còn được mô tả là USB gốc hoàn toàn không được firmware nhận. Kết quả cũ bên dưới là lịch sử, không phải trạng thái hiện tại.
 
 > **Bản 1.0.1 đang triển khai/build:** giữ Normal mặc định; sửa căn chỉnh và báo lỗi đọc UEFI, dùng driver ISO/UDF đi kèm trên firmware Apple cho Windows Normal, giới hạn việc xả phím; đưa lại một hộp YES không phân biệt hoa/thường, logo riêng hai phân vùng và đường dẫn ESP `booPhan`. Chưa xác nhận Normal đã chạy thành công trên iMac thật với bản mới. Không dùng kết quả kiểm tra mã/ảnh đĩa để thay thế phép thử đó.
@@ -12,12 +14,13 @@ Tài liệu ghi nhận kết quả thực tế do người dùng báo lại. M�
 | Máy | Kết quả do người dùng báo | Giai đoạn lỗi / bằng chứng | Thông tin còn thiếu |
 |---|---|---|---|
 | **HP Pro SFF 400 G9 Desktop PC** | **Cùng Socola's Boot.ISO chạy Normal** | Người dùng xác nhận Normal trên HP, WIMBOOT không phải điều kiện bắt buộc. | Cần thử hồi quy bản 1.0.1, ghi firmware và trạng thái Secure Boot. |
-| **Apple iMac Late 2015 (Intel)** | **USB gốc vào thẳng menu; Normal treo, WIMBOOT chạy** | Ảnh Startup Manager/menu và xác nhận của người dùng. USB phụ Probe không hiện. | Thử Normal bằng bản 1.0.1; chưa xác nhận đã sửa trên máy thật. |
+| **iMac Late 2015 — máy A (chưa có Model Identifier/Boot ROM)** | **Cùng USB booPhan hiện trong Option, vào thẳng menu; Normal treo, WIMBOOT chạy** | Người dùng xác nhận cùng USB, cùng bản/cấu hình với máy B. USB phụ Probe không hiện. | Thử lại 1.0.1, ghi firmware và kết quả Normal. |
+| **iMac Late 2015 — máy B (chưa có Model Identifier/Boot ROM)** | **Cùng USB booPhan không hiện trong Option** | Đối chứng chỉ đổi máy; USB phụ Probe cũng không hiện. | Chưa tới bước Normal; cần kiểm thử nhận diện riêng trên bản mới. |
 | **Máy Mac khác, Terminal `Socolas-MacBook-Air-3`, chưa xác định model/chip** | **FAT sau Update kiểm tra thành công; đọc được EFI khi dùng sudo** | USB ngoài 8,0 GB, GPT; `disk4s2` loại EFI, FAT16 32 MiB. Từng báo LFN mã 206; sau repair và sau Update đều mã 0. `sudo diskutil mount readOnly` thành công; `BOOTX64.EFI` là PE32+ x86-64, 1.045.176 byte, hash khớp shim nguồn. | Không dùng kết quả đọc USB này làm bằng chứng boot trên iMac 2015. |
 
-Nguồn: báo cáo trực tiếp, các ảnh và kết quả Terminal người dùng cung cấp ngày 02/12/2026. Không công bố ảnh tem gốc vì có số sê-ri máy. Chưa xác nhận lượt HP/iMac dùng cùng một USB và cùng bản build.
+Nguồn: báo cáo trực tiếp, các ảnh và kết quả Terminal người dùng cung cấp ngày 02/12/2026. Không công bố ảnh tem gốc vì có số sê-ri máy. Chưa xác nhận HP dùng cùng USB; đã xác nhận hai iMac dùng cùng một USB, cùng phiên bản/cấu hình.
 
-**Trạng thái iMac: chưa khắc phục; người dùng xác nhận hotfix `2ae24b1` vẫn không hiện USB trên máy thật.** Bản sửa FAT/ESP không đủ để tuyên bố đã giải quyết trường hợp này. Việc HP chạy được không chứng minh cấu trúc USB được firmware iMac nhận diện. Không xếp trường hợp này vào lỗi Normal/WIMBOOT của ISO vì chưa tới bước chọn ISO.
+**Lịch sử trước đối chứng hai máy:** hotfix `2ae24b1` từng không hiện USB trên máy iMac được thử lúc đó. Bản sửa FAT/ESP không đủ để tuyên bố đã giải quyết trường hợp này. Việc HP chạy được không chứng minh cấu trúc USB được firmware iMac nhận diện. Ở máy B chưa tới bước chọn ISO; máy A có lỗi Normal riêng, theo đối chứng mới nhất.
 
 ### Thông tin bổ sung từ lượt thử của người dùng
 

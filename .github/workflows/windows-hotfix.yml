@@ -12,7 +12,7 @@ on:
     inputs:
       payload_run_id:
         description: Existing successful build job providing unchanged boot assets
-        default: '46837921276'
+        default: '46914470881'
         required: true
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
   validate-boot-assets:
     runs-on: ubuntu-latest
     env:
-      PAYLOAD_RUN_ID: ${{ inputs.payload_run_id || '46837921276' }}
+      PAYLOAD_RUN_ID: ${{ inputs.payload_run_id || '46914470881' }}
       GH_TOKEN: ${{ github.token }}
     outputs:
       compatible: ${{ steps.runtime.outputs.compatible }}
@@ -42,7 +42,7 @@ jobs:
           git cat-file -e "$source_sha^{commit}"
           while IFS= read -r path; do
             case "$path" in
-              Ventoy2Disk/*|Installer/Windows/*|LinuxGUI/*|vtoycli/*|tests/*|.github/*|DOC/*.md|DOC/*.txt|README.md|SecureBoot.md|INSTALL/tool/VentoyWorker.sh) ;;
+              Ventoy2Disk/*|Installer/Windows/*|LinuxGUI/*|vtoycli/*|tests/*|.github/*|DOC/*.md|DOC/*.txt|README.md|SecureBoot.md|INSTALL/tool/VentoyWorker.sh|INSTALL/ventoy_pack.sh|tools/fat_finder_metadata.py|Dockerfile) ;;
               *)
                 echo "Boot inputs changed ($path); use the full booPhan CI package."
                 echo 'compatible=false' >> "$GITHUB_OUTPUT"
@@ -65,6 +65,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y dosfstools
           python3 -m unittest discover -s tests -v
+          python3 tools/fat_finder_metadata.py --bundle build/payload/*.zip
           python3 - <<'PY'
           from pathlib import Path
           import zipfile
@@ -110,6 +111,8 @@ jobs:
           if (-not $root -or -not (Test-Path (Join-Path $root.FullName 'boot\boot.img'))) { throw 'Invalid Windows payload' }
           Copy-Item -LiteralPath $app.Path -Destination (Join-Path $root.FullName 'booPhan.exe') -Force
           Remove-Item -LiteralPath (Join-Path $root.FullName 'Ventoy2Disk.exe') -Force -ErrorAction SilentlyContinue
+          Remove-Item -LiteralPath (Join-Path $root.FullName 'altexe') -Recurse -Force -ErrorAction SilentlyContinue
+          @("booPhan $version (test build)", "Source commit: $(git rev-parse HEAD)", "Boot payload run: ${{ inputs.payload_run_id || '46914470881' }}", "Normal default; Apple bundled ISO driver; not yet confirmed on both iMacs", "FAT root Finder metadata normalized and verified", "Custom EFI binaries in this CI build are unsigned") | Set-Content (Join-Path $root.FullName 'BUILD-INFO.txt')
           choco install nsis --no-progress -y
           $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
           New-Item -ItemType Directory -Force build\release | Out-Null
@@ -118,8 +121,7 @@ jobs:
           & $makensis "/DVERSION=$version" "/DSTAGE_PATH=$($root.FullName)" "/DICON_PATH=$icon" "/DOUTPUT_PATH=$output" Installer\Windows\booPhan.nsi
           if ($LASTEXITCODE -ne 0) { throw 'NSIS packaging failed' }
           Get-FileHash -Algorithm SHA256 $output | ForEach-Object { "$($_.Hash)  $([IO.Path]::GetFileName($_.Path))" } | Set-Content build\release\SHA256SUMS.txt
-          "Source commit: $(git rev-parse HEAD)" | Set-Content build\release\BUILD-INFO.txt
-          "Boot payload run: ${{ inputs.payload_run_id || '46837921276' }}" | Add-Content build\release\BUILD-INFO.txt
+          Copy-Item (Join-Path $root.FullName 'BUILD-INFO.txt') build\release\BUILD-INFO.txt
       - uses: actions/upload-artifact@v4
         with:
           name: booPhan-windows-hotfix

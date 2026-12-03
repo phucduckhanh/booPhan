@@ -1,5 +1,7 @@
 # booPhan 1.0.1 — bản kiểm thử sửa Normal trên iMac
 
+> **Đối chứng bổ sung 03/12/2026:** hai iMac Late 2015 thử đúng cùng một USB booPhan, giữ nguyên phiên bản và cấu hình: một máy hiện trong Option, một máy không hiện. USB phụ EFI Probe không hiện trên cả hai máy. Chưa có Model Identifier/Boot ROM riêng của hai máy; không suy rộng thành mọi iMac Late 2015 đã boot được. Lỗi nhận diện USB và lỗi Normal sau khi vào menu được theo dõi riêng.
+
 ## Kết quả thực tế trước bản này
 
 USB gốc đã vào thẳng menu booPhan trên iMac Late 2015. `Socola's Boot.ISO` treo khi chọn Normal, màn hình vẫn ở menu. WIMBOOT chạy được. Cùng ISO chạy Normal trên HP Pro SFF 400 G9. USB phụ EFI Probe/rEFInd không hiện; không tích hợp Probe như một giải pháp đã được xác nhận.
@@ -24,3 +26,7 @@ Kiểm tra tự động gồm các hàm C thực tế về GPT, FAT/LFN, I/O UEF
 CI hiện không được cấp khóa ký EFI. Các EFI tự biên dịch của gói CI chưa có chữ ký được firmware tin cậy; dấu chọn Secure Boot Support không tạo chữ ký hoặc tự thêm khóa vào máy. Bản kiểm thử iMac dùng trạng thái Secure Boot Support tắt đã xác định ở USB hiện tại. Không cam kết hỗ trợ máy T2, Apple silicon, chính sách dbx/SBAT hoặc CA 2023 chưa thử.
 
 Nguồn: [UEFI — Block I/O và IoAlign](https://uefi.org/specs/UEFI/2.10/13_Protocols_Media_Access.html), [Apple XNU — AppleDouble của thư mục gốc](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/vfs/vfs_xattr.c), [Apple NTFS — định dạng AFP_AfpInfo/FinderInfo](https://github.com/apple-oss-distributions/ntfs/blob/main/kext/ntfs_sfm.h).
+
+## Sửa đóng gói metadata Finder
+
+Linux vfat tự bỏ dấu chấm cuối của tên `._.` khi chép, tạo thành `._`. Bước đóng gói chuẩn hóa đúng bản ghi VFAT trên ảnh thường sau khi unmount, giữ nguyên alias SFN, cluster, hai bảng FAT và mọi file EFI. Đã đối chiếu icon theo byte và chạy fsck trước/sau chuyển GRUB trực tiếp. Thao tác này tự nằm trong quy trình đóng gói, không yêu cầu người dùng sửa USB bằng Terminal.

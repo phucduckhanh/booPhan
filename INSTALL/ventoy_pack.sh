@@ -300,6 +300,7 @@ sed 's/.*SCRIPT_DEL_THIS \(.*\)/\1/g' -i $tmpdir/WebUI/index.html
 
 #32MB disk img
 dd status=none if=$LOOP of=$tmpdir/ventoy/ventoy.disk.img bs=512 count=$VENTOY_SECTOR_NUM skip=$part2_start_sector
+python3 ../tools/fat_finder_metadata.py $tmpdir/ventoy/ventoy.disk.img || exit 1
 
 
 #4k image
