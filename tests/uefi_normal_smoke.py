@@ -54,7 +54,7 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
     run('ld','-nostdlib','-znocombreloc','-T',lib/'elf_x86_64_efi.lds',
         '-shared','-Bsymbolic',lib/'crt0-efi-x86_64.o',work/'probe.o',
         '-L'+str(lib),'-lefi','-lgnuefi','-o',work/'probe.so')
-    run('objcopy','-j','.text','-j','.sdata','-j','.data','-j','.dynamic',
+    run('objcopy','-j','.text','-j','.sdata','-j','.data','-j','.rodata*','-j','.bss','-j','.dynamic',
         '-j','.dynsym','-j','.rel','-j','.rela','-j','.reloc',
         '--output-target=efi-app-x86_64',work/'probe.so',work/'BOOTX64.EFI')
     probe = (work/'BOOTX64.EFI').read_bytes()

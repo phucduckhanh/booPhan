@@ -71,3 +71,7 @@ Lượt build 00474bc đã biên dịch được EFI/GRUB/IPXE; dừng ở CLI v
 Chuẩn bị `tests/uefi_normal_smoke.py` và workflow EFI regression với input `normal_payload`: dựng USB GPT/FAT trên **tệp ảnh thường**, dùng OVMF/QEMU, ISO tổng hợp và EFI nhỏ ghi mốc riêng rồi chủ động trả EFI_ABORTED. Thu ảnh menu/Normal và log sau khi VM dừng. Không ghi thiết bị vật lý hoặc dùng/upload ISO Socola. Phép thử này kiểm tra bàn giao Normal tới EFI và theme thực tế trong OVMF; không chứng minh Apple firmware hoặc đường vá WIM của Windows đã chạy. Chỉ ghi PASS khi đọc được mốc từ EFI trong ISO.
 
 Lượt f29b009 đã build/đóng gói thành công nhưng token CI bị GitHub trả 403 ở thao tác tạo release. Chưa khẳng định nguyên nhân chính sách cụ thể từ riêng mã 403. Chuẩn bị draft bằng tài khoản đã được phép đẩy repo trước khi dispatch, kiểm tra CI đọc được draft ngay đầu job và cache ZIP theo đúng commit trước khi chuyển tệp. Không dùng token rộng hơn trong workflow, không sửa thiết lập bảo mật của repo để xử lý lỗi này.
+
+### Kết quả OVMF đầu tiên và sửa asset
+
+Lượt 47067651013 đã vào menu booPhan và log tới `ban_giao_efi_bat_dau` của EFI trong ISO tổng hợp, nhưng chưa đọc được marker của probe nên chưa coi là PASS. Ảnh menu thật phát hiện logo gốc 1254 px che danh sách ISO dù theme đặt khung 128 px. Chuẩn bị bitmap 128 px trước khi nạp; repack riêng asset vào ảnh FAT, kiểm tra hash toàn bộ 14 EFI giữ nguyên, đọc lại PNG và chạy fsck cả ảnh hỗ trợ Secure Boot lẫn ảnh GRUB trực tiếp. Firmware tiếp tục dùng nguyên byte từ build 5d3cd48.
