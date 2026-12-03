@@ -1555,7 +1555,7 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
         return EFI_NOT_FOUND;
     }
 
-    return EFI_SUCCESS;
+    return Status;
 }
 
 EFI_STATUS EFIAPI VentoyEfiMain
@@ -1751,8 +1751,9 @@ EFI_STATUS EFIAPI VentoyEfiMain
     }
 
     ventoy_write_boot_log(ImageHandle, L"ung_dung_efi_ket_thuc", Status);
+    Print(L"BP-EFI E99 application return: %r\r\n", Status);
     ventoy_clear_input();
-    gST->ConOut->ClearScreen(gST->ConOut);
+    /* Keep the final diagnostic visible when returning to GRUB. */
 
     if (gDotEfiBoot && (EFI_NOT_FOUND == Status))
     {
@@ -1766,6 +1767,6 @@ EFI_STATUS EFIAPI VentoyEfiMain
         ventoy_unlock_res();
     }
 
-    return EFI_SUCCESS;
+    return Status;
 }
 

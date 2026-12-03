@@ -24,7 +24,7 @@ ISO người dùng để ở gốc phân vùng `ファン`. Máy phát triển c
 
 Windows Normal cũ chưa gọi `ventoy_cli_console` trước bàn giao EFI, trong khi WIMBOOT và Linux Normal có gọi. Bản thử giải phóng gfxterm và dùng console trước chuẩn bị/chainload Windows Normal. Vẫn đọc ISO theo block, không chép WIM/ISO vào RAM, không tự chọn WIMBOOT.
 
-Không gọi `boot` khi tạo chain hoặc `chainloader` thất bại; WIMBOOT trả về sẽ không rơi tiếp xuống Normal. Thêm mốc màn hình trước/sau hàm firmware, để không phụ thuộc log tệp vốn chỉ có sau khi EFI chạy và mở được FAT. Chưa xác nhận thay console khắc phục được treo trên iMac thật.
+Không gọi `boot` khi tạo chain hoặc `chainloader` thất bại; WIMBOOT trả về sẽ không rơi tiếp xuống Normal. Giữ mốc cuối trên màn hình khi EFI trả về lỗi và chuyển đúng trạng thái lỗi về GRUB. Thêm mốc màn hình trước/sau hàm firmware, để không phụ thuộc log tệp vốn chỉ có sau khi EFI chạy và mở được FAT. Chưa xác nhận thay console khắc phục được treo trên iMac thật.
 
 ## Đọc kết quả một lượt thử
 
@@ -34,6 +34,7 @@ Không gọi `boot` khi tạo chain hoặc `chainloader` thất bại; WIMBOOT t
 
 | Mốc cuối | Khoảng cần điều tra tiếp |
 |---|---|
+| BP-GRUB 00, chưa 01 | Chuyển gfxterm sang console firmware chưa xong |
 | G10 read EFI, chưa G20 | Đọc ứng dụng EFI từ ESP/cấp phát/chuẩn bị PE trước LoadImage |
 | G20, chưa G21 | Firmware LoadImage chưa trả về |
 | G21 thành công, chưa G30 | Xử lý sau LoadImage hoặc các hook GRUB trước callback boot |
@@ -60,3 +61,7 @@ Nguồn mô tả các giao thức console: [UEFI 2.10, Console Support](https://
 ## Bộ thu log đi kèm
 
 Gói `booPhan-Normal-Logs-Mac.zip` chỉ thu log, không chứa chương trình xóa/tạo USB phụ. Có binary universal Intel/arm64 và mã nguồn. Chạy bấm đúp sau khi quay lại macOS. 19 kiểm thử local đã qua khi tính thêm bốn ca kiểm tra bộ đọc GPT/FAT/EFI/log trên ảnh thường; binary Intel cũng đã chạy qua Rosetta và giữ nguyên hash đầu vào. Xem [phạm vi và giới hạn](../tools/macos-diagnostics/README.md).
+
+### Sửa môi trường build
+
+Lượt build 00474bc đã biên dịch được EFI/GRUB/IPXE; dừng ở CLI vì gọi `mips64el-linux-musl-gcc` không có trong môi trường. Dùng lại cấu hình `mips-linux-gnu-gcc`/strip đã xác minh ở 1.0.1 và bật fail-fast trong script CLI/FAT. Đây là sửa công cụ build, không nhập lại thay đổi firmware Normal của 1.0.1. Kho artifact Actions đầy nên các gói/log thử được lưu trong draft release riêng theo commit; không thay file/tag 1.0.1.

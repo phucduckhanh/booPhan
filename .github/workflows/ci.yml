@@ -102,7 +102,13 @@ jobs:
         Copy-Item -LiteralPath $app.Path -Destination (Join-Path $root.FullName 'booPhan.exe') -Force
         Remove-Item -LiteralPath (Join-Path $root.FullName 'Ventoy2Disk.exe') -Force -ErrorAction SilentlyContinue
         Remove-Item -LiteralPath (Join-Path $root.FullName 'altexe') -Recurse -Force -ErrorAction SilentlyContinue
-        if (-not (Test-Path (Join-Path $root.FullName 'tool\VolumeRoot\.VolumeIcon.icns'))) { throw 'Missing data-volume icons' }
+        # The 1.0.0 Windows payload removes tool/ during packing. Stage the
+        # reference assets explicitly; their presence does not certify volume UI.
+        $iconStage = Join-Path $root.FullName 'tool'
+        New-Item -ItemType Directory -Force $iconStage | Out-Null
+        Copy-Item ICON\VolumeRoot $iconStage -Recurse -Force
+        Copy-Item ICON\BootVolumeRoot $iconStage -Recurse -Force
+        if (-not (Test-Path (Join-Path $iconStage 'VolumeRoot\.VolumeIcon.icns'))) { throw 'Missing reference data-volume icon' }
         @("booPhan $version", "Source: $source", "Workflow: $env:GITHUB_RUN_ID", "Normal test 1: 1.0.0 baseline; console handoff; GRUB/EFI boundary tracing", "Secure Boot: custom EFI binaries are unsigned in this CI build; firmware verification requires a trusted signature") | Set-Content (Join-Path $root.FullName 'BUILD-INFO.txt')
         $env:BOOPHAN_STAGE = $root.FullName
         $env:BOOPHAN_ICON = (Resolve-Path ICON\VolumeRoot\booPhan.ico).Path
