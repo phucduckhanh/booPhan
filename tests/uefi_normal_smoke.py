@@ -40,9 +40,8 @@ def main(payload, work):
 #include <efilib.h>
 EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
     const char *p = "BOOPHAN_NORMAL_PROBE_ENTERED\n";
-    InitializeLib(image, table);
+    (void)image; (void)table;
     for (; *p; p++) __asm__ volatile("outb %0, %1" : : "a"(*p), "Nd"((unsigned short)0x402));
-    Print(L"BOOPHAN NORMAL PROBE ENTERED: intentional EFI_ABORTED\r\n");
     return EFI_ABORTED;
 }
 ''')
