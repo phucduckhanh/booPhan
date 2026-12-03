@@ -56,3 +56,7 @@ Mốc màn hình không được lưu tự động trước khi hệ thống t�
 15 kiểm thử, gồm xác nhận YES đủ tám kiểu hoa/thường và chỉ một hộp xác nhận xóa: mã tạo/cập nhật GPT và FAT cũ; thực thi hàm menu thật với console/chainload/boot được mô phỏng để kiểm tra thứ tự và xử lý lỗi; biên dịch hàm xả phím thật với firmware giả luôn trả thành công, giới hạn thời gian tiến trình kiểm tra. Khi build, kiểm tra config/theme/logo và chuỗi entry mới trong EFI từ ảnh FAT thật, chuyển bộ nạp trực tiếp và chạy fsck FAT. Kiểm thử và build thành công không thay thế kết quả Normal trên iMac.
 
 Nguồn mô tả các giao thức console: [UEFI 2.10, Console Support](https://uefi.org/specs/UEFI/2.10/12_Protocols_Console_Support.html). Nhận định khác biệt Normal/WIMBOOT ở trên dựa trên mã nguồn booPhan, là giả thuyết cần kiểm tra trên thiết bị.
+
+## Bộ thu log đi kèm
+
+Gói `booPhan-Normal-Logs-Mac.zip` chỉ thu log, không chứa chương trình xóa/tạo USB phụ. Có binary universal Intel/arm64 và mã nguồn. Chạy bấm đúp sau khi quay lại macOS. 19 kiểm thử local đã qua khi tính thêm bốn ca kiểm tra bộ đọc GPT/FAT/EFI/log trên ảnh thường; binary Intel cũng đã chạy qua Rosetta và giữ nguyên hash đầu vào. Xem [phạm vi và giới hạn](../tools/macos-diagnostics/README.md).
