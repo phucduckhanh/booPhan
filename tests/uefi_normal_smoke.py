@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import shutil
 import socket
+import struct
 import subprocess
 import time
 import uuid
@@ -55,7 +56,11 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
         '-L'+str(lib),'-lefi','-lgnuefi','-o',work/'probe.so')
     run('objcopy','-j','.text','-j','.sdata','-j','.data','-j','.dynamic',
         '-j','.dynsym','-j','.rel','-j','.rela','-j','.reloc',
-        '--target=efi-app-x86_64',work/'probe.so',work/'BOOTX64.EFI')
+        '--output-target=efi-app-x86_64',work/'probe.so',work/'BOOTX64.EFI')
+    probe = (work/'BOOTX64.EFI').read_bytes()
+    pe = struct.unpack_from('<I', probe, 60)[0]
+    if probe[:2] != b'MZ' or probe[pe:pe+4] != b'PE\0\0' or struct.unpack_from('<H', probe, pe+4)[0] != 0x8664 or struct.unpack_from('<H', probe, pe+24+68)[0] != 10:
+        raise RuntimeError('The synthetic probe must be a valid x64 EFI application')
     root = work/'iso-root'; (root/'efi/boot').mkdir(parents=True)
     shutil.copy2(work/'BOOTX64.EFI',root/'efi/boot/bootx64.efi')
     # Windows dispatch without a real WIM: exercises unknown-image Normal.
