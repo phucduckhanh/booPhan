@@ -2,6 +2,12 @@
 
 Cập nhật 04/12/2026. Mục tiêu duy nhất: cùng USB/ISO Socola chạy Normal trên iMac như HP. Hình thức, icon và các mục checklist còn lại để sau; không thay theme/menu hoặc bộ nạp GRUB trong gói này.
 
+## Tải và kiểm chứng gói đã build
+
+[Release iMac Normal core test 2](https://github.com/phucduckhanh/booPhan/releases/tag/imac-core-test2-3f46034); file `booPhan-1.0.0-imac-core-test2-3f46034-Windows.exe`, 18.323.223 byte. SHA-256 `a21a4d982fc60cfde6af02c6c070ebc8bcb6299414ab011854f9b377d194d1c1`.
+
+[Workflow 47191671982](https://github.com/phucduckhanh/booPhan/actions/runs/47191671982) thành công: 4 ca entry, build GCC48, AutoGen không còn DxeDebugLibConstructor, hai ảnh FAT qua fsck, OVMF vào EFI tổng hợp rồi nhận trạng thái trả về, Windows MSVC/NSIS. Proof xác nhận 20 tệp được bảo vệ giữ nguyên; Normal x64 mới có SHA-256 `8903b6f5554e3191c673282ddb4364d6c02d73c61c4607fb6300eafa15db2d4a`. Nguồn gói `3f460344183b4531d429f8ff255fb63bb3cf0e67`; các commit tài liệu sau đó không đổi EXE/tag.
+
 ## Thay đổi và căn cứ
 
 Ảnh máy thật dừng ở G30 StartImage, sau LoadImage 0x0, trước E01. Ba hash EFI, GPT và hai bảng FAT đã đối chiếu đúng; bộ thu log v2 đọc USB thật thành công nhưng chưa có boot log.

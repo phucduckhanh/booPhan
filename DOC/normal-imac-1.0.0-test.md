@@ -1,5 +1,7 @@
 # Điều tra Windows Normal trên iMac — nền 1.0.0
 
+> **04/12/2026:** đã có gói sửa lõi `imac-core-test2-3f46034`. StdErr DebugLib của SDK gọi CreateEventEx trước main không kiểm tra hỗ trợ; bản này bỏ constructor đó riêng cho Normal x64, thêm entry trước constructors và đổi các mốc sang OutputString literal. Build, hash 20 tệp giữ nguyên, FAT/fsck, OVMF Normal synthetic và MSVC/NSIS đều qua. Chưa có kết quả trên iMac thật với gói mới; không coi giả thuyết là nguyên nhân đã xác nhận. [Tải, checksum và hướng dẫn triển khai](huong-dan-trien-khai-imac.md). Chỉ tập trung Normal; hình thức/checklist khác để sau.
+
 > **Kết quả mới nhất, 03/12/2026:** đã nhận ảnh test iMac. Icon Option và hình thức menu booPhan được người dùng duyệt; Normal vẫn treo tại G30 sau LoadImage thành công. ZIP thu log đầu tiên chưa đọc được USB; đã chuẩn bị bộ thu log v2 riêng, chưa sửa/build bộ cài hoặc EFI booPhan. Các yêu cầu logo EXE, giao diện, thông tin theme/menu, link `@phucduckhanh`, hai icon phân vùng tự áp dụng và hộp YES vẫn ở [checklist bản tiếp theo](yeu-cau-ban-tiep-theo.md). Giữ nguyên bố cục đã duyệt và bản 1.0.1.
 
 Cập nhật 03/12/2026: người dùng xác nhận chiếc iMac không hiện USB có **cổng USB hỏng**. Đổi sang cổng hoạt động đã vào được menu; chọn Normal vẫn treo. Không tiếp tục coi hiện tượng không nhận USB ở máy này là bằng chứng lỗi GPT/FAT hay yêu cầu rEFInd. Lỗi USB phụ cũ chưa có kết luận riêng.

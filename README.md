@@ -9,7 +9,7 @@ Hỗ trợ: Telegram @phucduckhanh — https://t.me/phucduckhanh
 
 ## Bản build Windows
 
-Bộ cài đang dùng để đối chiếu là [Normal test 1](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.0-normal-test1), tên có commit `627d9d6`. **Normal vẫn treo trên iMac thật**, không coi đây là gói ổn định. Nguồn hiện tại ở nhánh `test-1.0.0-imac-normal`; hướng dẫn, kiểm thử và kết quả được lưu cùng mã nguồn.
+Bản sửa lõi mới nhất: [iMac Normal core test 2](https://github.com/phucduckhanh/booPhan/releases/tag/imac-core-test2-3f46034), EXE `booPhan-1.0.0-imac-core-test2-3f46034-Windows.exe`. Chỉ thay ứng dụng EFI Normal x64 để bỏ constructor debug trước hàm chính và thêm mốc entry không cấp phát. Build, FAT, hash và OVMF đã qua; **chưa xác nhận kết quả Normal trên iMac thật với gói mới**. [Hướng dẫn triển khai](DOC/huong-dan-trien-khai-imac.md): dùng Update, giữ ISO và cấu hình Secure Boot Support OFF đang đối chứng. Hình thức/checklist khác hoãn đến khi giải quyết Normal. Gói Normal test 1 được giữ làm đối chứng. Nguồn hiện tại ở nhánh `test-1.0.0-imac-normal`.
 
 Bộ thu log macOS hiện tại: [gói chẩn đoán v2](https://github.com/phucduckhanh/booPhan/releases/tag/diagnostics-macos-v2). Gói này chỉ đọc USB để lấy GPT/FAT, hash EFI và boot log nếu có; không phải bộ cài USB. Giải nén, chạy `Thu-log-booPhan.command`, lấy ZIP trong `Reports`. [Mã nguồn và giới hạn](tools/macos-diagnostics/README.md).
 

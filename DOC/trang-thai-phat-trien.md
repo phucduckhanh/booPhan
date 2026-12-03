@@ -46,3 +46,11 @@ Khi dọn, giữ lại kết luận nghiên cứu, commit nguồn và kiểm th�
 - Hai gói thử Normal test 1/1.0.1 đã có chú thích kết quả mới và vai trò lịch sử. Không có EXE sản phẩm mới được build trong lần đồng bộ.
 - Đã chuyển log build 00474bc sang release nghiên cứu rồi xóa draft dư đó. Draft `normal-test1-build-5d3cd48` vẫn là đầu vào được workflow dùng nên giữ; 1.0.1 và Normal test 1 vẫn dùng so sánh cho lỗi chưa giải quyết. Dọn tiếp khi các điều kiện ở trên thỏa mãn.
 - Báo cáo máy gốc, ảnh cá nhân và ISO không được đưa lên GitHub. Các kết luận đã lọc và hash cần đối chiếu nằm trong tài liệu repo.
+
+## Ưu tiên hiện tại — 04/12/2026
+
+Người dùng yêu cầu chỉ giải quyết HP chạy Normal nhưng iMac treo; hoãn hình thức và các mục checklist khác đến khi giải quyết được Normal, tiết kiệm lượt thử/usage. Các chỉnh sửa hình thức đã làm dở được lưu riêng, không nằm trong gói lõi.
+
+Đã push và build release `imac-core-test2-3f46034`, nguồn `3f460344183b4531d429f8ff255fb63bb3cf0e67`. Thay riêng ứng dụng Normal x64: bỏ StdErr debug constructor trước main và thêm entry markers không cấp phát. 20 tệp bảo vệ trong ảnh boot giữ nguyên byte. Bốn ca entry, build GCC48, hai ảnh FAT/fsck, OVMF synthetic Normal và Windows MSVC/NSIS đều qua; EXE đã tải lại và đối chiếu digest GitHub. Hướng dẫn, checksum, bộ thu log v2 và toàn bộ bằng chứng có trên release.
+
+**Chưa xác nhận đã hết treo trên iMac thật.** Việc Root CreateEventEx có phải nguyên nhân trên đúng firmware đó cần kết quả triển khai gói này. Nếu vẫn treo, dùng mốc A00/A10/A11/A20/E01 và log normal_test=2 để khoanh vùng; không quay lại chỉnh giao diện hoặc lặp lại GPT/MBR/USB phụ. Xem [hướng dẫn triển khai](huong-dan-trien-khai-imac.md).
