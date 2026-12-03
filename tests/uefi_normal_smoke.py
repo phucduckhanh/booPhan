@@ -34,7 +34,7 @@ def main(payload, work):
     verify(work/'esp.img.xz', work/'esp.img')
 
     # A tiny x64 EFI deliberately returns EFI_ABORTED after proving the ISO
-    # handoff. It uses a QEMU-only debug port and also prints on the console.
+    # handoff. It uses a QEMU-only debug port, without console-library dependencies.
     (work/'probe.c').write_text(r'''
 #include <efi.h>
 #include <efilib.h>

@@ -75,3 +75,14 @@ Lượt f29b009 đã build/đóng gói thành công nhưng token CI bị GitHub 
 ### Kết quả OVMF đầu tiên và sửa asset
 
 Lượt 47067651013 đã vào menu booPhan và log tới `ban_giao_efi_bat_dau` của EFI trong ISO tổng hợp, nhưng chưa đọc được marker của probe nên chưa coi là PASS. Ảnh menu thật phát hiện logo gốc 1254 px che danh sách ISO dù theme đặt khung 128 px. Chuẩn bị bitmap 128 px trước khi nạp; repack riêng asset vào ảnh FAT, kiểm tra hash toàn bộ 14 EFI giữ nguyên, đọc lại PNG và chạy fsck cả ảnh hỗ trợ Secure Boot lẫn ảnh GRUB trực tiếp. Firmware tiếp tục dùng nguyên byte từ build 5d3cd48.
+
+### Nghiệm thu gói thử 627d9d6
+
+- Build firmware + MSVC/NSIS + ảnh FAT từ 5d3cd48: [47063389125](https://github.com/phucduckhanh/booPhan/actions/runs/47063389125), thành công; 19 kiểm thử.
+- Repack duy nhất PNG menu 128 px, hash 14 EFI giữ nguyên; fsck cả ảnh hỗ trợ Secure Boot và ảnh GRUB trực tiếp, build Windows mới: [47071184518](https://github.com/phucduckhanh/booPhan/actions/runs/47071184518), thành công.
+- OVMF probe đã vào EFI trong ISO và trả EFI_ABORTED có chủ đích; log ghi `efi_tra_quyen_dieu_khien` và `ung_dung_efi_ket_thuc` với Aborted: [47072564836](https://github.com/phucduckhanh/booPhan/actions/runs/47072564836), thành công. Đây là kiểm tra Windows-dispatch/unknown-image Normal tới EFI tổng hợp; chưa chạy đường vá WIM/Windows thật.
+- Ảnh menu thật xác nhận logo ở đầu trang, không che danh sách ISO. Khi OVMF chuyển VGA sang text mode trong môi trường headless, ảnh chụp có thể là 1 px; dùng boot log và marker debug của probe để kiểm tra phần đó.
+- Tệp cuối: `booPhan-1.0.0-normal-test1-627d9d6-Windows.exe`, 21.757.435 byte, SHA-256 `b77167573975444ec5fe3055ed49f1e3550995d902fb0b4035f9b68fd00e5188`.
+- Giữ nguyên 1.0.1/tag c314a10. Lỗi Normal trên iMac thật vẫn chờ thử lại; không đánh dấu đã khắc phục chỉ từ máy ảo.
+
+Nguồn xác minh cơ chế console trong tar GRUB dùng để build: `grub-core/term/efi/console.c` khởi tạo console bằng `grub_efi_set_text_mode(1)`; `grub-core/term/gfxterm.c` gọi `grub_video_restore()` khi kết thúc gfxterm. Đây là căn cứ cho phép thử chuyển console, chưa phải bằng chứng nguyên nhân trên firmware Apple.
