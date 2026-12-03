@@ -2,14 +2,16 @@
 
 **booPhan** là dự án mã nguồn mở hướng tới tạo USB khởi động nhiều bộ cài và công cụ cứu hộ. Giao diện, hướng dẫn và thông báo do dự án biên soạn được ưu tiên sử dụng tiếng Việt.
 
-Phiên bản khởi đầu của dự án: **1.0.0**. Đây là mốc bắt đầu kiểm tra trên các nhóm máy; số phiên bản không đồng nghĩa với việc đã xác nhận tương thích toàn bộ phần cứng.
+Dự án đang **dần hoàn thiện bản đầu tiên**, giữ nền mã nguồn `1.0.0`. Các tên 1.0.0 cũ, 1.0.1 và Normal test 1 là mốc thử nghiệm để đối chiếu, chưa phải chuỗi bản ổn định đã nghiệm thu. Các bản cũ có thể được bỏ khi không còn cần, sau khi đã lưu nguồn, kết quả nghiên cứu và bằng chứng cần thiết. Xem [trạng thái phát triển và cách tiếp tục](DOC/trang-thai-phat-trien.md).
 
 Kho mã nguồn: https://github.com/phucduckhanh/booPhan  
 Hỗ trợ: Telegram @phucduckhanh — https://t.me/phucduckhanh
 
 ## Bản build Windows
 
-Sau mỗi lần cập nhật nhánh `master`, GitHub Actions tạo bộ cài chạy trực tiếp một tệp: `booPhan-1.0.0-Windows.exe`. Tải artifact `booPhan-windows` trong trang chạy workflow; artifact trung gian chỉ dùng nội bộ cho bước đóng gói.
+Bộ cài đang dùng để đối chiếu là [Normal test 1](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.0-normal-test1), tên có commit `627d9d6`. **Normal vẫn treo trên iMac thật**, không coi đây là gói ổn định. Nguồn hiện tại ở nhánh `test-1.0.0-imac-normal`; hướng dẫn, kiểm thử và kết quả được lưu cùng mã nguồn.
+
+Bộ thu log macOS hiện tại: [gói chẩn đoán v2](https://github.com/phucduckhanh/booPhan/releases/tag/diagnostics-macos-v2). Gói này chỉ đọc USB để lấy GPT/FAT, hash EFI và boot log nếu có; không phải bộ cài USB. Giải nén, chạy `Thu-log-booPhan.command`, lấy ZIP trong `Reports`. [Mã nguồn và giới hạn](tools/macos-diagnostics/README.md).
 
 ## Tương thích khởi động
 
@@ -17,16 +19,18 @@ Phương án GPT, UEFI x64, Secure Boot và các giới hạn đã rà soát đ�
 
 ### Kết quả thử trên máy thật
 
-Ghi nhận ngày **02/12/2026** theo báo cáo của người dùng:
+Ghi nhận đến **03/12/2026** theo báo cáo và kết quả đọc USB của người dùng:
 
 | Máy | Kết quả |
 |---|---|
-| **HP Pro SFF 400 G9 Desktop PC** | Đã dùng ổn trong lượt thử của người dùng; chưa ghi nhận đầy đủ bản build, firmware và ISO. |
-| **iMac Late 2015 (Intel)** | USB **không hiện trong menu chọn ổ khởi động khi giữ Option (⌥)**; chưa vào được booPhan. Đang điều tra, chưa xác nhận khắc phục trên máy thật. |
+| **HP Pro SFF 400 G9 Desktop PC** | Người dùng đã chạy Normal với cùng ISO Socola; tiếp tục giữ làm đối chứng khi hoàn thiện. |
+| **iMac Late 2015 (Intel)** | Cổng USB hỏng đã được xác định; dùng cổng tốt đã vào menu. Icon Option và bố cục menu booPhan được duyệt. Normal vẫn treo tại `G30 StartImage`, sau `LoadImage: 0x0`; WIMBOOT đã chạy ở lượt trước. |
 
 Chi tiết bằng chứng, thông tin còn thiếu và cách khoanh vùng nằm trong [Kết quả thử phần cứng](DOC/ket-qua-thu-phan-cung.md). Không suy rộng kết quả HP cho mọi máy HP hoặc mọi ISO.
 
-Lượt thử bổ sung trên iMac: hệ điều hành vẫn nhận USB; GPT, MBR và bỏ Secure Boot Support đều chưa làm USB hiện trong menu Option. Xem [kiểm tra ảnh boot và lỗi bản ghi FAT đã tái hiện](DOC/kiem-tra-anh-boot-imac.md); chưa xác nhận khắc phục trên iMac thật.
+Báo cáo thu log v2 đã đọc đúng USB: GPT chính/dự phòng hợp lệ, hai bảng FAT khớp, ba hash bộ nạp/ứng dụng EFI khớp Normal test 1. Không có file boot log. [Điều tra Normal và bước tiếp theo](DOC/normal-imac-1.0.0-test.md) phân biệt bằng chứng máy thật, kiểm thử máy ảo và giả thuyết chưa xác nhận.
+
+Toàn bộ yêu cầu còn lại — logo EXE, footer/liên hệ `@phucduckhanh`, thông tin theme, hai icon volume trên Windows/macOS, hộp YES và mặc định đa máy — nằm trong [checklist hoàn thiện](DOC/yeu-cau-ban-tiep-theo.md). Giữ bố cục/icon đã duyệt; chỉ đánh dấu hoàn tất khi đúng phạm vi đã kiểm chứng.
 
 ## Cấu hình ổ đĩa
 

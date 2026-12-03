@@ -1,0 +1,40 @@
+# Trạng thái phát triển booPhan và cách tiếp tục
+
+Cập nhật 03/12/2026 theo yêu cầu người dùng: **coi đây là giai đoạn hoàn thiện bản đầu tiên**, dần sửa và nghiệm thu. Giữ `VERSION=1.0.0` ở nền đang làm; không tự tăng thành 1.0.2 chỉ vì trước đây từng có gói thử 1.0.1.
+
+## Điểm bắt đầu cho lần làm tiếp
+
+- Nhánh hiện tại: [`test-1.0.0-imac-normal`](https://github.com/phucduckhanh/booPhan/tree/test-1.0.0-imac-normal). Xuất phát từ hotfix 1.0.0 thật; không nhập nguyên thay đổi đọc BlockIO/ép driver ISO của 1.0.1 vào phép thử cùng lúc.
+- [Checklist đã thống nhất](yeu-cau-ban-tiep-theo.md): nơi ghi đầy đủ yêu cầu logo EXE, giao diện, liên hệ, theme, hai logo phân vùng, YES, mặc định và kiểm thử phần cứng.
+- [Điều tra Normal trên iMac](normal-imac-1.0.0-test.md): ảnh/mốc treo được chép lại thành kết luận kỹ thuật, các hash đã xác minh, kết quả OVMF và giả thuyết cần kiểm chứng.
+- [Báo cáo phần cứng](ket-qua-thu-phan-cung.md): phân biệt lỗi cổng USB đã xác định với treo Normal sau khi vào menu.
+- [Mã nguồn bộ thu log](../tools/macos-diagnostics/README.md), [kiểm thử collector](../tests/test_macos_collector.py) và [kiểm thử đọc ảnh GPT/FAT](../tests/test_macos_audit.py).
+
+## Những gì đã biết
+
+Icon Startup Manager khi giữ Option và hình thức menu booPhan đã được người dùng duyệt trên iMac. Giữ bố cục/logo này khi sửa Normal. Icon volume trong Explorer/Finder và các mục nhận diện còn thiếu vẫn chưa được nghiệm thu.
+
+Normal chạy với ISO Socola trên HP, treo trên iMac Late 2015. Lượt Normal test 1 dừng ở `G30 UEFI StartImage begin`; LoadImage trả `0x0`, chưa thấy E01. Báo cáo thu log v2 đã đọc đúng USB: GPT CRC/bản dự phòng đúng, hai bảng FAT khớp, ba hash bộ nạp/ứng dụng EFI đúng bản thử; không có boot log. Chưa chốt nguyên nhân là StartImage, khởi tạo thư viện hay xuất console đầu tiên. Không coi WIMBOOT chạy hoặc OVMF vào EFI tổng hợp là đã sửa Normal trên iMac.
+
+Bước nghiên cứu tiếp là đường entry trước `VentoyEfiMain`, constructor và lần `Print` đầu tiên. Không sửa đường ISO/WIM theo suy đoán, không yêu cầu tạo lại USB chỉ để lặp dữ liệu đã có.
+
+## Gói thử, nguồn và khả năng đối chiếu
+
+| Gói | Mục đích / trạng thái |
+|---|---|
+| [Normal test 1](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.0-normal-test1) | Gói Windows đã thử; firmware `5d3cd48`, đóng gói `627d9d6`. Giữ để đối chiếu treo G30; chưa ổn định. |
+| [Bộ thu log macOS v2](https://github.com/phucduckhanh/booPhan/releases/tag/diagnostics-macos-v2) | Đã đọc được USB thật sau khi v1 bỏ sót trường Whole; ZIP, SHA-256 và thông tin nguồn đi kèm release. Không thay bộ cài/EFI trên USB. |
+| [Gói thử 1.0.1](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.1) | Mốc nghiên cứu cũ `c314a10`; không phải bản nền hiện tại, tạm giữ để so sánh thay đổi UEFI và bộ cài. |
+| Nhánh `fix-imac-efi-discovery` | Lưu nghiên cứu trước khi quay lại nền 1.0.0, gồm checkpoint `5cc4dae`; không tự gộp vào nhánh hiện tại hoặc master. |
+
+Nguồn và kiểm thử phải nằm trong Git. Các ZIP/EXE dùng để thử nằm ở GitHub Releases, có checksum, commit và hướng dẫn; không dựa vào artifact Actions ngắn hạn hay đường dẫn máy cá nhân để làm tiếp. Giữ riêng tên gói chẩn đoán và tên bộ cài sản phẩm.
+
+## Dọn các bản cũ khi không còn cần
+
+Người dùng cho phép **bỏ cả các bản 1.0.0 cũ và 1.0.1** nếu không dùng hoặc về sau không còn cần. Điều này thay thế yêu cầu cũ giữ 1.0.1 vô thời hạn. Hiện các mốc Normal test 1/1.0.1 còn có ích cho đối chiếu; chưa xóa chỉ để đổi cách gọi bản đầu tiên.
+
+Khi dọn, giữ lại kết luận nghiên cứu, commit nguồn và kiểm thử cần thiết; kiểm tra không còn workflow hoặc hướng dẫn phụ thuộc asset/tag đó; sửa các liên kết tải trỏ tới bản thay thế. Không cần giữ mọi gói thử như bản sản phẩm lâu dài, cũng không xóa lịch sử Git để làm lại từ đầu.
+
+## Kiểm chứng lần đồng bộ này
+
+Chạy các kiểm thử trong `tests/test_*.py`, kiểm tra cú pháp collector và manifest/checksum ZIP. Những kiểm tra này xác nhận hành vi mã/ảnh đĩa và bộ thu log; Normal trên iMac vẫn chờ được sửa và thử trên máy thật. Không phát hành một EXE mới chỉ vì cập nhật tài liệu hoặc đồng bộ GitHub.

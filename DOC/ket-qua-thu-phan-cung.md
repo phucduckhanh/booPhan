@@ -4,6 +4,13 @@
 
 Tài liệu ghi nhận kết quả thực tế do người dùng báo lại. Một kết quả thành công chỉ áp dụng cho máy và lượt thử đó; không suy rộng thành hỗ trợ mọi máy cùng hãng hoặc mọi ISO.
 
+## Kết quả mới nhất ngày 03/12/2026 — Normal test 1
+
+- Người dùng duyệt icon USB khi giữ Option và hình thức menu booPhan trên iMac thật (`IMG_3154.HEIC`, tiêu đề `booPhan 1.0.0 - Normal test 1`). Giữ nguyên bố cục/logo đã duyệt; các mục thông tin và icon volume trong Windows/macOS vẫn theo checklist, chưa suy rộng thành đạt cả bốn trường hợp.
+- Normal vẫn treo. `IMG_3155.HEIC` kết thúc tại `G30 UEFI StartImage begin`, sau `G21 UEFI LoadImage returned: 0x0`; chưa thấy E01 hoặc G31. Đường chuyển console/LoadImage đã qua, chưa chứng minh Windows hoặc phần đọc ISO của ứng dụng EFI đã chạy.
+- ISO đọc trực tiếp từ USB khớp bản sao đã kiểm tra: 1.029.810.176 byte, SHA-256 `62c0e3120c2dddcd23dab12544f51f3bb022bb35f40badf4b9fc1b09efb7f39d`. Báo cáo v2 `Mac-20261203-171512` đã đọc USB thật: GPT chính/dự phòng và CRC bảng khớp, FAT16 hai bản khớp; ba hash GRUB x64/IA32 trực tiếp và ứng dụng EFI Normal khớp bản thử. Không có file boot log; chưa kết luận StartImage/khởi tạo/Print là nguyên nhân cụ thể. Xem [phân tích báo cáo và bước tiếp tục](normal-imac-1.0.0-test.md#báo-cáo-v2-mac-20261203-171512-đã-đọc-được-usb-thật).
+- WIMBOOT chạy ở lượt trước là kết quả lịch sử, chưa có báo cáo thử lại WIMBOOT trong lượt ảnh này. Normal trên iMac vẫn chưa đạt; giữ nguyên bản 1.0.1 để đối chiếu.
+
 ## Báo cáo ngày 02/12/2026
 
 | Máy | Kết quả do người dùng báo | Giai đoạn lỗi / bằng chứng | Thông tin còn thiếu |

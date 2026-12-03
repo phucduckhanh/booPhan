@@ -1,6 +1,51 @@
 # Điều tra Windows Normal trên iMac — nền 1.0.0
 
+> **Kết quả mới nhất, 03/12/2026:** đã nhận ảnh test iMac. Icon Option và hình thức menu booPhan được người dùng duyệt; Normal vẫn treo tại G30 sau LoadImage thành công. ZIP thu log đầu tiên chưa đọc được USB; đã chuẩn bị bộ thu log v2 riêng, chưa sửa/build bộ cài hoặc EFI booPhan. Các yêu cầu logo EXE, giao diện, thông tin theme/menu, link `@phucduckhanh`, hai icon phân vùng tự áp dụng và hộp YES vẫn ở [checklist bản tiếp theo](yeu-cau-ban-tiep-theo.md). Giữ nguyên bố cục đã duyệt và bản 1.0.1.
+
 Cập nhật 03/12/2026: người dùng xác nhận chiếc iMac không hiện USB có **cổng USB hỏng**. Đổi sang cổng hoạt động đã vào được menu; chọn Normal vẫn treo. Không tiếp tục coi hiện tượng không nhận USB ở máy này là bằng chứng lỗi GPT/FAT hay yêu cầu rEFInd. Lỗi USB phụ cũ chưa có kết luận riêng.
+
+## Lượt test mới: IMG_3154 và IMG_3155
+
+- Người dùng xác nhận icon ở Startup Manager khi giữ Option đã ưng. `IMG_3154.HEIC` cho thấy theme booPhan, tiêu đề `booPhan 1.0.0 - Normal test 1` và ISO Socola; người dùng duyệt hình thức menu này. Không đổi logo/bố cục đã duyệt khi sửa Normal; các thông tin liên hệ/bản quyền còn thiếu vẫn theo checklist.
+- `IMG_3155.HEIC` cho thấy đã qua chuyển console và chuẩn bị ISO, đọc `(hd0,2)/ventoy/ventoy_x64.efi`, `G20 UEFI LoadImage begin: 86016 bytes`, `G21 UEFI LoadImage returned: 0x0`, `BP-GRUB 03 boot (StartImage follows)`, cuối cùng `G30 UEFI StartImage begin`. Chưa thấy G31 hoặc E01.
+- **Kết luận có bằng chứng:** đường nạp EFI đã trả thành công; lỗi hiện nằm sau mốc trước lời gọi StartImage và trước mốc E01 nhìn thấy được. Bản thử chuyển console chưa khắc phục Normal trên iMac thật. Không tiếp tục mô tả lỗi này là treo ở theme/menu hay firmware không nhận USB.
+- **Chưa kết luận:** không thấy E01 chưa chứng minh chắc chắn hàm chính chưa chạy. E01 hiện dùng `Print` của EDK2 trong `VentoyEfiMain`, sau phần khởi tạo thư viện; cần phân biệt firmware StartImage, khởi tạo thư viện và chính đường xuất console/Print. Chưa tới mức có bằng chứng quy lỗi cho đọc WIM, driver ISO hoặc Windows; không đổi các phần này chỉ dựa vào ảnh.
+- Đã đọc ISO trực tiếp từ USB `ファン` ở chế độ chỉ đọc: 1.029.810.176 byte, SHA-256 `62c0e3120c2dddcd23dab12544f51f3bb022bb35f40badf4b9fc1b09efb7f39d`. Khớp bản sao đã kiểm tra trước đây; riêng việc đối chiếu ISO không xác nhận hash EFI/phiên bản bộ cài trên USB.
+- USB đang hiện vùng dữ liệu trong Finder; báo cáo EFI/log cần bộ thu log riêng, không tìm trong thư mục gốc ISO. Bộ thu đọc trực tiếp ESP dù phân vùng này chưa mount. Người dùng đã mở `Thu-log-booPhan.command` trong Downloads và đang ở bước nhập nhãn máy; Enter bỏ qua nhãn, sau đó cấp quyền đọc bằng mật khẩu quản trị nếu được hỏi.
+- Chờ ZIP `Reports/<nhãn>-<thời gian>.zip`. Nếu không có boot log mới thì vẫn giữ báo cáo GPT/FAT/hash; sự vắng log có thể phù hợp treo trước khi logger chạy, không phải lý do cài/xóa USB lại. Không tự coi log cũ còn trên ESP là log của lượt treo mới.
+
+### Báo cáo Mac-20261203-170404 và bộ thu log v2
+
+ZIP đã nhận được tạo trên MacBook Air arm64, không phải trên iMac. Điều này vẫn phù hợp việc đọc lại log trên USB sau khi thử ở iMac. `usb-topology.txt` có `Memorette UFD`, nhưng `TONG-KET.txt` báo 0 USB; ZIP không có `disk4-audit.txt`, hash EFI hoặc nội dung boot log. Không dùng ZIP này kết luận GPT/FAT/EFI tốt hay xấu, hoặc E01 có chạy; cũng không yêu cầu người dùng cắm lại một USB vốn đã được nhận trong Finder.
+
+Bộ thu v1 đã bỏ sót ổ nhưng không ghi trường lọc thất bại, nên chưa biết nguyên nhân cụ thể. Bản thu log **v2** bổ sung danh sách ngoài/vật lý bằng plist và văn bản, đọc scalar có kiểm tra mã thoát, đường dự phòng khi thiếu trường, và `device-enumeration.txt` ghi lý do nhận/bỏ từng ứng viên. Vẫn chỉ cho đọc ổ nguyên bên ngoài, USB, không phải ổ ảo; giữ nguyên binary audit chỉ đọc, không thay bộ cài hoặc EFI trên USB. Chờ báo cáo v2 trước khi sửa đường StartImage theo giả thuyết chưa được kiểm chứng.
+
+### Báo cáo v2 Mac-20261203-171512: đã đọc được USB thật
+
+Bộ thu v2 đã nhận đúng một USB Memorette Spin, 8.019.509.248 byte, block 512 byte, ổ nguyên bên ngoài/giao thức USB/vật lý; raw audit hoàn tất. Trường `Whole` lấy từ plist còn trống trong `disk4-device.txt`, trong khi văn bản diskutil ghi `Whole: Yes`; đường dự phòng v2 xác nhận `whole=true` và nhận ổ. Đây là bằng chứng trực tiếp cho trường hợp v1 chỉ chấp nhận giá trị `Whole=true` từ plist nên bỏ sót, không phải người dùng chưa cắm USB. Máy đọc báo cáo là MacBook Air; dữ liệu log trên USB, nếu có, mới là dữ liệu của lượt boot iMac.
+
+| Hạng mục đọc từ USB | Kết quả / giới hạn |
+|---|---|
+| Protective MBR | Chữ ký đúng, mục 0xEE phủ đúng dung lượng thiết bị |
+| GPT chính và dự phòng | Header/table CRC hợp lệ, hai bảng khớp, bản dự phòng ở đúng cuối USB |
+| Phân vùng EFI | ESP FAT16 32 MiB; hai bản FAT khớp nhau; kết quả này chưa thay thế kiểm tra toàn bộ LFN/thư mục bằng fsck |
+| Bộ nạp fallback x64/IA32 | Đúng kiến trúc và EFI Application; hash khớp GRUB trực tiếp của Normal test 1 sau khi bỏ Secure Boot Support |
+| Ứng dụng Normal | `/ventoy/ventoy_x64.efi`, 86.016 byte, x64 EFI Application; hash khớp bản đã build |
+| Boot log | `/booPhan-BootLog.txt` không có; không thấy log rEFInd, phù hợp đường boot trực tiếp hiện tại |
+
+Đối chiếu hash với proof của gói `627d9d6` (EFI giữ nguyên từ `5d3cd48`):
+
+- `BOOTX64.EFI`: `1e3727163e2eb2f122b7393f5324b7134c13c0aa6ff7a6244ec92275c635c4c2`, khớp `grubx64_real.efi` trong gói hỗ trợ Secure Boot.
+- `BOOTIA32.EFI`: `307f850b687d72f9124e94661d876d2a74278f37c10b0eccd7a02e7d8b1c3355`, khớp `grubia32_real.efi`.
+- `ventoy_x64.efi`: `84c6e926b26581c6221bb292100bfba7fc308421b0d0c1ac6e56448facf7eda0`.
+
+**Khoanh vùng sau khi có báo cáo:** đã loại được nhầm ba binary được đối chiếu/ghi thiếu các tệp đó trong lượt này. Chuyển console và LoadImage đã qua theo ảnh; không có E01 và không có file boot log. Tập trung kiểm tra lời gọi StartImage, phần khởi tạo trước `VentoyEfiMain`, và `Print` đầu hàm. Chưa xác định lỗi nằm ở firmware hay ở đoạn khởi tạo/xuất console; không suy diễn đã tới đọc ISO/WIM hoặc Windows. Không yêu cầu người dùng cài lại, đổi GPT/MBR, tạo USB phụ hoặc chạy thêm lượt boot chỉ để lặp lại dữ liệu hiện có.
+
+**Bước nghiên cứu tiếp theo đã ghi, chưa triển khai/build:** kiểm tra entry PE và khởi tạo thư viện trước hàm chính; nếu cần gói chẩn đoán tiếp, đặt mốc thực sự trước constructor và hai phía của lần xuất console đầu tiên, không chỉ dùng `Print` trong hàm chính làm bằng chứng entry. Mốc đầu phải dùng `SystemTable` truyền vào và đường console tối thiểu, có kiểm tra con trỏ/trạng thái; không dùng cổng debug chỉ dành cho QEMU trên iMac. Giữ Normal, giữ bố cục/icon đã được duyệt, tách mọi thay đổi thử nghiệm và chỉ đưa vào sản phẩm khi có bằng chứng/kiểm thử tương ứng.
+
+**Icon volume còn thiếu, khác với icon Option đã được duyệt:** vùng dữ liệu không báo tệp icon hỗ trợ ở các đường dẫn chuẩn đã kiểm tra, và FinderInfo xattr không có. ESP có `.VolumeIcon.icns` nhưng chưa có root AppleDouble `._.`; ICNS hash `3708844cfd900995c5d8f491c5c3ca8c9d6338344c4de621557e197ffcbf2c6c` khớp bộ `ICON/VolumeRoot`, chưa phải `ICON/BootVolumeRoot`. Lưu bằng chứng này cho đợt hoàn thiện tự áp dụng hai icon. Khi điều chỉnh asset/metadata, phải kiểm tra lại icon Option đã được duyệt, không đổi đồng loạt làm mất phần đã đạt.
+
+Lượt này chỉ phân tích và lưu kết quả/checklist; chưa sửa EFI/bộ cài, chưa build hoặc push/upload GitHub. Báo cáo ZIP gốc và ảnh cá nhân không được đưa vào repo; chỉ lưu kết luận kỹ thuật cần để tiếp tục.
 
 ## Bằng chứng mới
 
