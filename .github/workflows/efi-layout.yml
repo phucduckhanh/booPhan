@@ -6,9 +6,15 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      normal_payload:
+        description: Optional Normal test draft release tag for isolated QEMU smoke
+        required: false
+        default: ''
 
 jobs:
   partition-layout:
+    if: inputs.normal_payload == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +35,7 @@ jobs:
             LinuxGUI/Ventoy2Disk/Web/ventoy_http.c
 
   windows-installer-build:
+    if: inputs.normal_payload == ''
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +44,7 @@ jobs:
         run: msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
 
   linux-gui-syntax:
+    if: inputs.normal_payload == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -55,3 +63,30 @@ jobs:
             -I LinuxGUI/Ventoy2Disk/Lib/libhttp/include \
             -I LinuxGUI/Ventoy2Disk/Web -I LinuxGUI/Ventoy2Disk/QT \
             LinuxGUI/Ventoy2Disk/QT/ventoy2diskwindow.cpp
+
+  normal-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.normal_payload != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TEST_TAG: ${{ inputs.normal_payload }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install emulation and image-file tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qemu-system-x86 ovmf gnu-efi mtools dosfstools gdisk xorriso python3-pil
+      - name: Download matching Normal payload
+        run: gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
+      - name: Boot Normal through synthetic ISO in OVMF
+        run: python3 tests/uefi_normal_smoke.py --payload build/payload/booPhan-1.0.0-windows.zip --work build/normal-smoke
+      - name: Save evidence without Actions artifact storage
+        if: always()
+        run: |
+          if test -d build/normal-smoke; then
+            find build/normal-smoke -maxdepth 1 -type f \( -name '*.png' -o -name '*.txt' -o -name '*.log' \) -print0 | while IFS= read -r -d '' file; do
+              gh release upload "$TEST_TAG" "$file" --clobber
+            done
+          fi

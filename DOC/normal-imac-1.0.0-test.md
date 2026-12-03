@@ -65,3 +65,7 @@ Gói `booPhan-Normal-Logs-Mac.zip` chỉ thu log, không chứa chương trình 
 ### Sửa môi trường build
 
 Lượt build 00474bc đã biên dịch được EFI/GRUB/IPXE; dừng ở CLI vì gọi `mips64el-linux-musl-gcc` không có trong môi trường. Dùng lại cấu hình `mips-linux-gnu-gcc`/strip đã xác minh ở 1.0.1 và bật fail-fast trong script CLI/FAT. Đây là sửa công cụ build, không nhập lại thay đổi firmware Normal của 1.0.1. Kho artifact Actions đầy nên các gói/log thử được lưu trong draft release riêng theo commit; không thay file/tag 1.0.1.
+
+### Phép thử máy ảo bổ sung
+
+Chuẩn bị `tests/uefi_normal_smoke.py` và workflow EFI regression với input `normal_payload`: dựng USB GPT/FAT trên **tệp ảnh thường**, dùng OVMF/QEMU, ISO tổng hợp và EFI nhỏ ghi mốc riêng rồi chủ động trả EFI_ABORTED. Thu ảnh menu/Normal và log sau khi VM dừng. Không ghi thiết bị vật lý hoặc dùng/upload ISO Socola. Phép thử này kiểm tra bàn giao Normal tới EFI và theme thực tế trong OVMF; không chứng minh Apple firmware hoặc đường vá WIM của Windows đã chạy. Chỉ ghi PASS khi đọc được mốc từ EFI trong ISO.
