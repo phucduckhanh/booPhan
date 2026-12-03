@@ -15,7 +15,7 @@ Ghi nhận từ 02/12/2026, rà soát bổ sung 03/12/2026. **Trạng thái hi�
 
 ## Danh mục phải kiểm tra cùng nhau, tránh bỏ sót
 
-**Cập nhật báo cáo v2:** `Mac-20261203-171512` đã đọc được USB thật; GPT và hai bảng FAT khớp, ba hash EFI đối chiếu đúng Normal test 1, chưa có file boot log. Normal vẫn chưa đạt; tiếp tục khoanh vùng StartImage/khởi tạo trước mốc E01. Giữ các ghi nhận trước thời điểm này bên dưới làm lịch sử, không coi câu “chưa có báo cáo v2” là trạng thái hiện tại. [Chi tiết bằng chứng và bước nghiên cứu tiếp](normal-imac-1.0.0-test.md#báo-cáo-v2-mac-20261203-171512-đã-đọc-được-usb-thật). Chỉ lưu kết quả/checklist lúc này; GitHub và các hạng mục hoàn thiện vẫn làm cùng đợt sản phẩm như đã thống nhất.
+**Cập nhật báo cáo v2:** `Mac-20261203-171512` đã đọc được USB thật; GPT và hai bảng FAT khớp, ba hash EFI đối chiếu đúng Normal test 1, chưa có file boot log. Normal vẫn chưa đạt; tiếp tục khoanh vùng StartImage/khởi tạo trước mốc E01. Giữ các ghi nhận trước thời điểm này bên dưới làm lịch sử, không coi câu “chưa có báo cáo v2” là trạng thái hiện tại. [Chi tiết bằng chứng và bước nghiên cứu tiếp](normal-imac-1.0.0-test.md#báo-cáo-v2-mac-20261203-171512-đã-đọc-được-usb-thật). Theo chỉ dẫn mới nhất, nguồn/kết quả/gói chẩn đoán đã được đồng bộ lên GitHub; các hạng mục sản phẩm còn thiếu vẫn theo checklist, chưa coi là đã làm xong.
 
 | Phạm vi | Nội dung phải giữ trong lần hoàn thiện | Trạng thái hiện tại |
 |---|---|---|
@@ -154,15 +154,15 @@ Mục tiêu là dùng được với cấu hình mặc định trên các nhóm 
 
 **Yêu cầu mới nhất ngày 03/12/2026: đẩy tất cả lên GitHub ngay.** Đoạn chỉ ghi checklist/chờ hoàn thiện trước đó là lịch sử, đã được người dùng thay thế. Lưu cả nguồn, kết quả nghiên cứu và gói chẩn đoán để lần sau có thể tiếp tục với những trường hợp khác; không coi việc push là đã hoàn thiện mọi tính năng.
 
-- [ ] Đưa lên repo cả kết quả nghiên cứu, mã nguồn sửa lỗi, mã nguồn bộ thu log, kiểm thử và hướng dẫn build/chạy; không chỉ lưu trong chat hoặc trên máy phát triển.
-- [ ] Lưu các gói đã build để thử/kiểm tra log, gồm bộ thu log macOS và các bản thử liên quan; mỗi gói có tên/phiên bản riêng, commit nguồn, SHA-256, hướng dẫn sử dụng và liên kết tới báo cáo điều tra tương ứng. Ghi rõ gói nào chỉ chẩn đoán, gói nào là bộ cài sản phẩm.
-- [ ] Ghi lại bằng chứng, giả thuyết, nguyên nhân đã xác nhận/chưa xác nhận, thay đổi đã thử, kết quả và bước tiếp theo; giữ riêng kết quả máy ảo và máy thật. Mục tiêu là tiếp tục được với các máy/trường hợp khác mà không phải điều tra lại từ đầu.
-- [ ] Lưu cách tái hiện và kết quả kiểm thử để có thể kiểm tra lại khi thay bộ nạp, FAT, phần cứng hoặc hệ điều hành; không chỉ ghi “đã build thành công”.
-- [ ] Giữ lịch sử và khả năng đối chiếu: không ghi đè nội dung mới vào tên gói/tag cũ. Tóm tắt điểm khác nhau giữa các gói thử; được dọn cả 1.0.0 cũ và 1.0.1 khi không còn dùng/cần đối chiếu, sau khi giữ kết luận và nguồn cần thiết, kiểm tra phụ thuộc và sửa liên kết tải.
-- [ ] Đưa kết luận kỹ thuật và bằng chứng đã lọc thông tin cá nhân lên repo; không tự đăng nguyên ảnh máy, ZIP báo cáo cá nhân hoặc ISO của người dùng. Chỉ giữ dữ liệu cần thiết để tái hiện/đối chiếu.
-- [ ] Kiểm tra tài liệu, liên kết tải và checksum đúng với tệp thực tế khi đẩy đồng bộ lên GitHub trong đợt hoàn thiện.
+- [x] Đưa lên repo cả kết quả nghiên cứu, mã nguồn sửa lỗi, mã nguồn bộ thu log, kiểm thử và hướng dẫn build/chạy; không chỉ lưu trong chat hoặc trên máy phát triển.
+- [x] Lưu các gói đã build để thử/kiểm tra log, gồm bộ thu log macOS và các bản thử liên quan; mỗi gói có tên/phiên bản riêng, commit nguồn, SHA-256, hướng dẫn sử dụng và liên kết tới báo cáo điều tra tương ứng. Ghi rõ gói nào chỉ chẩn đoán, gói nào là bộ cài sản phẩm.
+- [x] Ghi lại bằng chứng, giả thuyết, nguyên nhân đã xác nhận/chưa xác nhận, thay đổi đã thử, kết quả và bước tiếp theo; giữ riêng kết quả máy ảo và máy thật. Mục tiêu là tiếp tục được với các máy/trường hợp khác mà không phải điều tra lại từ đầu.
+- [x] Lưu cách tái hiện và kết quả kiểm thử để có thể kiểm tra lại khi thay bộ nạp, FAT, phần cứng hoặc hệ điều hành; không chỉ ghi “đã build thành công”.
+- [x] Giữ lịch sử và khả năng đối chiếu: không ghi đè nội dung mới vào tên gói/tag cũ. Tóm tắt điểm khác nhau giữa các gói thử; được dọn cả 1.0.0 cũ và 1.0.1 khi không còn dùng/cần đối chiếu, sau khi giữ kết luận và nguồn cần thiết, kiểm tra phụ thuộc và sửa liên kết tải.
+- [x] Đưa kết luận kỹ thuật và bằng chứng đã lọc thông tin cá nhân lên repo; không tự đăng nguyên ảnh máy, ZIP báo cáo cá nhân hoặc ISO của người dùng. Chỉ giữ dữ liệu cần thiết để tái hiện/đối chiếu.
+- [x] Kiểm tra tài liệu, liên kết tải và checksum đúng với tệp thực tế khi đẩy đồng bộ lên GitHub trong đợt hoàn thiện.
 
-**Mốc đang lưu cục bộ để tiếp tục:** bộ thu log v2 đã được chuẩn bị vì báo cáo v1 thấy Memorette trong USB topology nhưng đếm 0 ổ, chưa lấy được boot log/hash EFI. Gói `booPhan-Normal-Logs-v2.zip` có SHA-256 `db2c4463ff63aa94835810384dcb2719f81eda21fd6428f722f031d4f37f65f6`; binary audit giữ nguyên, script nhận diện bổ sung đường dự phòng và lý do lọc. Đã qua 5 kiểm thử collector mô phỏng và 4 kiểm thử bộ đọc trên ảnh đĩa; chưa có kết quả v2 trên USB thật. Chi tiết tại [điều tra Normal](normal-imac-1.0.0-test.md) và [bộ thu log](../tools/macos-diagnostics/README.md). Mục này là ghi nhận hiện trạng, chưa đánh dấu đã lưu lên GitHub.
+**Đã đồng bộ ngày 03/12/2026:** nguồn/checklist/kết quả điều tra ở nhánh `test-1.0.0-imac-normal`, [PR #8](https://github.com/phucduckhanh/booPhan/pull/8); checkpoint nghiên cứu cũ `5cc4dae` cũng đã đẩy lên nhánh `fix-imac-efi-discovery`. [Release công cụ/nghiên cứu](https://github.com/phucduckhanh/booPhan/releases/tag/diagnostics-macos-v2) chứa bộ thu log v2, BUILD-INFO nguồn `f14e5aff436a08f42d3fa491ce2619f403fc9c41`, hướng dẫn/checksum, Probe cũ và log build thất bại 00474bc. Cả 9 asset đã đối chiếu SHA-256 trên GitHub. ZIP v2 giữ nguyên hash `db2c4463ff63aa94835810384dcb2719f81eda21fd6428f722f031d4f37f65f6`, đã đọc được USB thật; 24 kiểm thử local đã qua. Chưa sửa Normal hoặc tạo bộ cài sản phẩm mới. Draft 00474bc dư đã xóa sau khi chuyển/kiểm tra log; draft 5d3cd48 và các gói 1.0.0/1.0.1 còn phục vụ đối chiếu/đầu vào workflow nên tạm giữ. Xem [trạng thái phát triển](trang-thai-phat-trien.md).
 
 ### Phần cứng
 

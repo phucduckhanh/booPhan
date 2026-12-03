@@ -37,4 +37,12 @@ Khi dọn, giữ lại kết luận nghiên cứu, commit nguồn và kiểm th�
 
 ## Kiểm chứng lần đồng bộ này
 
-Chạy các kiểm thử trong `tests/test_*.py`, kiểm tra cú pháp collector và manifest/checksum ZIP. Những kiểm tra này xác nhận hành vi mã/ảnh đĩa và bộ thu log; Normal trên iMac vẫn chờ được sửa và thử trên máy thật. Không phát hành một EXE mới chỉ vì cập nhật tài liệu hoặc đồng bộ GitHub.
+Đã qua 24 kiểm thử trong `tests/test_*.py`, cú pháp collector và manifest/checksum ZIP. Những kiểm tra này xác nhận hành vi mã/ảnh đĩa và bộ thu log; Normal trên iMac vẫn chờ được sửa và thử trên máy thật. Không phát hành một EXE mới chỉ vì cập nhật tài liệu hoặc đồng bộ GitHub.
+
+## Trạng thái đồng bộ GitHub ngày 03/12/2026
+
+- Nguồn/checklist/kết quả: nhánh hiện tại và [PR #8](https://github.com/phucduckhanh/booPhan/pull/8), chưa gộp vào master. Checkpoint cũ 5cc4dae cũng đã đẩy lên nhánh nghiên cứu cũ; PR #7 ghi rõ vai trò đối chiếu.
+- Release `diagnostics-macos-v2` đã xuất bản dạng prerelease, không đặt Latest sản phẩm. Nguồn gói v2 là `f14e5aff436a08f42d3fa491ce2619f403fc9c41`; ZIP đã gửi người dùng giữ nguyên byte. Chín asset gồm gói log, nguồn/thông tin build, hướng dẫn/checksum, Probe cũ và log build 00474bc đã đối chiếu SHA-256 từ GitHub.
+- Hai gói thử Normal test 1/1.0.1 đã có chú thích kết quả mới và vai trò lịch sử. Không có EXE sản phẩm mới được build trong lần đồng bộ.
+- Đã chuyển log build 00474bc sang release nghiên cứu rồi xóa draft dư đó. Draft `normal-test1-build-5d3cd48` vẫn là đầu vào được workflow dùng nên giữ; 1.0.1 và Normal test 1 vẫn dùng so sánh cho lỗi chưa giải quyết. Dọn tiếp khi các điều kiện ở trên thỏa mãn.
+- Báo cáo máy gốc, ảnh cá nhân và ISO không được đưa lên GitHub. Các kết luận đã lọc và hash cần đối chiếu nằm trong tài liệu repo.
