@@ -25,22 +25,40 @@ jobs:
       id: build-id
       shell: bash
       run: echo "release_tag=normal-test1-build-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+    - name: Require a prepared destination before compiling
+      env:
+        TEST_TAG: ${{ steps.build-id.outputs.release_tag }}
+      run: gh release view "$TEST_TAG" --json tagName,isDraft
+    - name: Restore this exact commit's boot payload
+      id: payload-cache
+      uses: actions/cache/restore@v4
+      with:
+        path: INSTALL/booPhan-*-windows.zip
+        key: normal-test-payload-${{ github.sha }}
     - name: Test Normal handoff and disk regressions
       run: python3 -m unittest discover -s tests -v
     - name: Run docker compose up
+      if: steps.payload-cache.outputs.cache-hit != 'true'
       run: |
         if ! docker compose up --abort-on-container-exit --exit-code-from ventoy; then
           echo 'Compiler/build details:'
           tail -n 180 DOC/build.log || true
           exit 1
         fi
+    - name: Cache completed payload before external transfer
+      if: steps.payload-cache.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: INSTALL/booPhan-*-windows.zip
+        key: normal-test-payload-${{ github.sha }}
     - name: Preserve build files in an isolated draft release
       if: always()
       shell: bash
       env:
         TEST_TAG: ${{ steps.build-id.outputs.release_tag }}
       run: |
-        gh release view "$TEST_TAG" >/dev/null 2>&1 || gh release create "$TEST_TAG" --draft --prerelease --target "$GITHUB_SHA" --title "booPhan 1.0.0 Normal test build inputs" --notes "Isolated development build. Not a stable release. Preserves v1.0.1 unchanged."
+        gh release view "$TEST_TAG" >/dev/null
         if test -f DOC/build.log; then gh release upload "$TEST_TAG" DOC/build.log --clobber; fi
         for archive in INSTALL/booPhan-*-windows.zip; do
           if test -f "$archive"; then gh release upload "$TEST_TAG" "$archive" --clobber; fi
