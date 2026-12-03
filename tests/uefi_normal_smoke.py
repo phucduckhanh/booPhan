@@ -61,7 +61,7 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
     # Windows dispatch without a real WIM: exercises unknown-image Normal.
     shutil.copy2(work/'BOOTX64.EFI',root/'bootmgr.efi')
     with (root/'efiboot.img').open('wb') as f: f.truncate(4*1024**2)
-    run('mkfs.fat','-F','12',root/'efiboot.img')
+    run('mkfs.fat','-F','12','-s','4',root/'efiboot.img')
     run('mmd','-i',root/'efiboot.img','::/EFI','::/EFI/BOOT')
     run('mcopy','-i',root/'efiboot.img',work/'BOOTX64.EFI','::/EFI/BOOT/BOOTX64.EFI')
     run('xorriso','-as','mkisofs','-quiet','-iso-level','3','-V','BP_NORMAL_TEST',
@@ -76,7 +76,7 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
         f'--new=2:{esp_first}:{esp_first+65535}','--typecode=2:ef00',disk)
     data = work/'data.img'
     with data.open('wb') as f: f.truncate((esp_first-2048)*512)
-    run('mkfs.fat','-F','16','-n','BOOPHAN_DATA',data)
+    run('mkfs.fat','-F','16','-n','BP_DATA',data)
     run('mcopy','-i',data,work/'normal-probe.iso','::/normal-probe.iso')
     run('mmd','-i',data,'::/ventoy')
     (work/'ventoy.json').write_text(json.dumps({'control':[
