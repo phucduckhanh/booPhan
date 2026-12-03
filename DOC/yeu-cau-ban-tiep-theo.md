@@ -33,13 +33,14 @@ Ghi nhận ngày 02/12/2026. **Trạng thái: người dùng đã yêu cầu tri
 
 ## Giao diện bộ cài: bản quyền, logo và liên hệ
 
-- Bổ sung phần thông tin bản quyền/ghi công và giấy phép trong giao diện cài đặt.
-- Ghi rõ booPhan do `phucduckhanh` phát triển/duy trì; nêu nền tảng Ventoy của longpanda và giấy phép GPL-3.0-or-later. Giữ các thông báo bản quyền gốc trong mã nguồn và thành phần đi kèm.
-- Dòng ghi công đề xuất: **“booPhan — phucduckhanh • Dựa trên Ventoy (longpanda) • GPL-3.0-or-later”**. Đối chiếu nội dung bản quyền chính xác của từng thành phần trước khi phát hành.
-- Thêm logo booPhan ở góc dưới, cạnh khu vực liên hệ đang có `t.me`. Dùng bộ nhận diện hiện có, như `ICON/VolumeRoot/booPhan.ico` hoặc `booPhan.png`.
-- Phần liên hệ bên trái hiển thị đầy đủ **`https://t.me/phucduckhanh`**, không rút thành `t.me/` hoặc làm mất tên tài khoản.
-- Link có thể bấm và mở đúng `https://t.me/phucduckhanh` trong ứng dụng/trình duyệt mặc định.
-- Bố trí footer đủ rộng để không cắt link, logo hoặc bản quyền; không che nút thao tác và thanh tiến trình. Kiểm tra DPI 100%, 125%, 150%, 200% và các ngôn ngữ được hỗ trợ.
+**Ghi nhận bổ sung ngày 03/12/2026, dành cho phiên bản sau 1.0.1. Chỉ lưu yêu cầu; chưa sửa giao diện, thay asset hay build lại.** Người dùng báo logo trong giao diện bộ cài 1.0.1 quá nhỏ, thiếu nét và bị vỡ.
+
+- Sắp lại footer thành hai dòng: dòng **booPhan ở trên**, dòng **Based on Ventoy (longpanda) | GPL v3+ ở dưới**. Giữ thông tin bản quyền/ghi công phucduckhanh và upstream.
+- Hiển thị tên **`phucduckhanh`** với liên kết ẩn có thể bấm, đích vẫn là `https://t.me/phucduckhanh`. Không in chuỗi URL, `https://` hay `t.me/` trên giao diện. Yêu cầu mới này thay thế yêu cầu cũ hiển thị toàn bộ URL.
+- Đặt logo cạnh nhóm thông tin; **chiều cao logo bằng tổng chiều cao hai dòng booPhan và Based**, tính cả khoảng cách giữa hai dòng. Căn theo đầu dòng trên và cuối dòng dưới, giữ đúng tỷ lệ ảnh.
+- Dùng đúng bộ nhận diện hiện có và nguồn ảnh đủ độ phân giải. Khi triển khai cần chọn kích thước ảnh/frame ICO phù hợp DPI, tránh phóng lớn ảnh nhỏ hoặc kéo méo làm logo mờ, răng cưa hay vỡ.
+- Bố trí đủ rộng để không cắt chữ, logo hoặc ghi công, không che nút thao tác/thanh tiến trình. Kiểm tra hiển thị thực tế ở DPI 100%, 125%, 150%, 200% và các ngôn ngữ được hỗ trợ; bấm `phucduckhanh` phải mở đúng liên kết Telegram.
+- Phản hồi này áp dụng cho logo/footer **trong giao diện bộ cài**; tiếp tục giữ hai bộ logo phân vùng riêng theo mục bên dưới.
 
 ## Hai logo riêng cho hai phân vùng, hiển thị trên Windows và macOS
 
