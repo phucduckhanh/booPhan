@@ -1,122 +1,136 @@
-name: Windows Normal test asset repack
-
+name: iMac Normal core test
 on:
   workflow_dispatch:
     inputs:
-      payload_release:
-        description: Validated boot payload release to reuse without recompiling firmware
-        default: normal-test1-build-5d3cd48
+      base_release:
+        description: Existing tested payload, with unchanged GRUB and appearance
+        default: v1.0.0-normal-test1
         required: true
-
 permissions:
   contents: write
-
 env:
   GH_TOKEN: ${{ github.token }}
-
 jobs:
-  prepare:
+  core:
     runs-on: ubuntu-latest
     outputs:
-      release_tag: ${{ steps.build-id.outputs.release_tag }}
+      release_tag: ${{ steps.identify.outputs.release_tag }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Identify prepared destination
-        id: build-id
-        run: |
-          tag="normal-test1-build-${GITHUB_SHA:0:7}"
-          echo "release_tag=$tag" >> "$GITHUB_OUTPUT"
-          gh release view "$tag" --json tagName,isDraft
-      - name: Require identical firmware sources
+      - id: identify
+        run: echo "release_tag=imac-core-test2-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+      - name: Require prepared draft and tested base
         env:
-          BASE_TAG: ${{ inputs.payload_release }}
+          TEST_TAG: ${{ steps.identify.outputs.release_tag }}
+          BASE_TAG: ${{ inputs.base_release }}
         run: |
-          source_sha=$(gh release view "$BASE_TAG" --json targetCommitish --jq '.targetCommitish')
-          test "$source_sha" = 5d3cd48b2decf8693f8f94db4ff60632fe52cdb4
-          git diff --exit-code "$source_sha" HEAD -- EDK2 GRUB2 VERSION Dockerfile vtoycli INSTALL ':!INSTALL/grub/themes/boophan/booPhan-logo.png'
-      - name: Prepare native-size logo without changing EFI bytes
-        env:
-          BASE_TAG: ${{ inputs.payload_release }}
+          gh release view "$TEST_TAG" --json tagName,isDraft
+          test "$(gh release view "$BASE_TAG" --json targetCommitish --jq .targetCommitish)" = 627d9d6932a63c478a4a0da876275fc944ee0f38
+          gh release download "$BASE_TAG" --pattern 'booPhan-1.0.0-windows.zip' --dir build/base
+      - name: Test real entry shim against old and headless firmware
+        run: python3 -m unittest discover -s tests -p test_early_efi_entry.py -v
+      - name: Build only Normal x64 with the original GCC48 environment
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y dosfstools
-          gh release download "$BASE_TAG" --pattern 'booPhan-*-windows.zip' --dir build/base
-          python3 tools/repack_normal_theme.py build/base/booPhan-1.0.0-windows.zip build/repacked/booPhan-1.0.0-windows.zip
+          mkdir -p build/docker build/edk2 build/release
+          cat > build/docker/Dockerfile <<'DOCKER'
+          FROM centos:7
+          RUN sed -i -e 's/^mirrorlist/#mirrorlist/' -e 's/^#baseurl/baseurl/' -e 's#http://mirror.centos.org#https://vault.centos.org#' /etc/yum.repos.d/*.repo && yum -y -q install gcc gcc-c++ make libuuid-devel nasm python3 unzip which
+          DOCKER
+          docker build -t boophan-efi-core build/docker
+          curl -fL --retry 3 https://codeload.github.com/tianocore/edk2/zip/edk2-stable201911 -o build/edk2/sdk.zip
+          sha256sum build/edk2/sdk.zip > build/release/EDK2-SDK-SHA256.txt
+          unzip -q build/edk2/sdk.zip -d build/edk2
+          cp -a EDK2/edk2_mod/edk2-edk2-stable201911/. build/edk2/edk2-edk2-stable201911/
+          if ! docker run --rm -v "$PWD":/work -w /work/build/edk2/edk2-edk2-stable201911 boophan-efi-core bash -lc '
+            set -e
+            make -j4 -C BaseTools
+            unset WORKSPACE
+            export PYTHON_COMMAND=python3
+            source ./edksetup.sh
+            build -p MdeModulePkg/MdeModulePkg.dsc -m MdeModulePkg/Application/Ventoy/Ventoy.inf -a X64 -b RELEASE -t GCC48
+          ' > build/release/efi-core-build.log 2>&1; then
+            tail -n 100 build/release/efi-core-build.log
+            exit 1
+          fi
+          sdk=build/edk2/edk2-edk2-stable201911
+          cp "$sdk/Build/MdeModule/RELEASE_GCC48/X64/MdeModulePkg/Application/Ventoy/Ventoy/OUTPUT/Ventoy.efi" build/release/normal-x64-core-test2.efi
           python3 - <<'PYCODE'
           from pathlib import Path
-          import zipfile,lzma
-          with zipfile.ZipFile('build/repacked/booPhan-1.0.0-windows.zip') as z:
-              name=next(n for n in z.namelist() if n.endswith('/ventoy/ventoy.disk.img.xz'))
-              Path('build/repacked/esp.img.xz').write_bytes(z.read(name))
-              Path('build/repacked/esp.img').write_bytes(lzma.decompress(z.read(name)))
+          root=Path('build/edk2/edk2-edk2-stable201911/Build')
+          names=[p for p in root.rglob('AutoGen.c') if '/Application/Ventoy/Ventoy/' in p.as_posix()]
+          assert len(names)==1,names
+          text=names[0].read_text()
+          assert 'DxeDebugLibConstructor' not in text
+          assert 'UefiBootServicesTableLibConstructor' in text
+          Path('build/release/normal-entry-AutoGen.c.txt').write_text(text)
           PYCODE
-          python3 tests/verify_packaged_boot.py build/repacked/esp.img.xz --output build/repacked/direct.img
-          fsck.fat -n build/repacked/esp.img
-          fsck.fat -n build/repacked/direct.img
-      - name: Preserve validated repacked payload
+      - name: Replace only the Normal application, preserving loaders and appearance
+        run: |
+          python3 tools/repack_efi_entry.py build/base/booPhan-1.0.0-windows.zip build/release/normal-x64-core-test2.efi build/release/booPhan-1.0.0-windows.zip
+          sudo apt-get update -qq
+          sudo apt-get install -y dosfstools qemu-system-x86 ovmf gnu-efi mtools gdisk xorriso python3-pil
+          python3 - <<'PYCODE'
+          import zipfile,lzma
+          from pathlib import Path
+          with zipfile.ZipFile('build/release/booPhan-1.0.0-windows.zip') as z:
+              name=next(n for n in z.namelist() if n.endswith('/ventoy/ventoy.disk.img.xz'))
+              blob=z.read(name)
+              Path('build/image.xz').write_bytes(blob)
+              Path('build/image.img').write_bytes(lzma.decompress(blob))
+          PYCODE
+          fsck.fat -n build/image.img
+          python3 tests/verify_packaged_boot.py build/image.xz --output build/direct-efi.img
+          fsck.fat -n build/direct-efi.img
+      - name: Verify Normal enters and returns from a real EFI probe in OVMF
+        run: /usr/bin/python3 tests/uefi_normal_smoke.py --payload build/release/booPhan-1.0.0-windows.zip --work build/normal-smoke
+      - name: Preserve diagnostics and matching payload
+        if: always()
         env:
-          TEST_TAG: ${{ steps.build-id.outputs.release_tag }}
-        run: gh release upload "$TEST_TAG" build/repacked/booPhan-1.0.0-windows.zip build/repacked/booPhan-1.0.0-windows.proof.json --clobber
-
-  package-windows:
-    needs: prepare
+          TEST_TAG: ${{ steps.identify.outputs.release_tag }}
+        run: |
+          if test -d build/normal-smoke; then
+            find build/normal-smoke -maxdepth 1 -type f \( -name '*.txt' -o -name '*.log' \) -exec cp {} build/release/ \;
+          fi
+          for file in build/release/*; do
+            if test -f "$file"; then gh release upload "$TEST_TAG" "$file" --clobber; fi
+          done
+  package:
+    needs: core
     runs-on: windows-2022
     steps:
-    - uses: actions/checkout@v4
-    - uses: microsoft/setup-msbuild@v2
-    - name: Download the matching boot payload
-      shell: bash
-      env:
-        TEST_TAG: ${{ needs.prepare.outputs.release_tag }}
-      run: gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
-    - name: Build the branded Windows interface
-      shell: pwsh
-      run: |
-        $version = (Get-Content VERSION -Raw).Trim()
-        $source = (git rev-parse HEAD).Trim()
-        $short = $source.Substring(0,7)
-        msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
-        if ($LASTEXITCODE -ne 0) { throw 'Windows interface build failed' }
-        $app = Resolve-Path Ventoy2Disk\Release\booPhan.exe -ErrorAction SilentlyContinue
-        if (-not $app) { throw 'Không tìm thấy booPhan.exe sau khi biên dịch giao diện.' }
-        $zip = Get-ChildItem build\payload -Filter '*.zip' | Select-Object -First 1
-        if (-not $zip) { throw 'Không tìm thấy gói dữ liệu Windows trung gian.' }
-        Expand-Archive -LiteralPath $zip.FullName -DestinationPath build\stage -Force
-        $root = Get-ChildItem build\stage -Directory | Select-Object -First 1
-        if (-not $root -or -not (Test-Path (Join-Path $root.FullName 'boot\boot.img'))) { throw 'Gói dữ liệu Windows thiếu boot/boot.img.' }
-        Copy-Item -LiteralPath $app.Path -Destination (Join-Path $root.FullName 'booPhan.exe') -Force
-        Remove-Item -LiteralPath (Join-Path $root.FullName 'Ventoy2Disk.exe') -Force -ErrorAction SilentlyContinue
-        Remove-Item -LiteralPath (Join-Path $root.FullName 'altexe') -Recurse -Force -ErrorAction SilentlyContinue
-        # The 1.0.0 Windows payload removes tool/ during packing. Stage the
-        # reference assets explicitly; their presence does not certify volume UI.
-        $iconStage = Join-Path $root.FullName 'tool'
-        New-Item -ItemType Directory -Force $iconStage | Out-Null
-        Copy-Item ICON\VolumeRoot $iconStage -Recurse -Force
-        Copy-Item ICON\BootVolumeRoot $iconStage -Recurse -Force
-        if (-not (Test-Path (Join-Path $iconStage 'VolumeRoot\.VolumeIcon.icns'))) { throw 'Missing reference data-volume icon' }
-        @("booPhan $version", "Source: $source", "Boot firmware: 5d3cd48 (EFI bytes unchanged; boot logo pre-sized)", "Workflow: $env:GITHUB_RUN_ID", "Normal test 1: 1.0.0 baseline; console handoff; GRUB/EFI boundary tracing", "Secure Boot: custom EFI binaries are unsigned in this CI build; firmware verification requires a trusted signature") | Set-Content (Join-Path $root.FullName 'BUILD-INFO.txt')
-        $env:BOOPHAN_STAGE = $root.FullName
-        $env:BOOPHAN_ICON = (Resolve-Path ICON\VolumeRoot\booPhan.ico).Path
-        choco install nsis --no-progress -y
-        $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
-        if (-not (Test-Path $makensis)) { throw 'Không tìm thấy NSIS để đóng gói tệp chạy đơn.' }
-        New-Item -ItemType Directory -Force build\release | Out-Null
-        $env:BOOPHAN_OUTPUT = Join-Path (Resolve-Path build\release).Path "booPhan-$version-normal-test1-$short-Windows.exe"
-        Push-Location build\release
-        & $makensis "/DVERSION=$version" "/DSTAGE_PATH=$env:BOOPHAN_STAGE" "/DICON_PATH=$env:BOOPHAN_ICON" "/DOUTPUT_PATH=$env:BOOPHAN_OUTPUT" ..\..\Installer\Windows\booPhan.nsi
-        if ($LASTEXITCODE -ne 0) { throw 'Đóng gói bộ cài Windows một tệp thất bại.' }
-        Pop-Location
-        $exe = Get-ChildItem build\release -Filter 'booPhan-*-Windows.exe' | Select-Object -First 1
-        if (-not $exe) { throw 'Không tạo được tệp cài đặt booPhan đơn.' }
-        Copy-Item (Join-Path $root.FullName 'BUILD-INFO.txt') build\release\BUILD-INFO.txt
-        Get-FileHash -Algorithm SHA256 $exe.FullName | ForEach-Object { "$($_.Hash)  $($exe.Name)" } | Set-Content build\release\SHA256SUM.txt
-    - name: Save installer and checksums for verification
-      shell: pwsh
-      env:
-        TEST_TAG: ${{ needs.prepare.outputs.release_tag }}
-      run: |
-        $assets = Get-ChildItem build/release -File | ForEach-Object { $_.FullName }
-        gh release upload $env:TEST_TAG @assets --clobber
-        if ($LASTEXITCODE -ne 0) { throw 'Could not preserve test installer' }
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Download the verified payload
+        env:
+          TEST_TAG: ${{ needs.core.outputs.release_tag }}
+        run: gh release download $env:TEST_TAG --pattern booPhan-1.0.0-windows.zip --dir build/payload
+      - name: Build the unchanged Windows interface and package the core test
+        shell: pwsh
+        run: |
+          msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
+          if ($LASTEXITCODE -ne 0) { throw 'Windows compile failed' }
+          Expand-Archive build/payload/booPhan-1.0.0-windows.zip build/stage
+          $root = Get-ChildItem build/stage -Directory | Select-Object -First 1
+          Copy-Item Ventoy2Disk/Release/booPhan.exe (Join-Path $root.FullName 'booPhan.exe') -Force
+          Remove-Item (Join-Path $root.FullName 'Ventoy2Disk.exe') -ErrorAction SilentlyContinue
+          Remove-Item (Join-Path $root.FullName 'altexe') -Recurse -Force -ErrorAction SilentlyContinue
+          $source = (git rev-parse HEAD).Trim()
+          $short = $source.Substring(0,7)
+          @('booPhan 1.0.0 - iMac core test 2', "Source: $source", "Workflow: $env:GITHUB_RUN_ID", 'Only Normal x64 EFI changed: no pre-main StdErr CreateEventEx; allocation-free entry markers', 'GRUB, boot theme, icons, ISO handling and WIMBOOT selection retained', 'Unsigned test EFI; use existing Secure Boot Support OFF test configuration') | Set-Content (Join-Path $root.FullName 'BUILD-INFO.txt')
+          choco install nsis --no-progress -y
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS installation failed' }
+          New-Item -ItemType Directory -Force build/release | Out-Null
+          $output = Join-Path (Resolve-Path build/release).Path "booPhan-1.0.0-imac-core-test2-$short-Windows.exe"
+          $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS/makensis.exe'
+          & $makensis '/DVERSION=1.0.0' "/DSTAGE_PATH=$($root.FullName)" "/DICON_PATH=$((Resolve-Path ICON/VolumeRoot/booPhan.ico).Path)" "/DOUTPUT_PATH=$output" Installer/Windows/booPhan.nsi
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS packaging failed' }
+          Copy-Item (Join-Path $root.FullName 'BUILD-INFO.txt') build/release/WINDOWS-BUILD-INFO.txt
+          Get-FileHash -Algorithm SHA256 $output | ForEach-Object { "$($_.Hash.ToLower())  $([IO.Path]::GetFileName($output))" } | Set-Content build/release/INSTALLER-SHA256SUMS.txt
+      - name: Save the installer and provenance
+        env:
+          TEST_TAG: ${{ needs.core.outputs.release_tag }}
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem build/release -File | ForEach-Object { $_.FullName }
+          gh release upload $env:TEST_TAG @files --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Upload failed' }
