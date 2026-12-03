@@ -11,6 +11,7 @@ Ghi nhận ngày 02/12/2026. **Trạng thái: người dùng đã yêu cầu tri
 
 - Giữ bước nhập từ `YES` để xác nhận thao tác làm mất dữ liệu: cài mới, cài lại hoặc xóa booPhan.
 - So sánh không phân biệt hoa/thường: `yes`, `YES`, `Yes`, `yEs`, `YeS`, `yES`, `YEs`, `yeS` đều được chấp nhận.
+- **Bổ sung 03/12/2026, cho lần build sau:** tại ô nhập chỉ cần hướng dẫn ngắn như “Nhập YES để xác nhận”; bỏ phần giải thích hiển thị “(chữ hoa/thường đều được)” hoặc tương đương. Chỉ bỏ câu giải thích trên giao diện, **vẫn giữ nguyên xử lý không phân biệt hoa/thường**.
 - Chỉ đúng từ YES mới xác nhận; chuỗi rỗng, `y` hoặc từ khác không được coi là đồng ý.
 - Cùng một hộp thoại phải có tên/model/dung lượng ổ đích, cảnh báo sẽ xóa dữ liệu, ô nhập YES và nút xác nhận/hủy.
 - Sau khi nhập hợp lệ và xác nhận, tiến hành thao tác. Bỏ các hộp hỏi lại lần hai kiểu “sẽ xóa dữ liệu, bạn chắc chắn chưa?”. Không thay bước nhập YES bằng riêng một nút Yes/No.
@@ -37,13 +38,16 @@ Ghi nhận ngày 02/12/2026. **Trạng thái: người dùng đã yêu cầu tri
 
 - Sắp lại footer thành hai dòng: dòng **booPhan ở trên**, dòng **Based on Ventoy (longpanda) | GPL v3+ ở dưới**. Giữ thông tin bản quyền/ghi công phucduckhanh và upstream.
 - Hiển thị tên **`phucduckhanh`** với liên kết ẩn có thể bấm, đích vẫn là `https://t.me/phucduckhanh`. Không in chuỗi URL, `https://` hay `t.me/` trên giao diện. Yêu cầu mới này thay thế yêu cầu cũ hiển thị toàn bộ URL.
-- Đặt logo cạnh nhóm thông tin; **chiều cao logo bằng tổng chiều cao hai dòng booPhan và Based**, tính cả khoảng cách giữa hai dòng. Căn theo đầu dòng trên và cuối dòng dưới, giữ đúng tỷ lệ ảnh.
+- Đặt logo cạnh nhóm thông tin và giữ đúng tỷ lệ ảnh. **Thước đo mới nhất ngày 03/12/2026: logo lớn gấp 1,5 lần hình Refresh/tìm lại USB**, tính theo phần hình nhìn thấy và cùng mức DPI, không chỉ tăng khung control hoặc khoảng trong suốt. Kích thước mới này được ưu tiên nếu khác yêu cầu chiều cao bằng hai dòng trước đó; bố cục chữ vẫn là booPhan ở trên và Based ở dưới.
 - Dùng đúng bộ nhận diện hiện có và nguồn ảnh đủ độ phân giải. Khi triển khai cần chọn kích thước ảnh/frame ICO phù hợp DPI, tránh phóng lớn ảnh nhỏ hoặc kéo méo làm logo mờ, răng cưa hay vỡ.
 - Bố trí đủ rộng để không cắt chữ, logo hoặc ghi công, không che nút thao tác/thanh tiến trình. Kiểm tra hiển thị thực tế ở DPI 100%, 125%, 150%, 200% và các ngôn ngữ được hỗ trợ; bấm `phucduckhanh` phải mở đúng liên kết Telegram.
 - Phản hồi này áp dụng cho logo/footer **trong giao diện bộ cài**; tiếp tục giữ hai bộ logo phân vùng riêng theo mục bên dưới.
 
 ## Hai logo riêng cho hai phân vùng, hiển thị trên Windows và macOS
 
+- **Phản hồi thử 1.0.1 ngày 03/12/2026:** người dùng thấy tệp icon booPhan trên phân vùng tiếng Nhật `ファン` nhưng tệp chưa được ẩn; Windows chưa hiện icon của volume này, chuyển qua macOS cũng chưa thấy icon. Đây là phản hồi chưa đạt yêu cầu hiển thị, không coi việc có tệp icon hoặc qua kiểm tra metadata là đã nghiệm thu.
+- Người dùng nhắc lại phạm vi bắt buộc: **cả phân vùng dữ liệu `ファン` và EFI `booPhan`, trên cả Windows và macOS**. Kiểm tra đủ bốn trường hợp sau Install và Update, sau tháo/cắm lại; ghi riêng kết quả từng trường hợp.
+- Ẩn các tệp hỗ trợ biểu tượng khỏi giao diện duyệt tệp thông thường của cả hai hệ điều hành, gồm ICO, PNG và các tệp cấu hình/metadata đi kèm; vẫn bảo đảm hệ điều hành đọc được icon. Khi triển khai phải kiểm tra kết quả đặt thuộc tính ẩn và ghi lỗi cụ thể, không bỏ qua kết quả API. Không thay đổi tùy chọn hiển thị tệp ẩn toàn hệ thống của người dùng.
 - Người dùng báo logo volume vẫn chưa hiện như đã thống nhất. Yêu cầu áp dụng cho **cả phân vùng dữ liệu/ISO và phân vùng EFI booPhan**, ngoài logo trong giao diện bộ cài.
 - **Hai logo riêng, đã được người dùng làm rõ:** phân vùng dữ liệu/ISO dùng bộ `ICON/VolumeRoot`; phân vùng EFI booPhan dùng bộ `ICON/BootVolumeRoot`. Giữ riêng đúng ảnh nguồn và độ trong suốt của từng bộ.
 - Với mỗi logo, chuẩn bị đầy đủ `autorun.inf`, `booPhan.ico`, `.VolumeIcon.icns` và ảnh nguồn tại vị trí cần thiết trên volume tương ứng. Logo giữa hai phân vùng khác nhau; các định dạng ICO/ICNS trên cùng một phân vùng phải xuất phát từ đúng logo của phân vùng đó.
@@ -53,6 +57,14 @@ Ghi nhận ngày 02/12/2026. **Trạng thái: người dùng đã yêu cầu tri
 - **Tiêu chí bắt buộc:** cả hai logo phải hiển thị đúng trên **Windows Explorer và macOS Finder** của các phiên bản hệ điều hành được công bố hỗ trợ. Nghiệm thu đủ bốn trường hợp: dữ liệu trên Windows, EFI trên Windows, dữ liệu trên macOS, EFI trên macOS; chủ động gắn EFI khi kiểm tra vì phân vùng này không tự hiện mặc định.
 - Bộ cài tự chép đúng bộ icon và thiết lập metadata/cấu hình hiển thị phù hợp trong Install/Update; người dùng không phải chạy Terminal hoặc chép icon thủ công cho quy trình sử dụng thông thường. Kiểm tra cả USB mới và USB nâng cấp, sau tháo/cắm lại, đồng thời rà soát cache icon.
 - Xác nhận bằng hiển thị thực tế, ghi phiên bản hệ điều hành và chính sách icon đang dùng. Nếu hệ điều hành/chính sách chưa hiển thị thì yêu cầu chưa đạt trên cấu hình đó; không đánh dấu xong chỉ dựa trên tên tệp hoặc icon của file EXE. Tách kiểm tra icon trong Startup Manager vì firmware có cách hiển thị riêng.
+
+### Bằng chứng từ log người dùng gửi ngày 03/12/2026
+
+- Tệp `booPhan-InstallerLog.txt` ghi ứng dụng 1.0.1 chạy trên Windows 11 Pro 64-bit, build 26100.4349; USB `MWR Memorette Spin` khoảng 8 GB, phân vùng dữ liệu `E:` là NTFS, bắt đầu tại byte 1.048.576.
+- Log kết thúc sau khởi tạo giao diện/nhận diện ổ. Không có bản ghi bắt đầu/kết thúc Install hoặc Update, cũng không có kết quả chép icon/metadata. Chưa đủ bằng chứng xác định nguyên nhân icon không hiện hoặc kết luận đã đặt thuộc tính ẩn thành công.
+- Log đọc trạng thái USB là `SecureBoot:1` / `SecureBootSupport=1`. Đây là trạng thái hỗ trợ bộ nạp trên USB ở lượt đọc đó, không chứng minh Secure Boot trong firmware máy đang bật và không chứng minh đã áp dụng một lần Update sau khi bỏ chọn.
+- Rà soát nguồn 1.0.1: `BooPhanCopyVolumeIcons` chủ động không đặt Hidden/System cho `booPhan.png`; các lệnh `SetFileAttributesA` cũng chưa kiểm tra kết quả. Đây là những điểm phải xử lý ở bản sau; chưa kết luận tệp cụ thể người dùng thấy là ICO hay PNG, hoặc loại trừ ảnh hưởng của chế độ hiển thị tệp ẩn.
+- Lần build sau cần log mã nguồn/build ID, thao tác Install/Update, từng tệp đích, kết quả thuộc tính ẩn, metadata và kết quả đọc lại để phân biệt “đã chép tệp” với “hệ điều hành đã hiện icon volume”. Không lưu nguyên đường dẫn tài khoản cá nhân trong tài liệu repo.
 
 ## Thư mục ventoy còn hiện trên phân vùng booPhan
 
