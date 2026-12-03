@@ -81,7 +81,7 @@ jobs:
       - name: Download matching Normal payload
         run: gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
       - name: Boot Normal through synthetic ISO in OVMF
-        run: python3 tests/uefi_normal_smoke.py --payload build/payload/booPhan-1.0.0-windows.zip --work build/normal-smoke
+        run: /usr/bin/python3 tests/uefi_normal_smoke.py --payload build/payload/booPhan-1.0.0-windows.zip --work build/normal-smoke
       - name: Save evidence without Actions artifact storage
         if: always()
         run: |

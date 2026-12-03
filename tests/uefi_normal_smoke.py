@@ -22,7 +22,7 @@ def run(*args):
 
 
 def main(payload, work):
-    work.mkdir(parents=True, exist_ok=True)
+    work.mkdir(parents=True, exist_ok=False)
     work = work.resolve()
     with zipfile.ZipFile(payload) as z:
         names = z.namelist()
