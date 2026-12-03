@@ -72,7 +72,7 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
     esp_first = sectors-65536-40
     disk = work/'usb.img'
     with disk.open('wb') as f: f.truncate(sectors*512)
-    run('sgdisk','--clear',f'--new=1:2048:{esp_first-1}', '--typecode=1:0700',
+    run('sgdisk','--clear','--set-alignment=1',f'--new=1:2048:{esp_first-1}', '--typecode=1:0700',
         f'--new=2:{esp_first}:{esp_first+65535}','--typecode=2:ef00',disk)
     data = work/'data.img'
     with data.open('wb') as f: f.truncate((esp_first-2048)*512)
