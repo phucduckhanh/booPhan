@@ -133,7 +133,7 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
                     if kind=='snapshot':command('screendump',{'filename':str(work/f'{name}.ppm')})
                     else:command('human-monitor-command',{'command-line':'sendkey ret'})
             if debug.exists() and b'BOOPHAN_NORMAL_PROBE_ENTERED' in debug.read_bytes():
-                time.sleep(4)
+                time.sleep(12)
                 command('screendump',{'filename':str(work/'normal-result.ppm')})
                 passed=True;break
             if proc.poll() is not None:break
