@@ -12,6 +12,7 @@ Ghi nhận ngày 02/12/2026. **Trạng thái: người dùng đã yêu cầu tri
 ## Một lần xác nhận xóa bằng YES
 
 - Giữ bước nhập từ `YES` để xác nhận thao tác làm mất dữ liệu: cài mới, cài lại hoặc xóa booPhan.
+- **Bổ sung 03/12/2026, cho lần hoàn thiện sau:** ngay khi hộp xác nhận mở ra, tự đặt focus vào ô nhập YES và hiện con trỏ nhập liệu để người dùng gõ ngay, không cần bấm chuột vào ô trước. Ô bắt đầu trống để người dùng tự nhập xác nhận. Giữ một lần xác nhận và chấp nhận mọi kiểu hoa/thường như yêu cầu bên dưới.
 - So sánh không phân biệt hoa/thường: `yes`, `YES`, `Yes`, `yEs`, `YeS`, `yES`, `YEs`, `yeS` đều được chấp nhận.
 - **Bổ sung 03/12/2026, cho lần build sau:** tại ô nhập chỉ cần hướng dẫn ngắn như “Nhập YES để xác nhận”; bỏ phần giải thích hiển thị “(chữ hoa/thường đều được)” hoặc tương đương. Chỉ bỏ câu giải thích trên giao diện, **vẫn giữ nguyên xử lý không phân biệt hoa/thường**.
 - Chỉ đúng từ YES mới xác nhận; chuỗi rỗng, `y` hoặc từ khác không được coi là đồng ý.
