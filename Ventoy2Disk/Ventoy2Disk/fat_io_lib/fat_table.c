@@ -90,6 +90,8 @@ static int fatfs_fat_writeback(struct fatfs *fs, struct fat_buffer *pcur)
             if (fs->disk_io.write_media)
             {
                 uint32 sectors = FAT_BUFFER_SECTORS;
+                uint32 copy;
+                uint32 copies = (fs->fat_type == FAT_TYPE_16) ? fs->num_of_fats : 1;
                 uint32 offset = pcur->address - fs->fat_begin_lba;
 
                 // Limit to sectors used for the FAT
@@ -98,8 +100,13 @@ static int fatfs_fat_writeback(struct fatfs *fs, struct fat_buffer *pcur)
                 else
                     sectors = fs->fat_sectors - offset;
 
-                if (!fs->disk_io.write_media(pcur->address, pcur->sector, sectors))
-                    return 0;
+                /* FAT16 has no active-FAT flag: all declared tables are mirrors.
+                 * This change is limited to FAT16 boot images. */
+                for (copy = 0; copy < copies; copy++)
+                {
+                    if (!fs->disk_io.write_media(pcur->address + copy * fs->fat_sectors, pcur->sector, sectors))
+                        return 0;
+                }
             }
 
             pcur->dirty = 0;

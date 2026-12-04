@@ -775,7 +775,6 @@
         var reserve;
         var titlestr = '<span class="fa fa-warning" style="color:#f39c12; font-weight:bold;"> ' + vtoy_cur_language.STR_WARNING + '</span>';
         var msgstr1 = vtoy_cur_language.STR_INSTALL_TIP.replace("#@", "<br/>");
-        var msgstr2 = vtoy_cur_language.STR_INSTALL_TIP2.replace("#@", "<br/>");
         var index = $("#vtoy_dev_list").val();
         
         if (vtoy_cur_dev_list.length <= 0 || index < 0 || index >= vtoy_cur_dev_list.length) {
@@ -807,15 +806,10 @@
         var curDev = vtoy_cur_dev_list[index];
         model = curDev.name + '&nbsp;&nbsp;[' + curDev.size + ']&nbsp;&nbsp;' + curDev.model + '<br/>';        
         var msgstrex1 = '<span style="font-size:14px; font-weight:bold;"> ' + model + msgstr1 + '</span>';
-        var msgstrex2 = '<span style="font-size:14px; font-weight:bold; color:#f39c12;"> ' + model + msgstr2 + '</span>';
         
         Modal.confirm({title:titlestr, msg:msgstrex1, btnok:vtoy_cur_language.STR_BTN_OK, btncl:vtoy_cur_language.STR_BTN_CANCEL }).on(function(e) {
             if (e) {
-                Modal.confirm({title:titlestr, msg:msgstrex2, btnok:vtoy_cur_language.STR_BTN_OK, btncl:vtoy_cur_language.STR_BTN_CANCEL }).on(function(e1) {
-                    if (e1) {
-                        install_ventoy(index, reserve);
-                    }
-                });
+                install_ventoy(index, reserve);
             }
         });
     }
@@ -880,61 +874,55 @@
         var reserve;
         var titlestr = '<span class="fa fa-warning" style="color:#f39c12; font-weight:bold;"> ' + vtoy_cur_language.STR_WARNING + '</span>';
         var msgstr1 = vtoy_cur_language.STR_INSTALL_TIP.replace("#@", "<br/>");
-        var msgstr2 = vtoy_cur_language.STR_INSTALL_TIP2.replace("#@", "<br/>");
         var index = $("#vtoy_dev_list").val();
-        
+
         if (vtoy_cur_dev_list.length <= 0 || index < 0 || index >= vtoy_cur_dev_list.length) {
             return;
         }
-        
+
         if (vtoy_in_progress) {
             return;
         }
-        
+
         var curDev = vtoy_cur_dev_list[index];
-        model = curDev.name + '&nbsp;&nbsp;[' + curDev.size + ']&nbsp;&nbsp;' + curDev.model + '<br/>';        
+        model = curDev.name + '&nbsp;&nbsp;[' + curDev.size + ']&nbsp;&nbsp;' + curDev.model + '<br/>';
         var msgstrex1 = '<span style="font-size:14px; font-weight:bold;"> ' + model + msgstr1 + '</span>';
-        var msgstrex2 = '<span style="font-size:14px; font-weight:bold; color:#f39c12;"> ' + model + msgstr2 + '</span>';
-        
+
         Modal.confirm({title:titlestr, msg:msgstrex1, btnok:vtoy_cur_language.STR_BTN_OK, btncl:vtoy_cur_language.STR_BTN_CANCEL }).on(function(e) {
             if (e) {
-                Modal.confirm({title:titlestr, msg:msgstrex2, btnok:vtoy_cur_language.STR_BTN_OK, btncl:vtoy_cur_language.STR_BTN_CANCEL }).on(function(e1) {
-                    if (e1) {
+                callVtoySync({
+                    method : 'clean',
+                    token : vtoy_current_token,
+                    disk : curDev.name
+                }, function(data) {
+                    if (data.result === 'success') {
+                        ventoy_display_alert('success', vtoy_cur_language.STR_CLEAR_SUCCESS);
+
                         callVtoySync({
-                            method : 'clean',
-                            token : vtoy_current_token,
-                            disk : curDev.name                    
-                        }, function(data) {            
-                            if (data.result === 'success') {
-                                ventoy_display_alert('success', vtoy_cur_language.STR_CLEAR_SUCCESS);
-                                
-                                callVtoySync({
-                                    method : 'refresh_device',
-                                    token : vtoy_current_token
-                                }, function(data) {            
-                                    get_and_fill_dev_list();
-                                    
-                                    for (var i = 0; i < vtoy_cur_dev_list.length; i++) {
-                                        if (vtoy_cur_dev_list[i].name === curDev.name) {
-                                            $("#vtoy_dev_list").val(i);
-                                            on_dev_sel_change();
-                                            break;
-                                        }                            
-                                    }
-                                });
-                                
-                            } else {
-                                ventoy_display_alert('error', vtoy_cur_language.STR_CLEAR_FAILED);
+                            method : 'refresh_device',
+                            token : vtoy_current_token
+                        }, function(data) {
+                            get_and_fill_dev_list();
+
+                            for (var i = 0; i < vtoy_cur_dev_list.length; i++) {
+                                if (vtoy_cur_dev_list[i].name === curDev.name) {
+                                    $("#vtoy_dev_list").val(i);
+                                    on_dev_sel_change();
+                                    break;
+                                }
                             }
                         });
+
+                    } else {
+                        ventoy_display_alert('error', vtoy_cur_language.STR_CLEAR_FAILED);
                     }
                 });
             }
         });
     }
-    
-    
-    
+
+
+
     function fill_dev_list_dropbox() {
         var model;        
         $('#vtoy_dev_list').empty();

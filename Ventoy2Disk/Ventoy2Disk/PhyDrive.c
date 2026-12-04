@@ -23,6 +23,7 @@
 #include <time.h>
 #include <winternl.h>
 #include <commctrl.h>
+#include <shlobj.h>
 #include <initguid.h>
 #include "resource.h"
 #include "Language.h"
@@ -30,6 +31,139 @@
 #include "fat_filelib.h"
 #include "ff.h"
 #include "DiskService.h"
+
+/* Preserve existing root extended attributes when enabling the custom icon. */
+static int BooPhanFinderMetadata(const char *Source, const char *Target)
+{
+    HANDLE File;
+    BYTE Header[38], Flag = 0;
+    DWORD Count, Offset, Length;
+    LARGE_INTEGER Size, Position;
+    BOOL Ok;
+    if (GetFileAttributesA(Target) == INVALID_FILE_ATTRIBUTES && !CopyFileA(Source, Target, FALSE))
+        return 1;
+    File = CreateFileA(Target, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    if (File == INVALID_HANDLE_VALUE) return 1;
+    Ok = GetFileSizeEx(File, &Size) && ReadFile(File, Header, sizeof(Header), &Count, NULL) && Count == sizeof(Header);
+    if (!Ok || memcmp(Header, "\0\5\26\7\0\2\0\0", 8) ||
+        (Header[24] == 0 && Header[25] == 0) || memcmp(Header + 26, "\0\0\0\11", 4))
+    {
+        CloseHandle(File);
+        return 1;
+    }
+    Offset = ((DWORD)Header[30] << 24) | ((DWORD)Header[31] << 16) | ((DWORD)Header[32] << 8) | Header[33];
+    Length = ((DWORD)Header[34] << 24) | ((DWORD)Header[35] << 16) | ((DWORD)Header[36] << 8) | Header[37];
+    if (Length < 32 || Offset < sizeof(Header) || Size.QuadPart < (ULONGLONG)Offset + 32)
+    {
+        CloseHandle(File);
+        return 1;
+    }
+    Position.QuadPart = (ULONGLONG)Offset + 8;
+    Ok = SetFilePointerEx(File, Position, NULL, FILE_BEGIN) && ReadFile(File, &Flag, 1, &Count, NULL) && Count == 1;
+    Flag |= 4;
+    if (Ok) Ok = SetFilePointerEx(File, Position, NULL, FILE_BEGIN) && WriteFile(File, &Flag, 1, &Count, NULL) && Count == 1;
+    if (Ok) Ok = FlushFileBuffers(File);
+    CloseHandle(File);
+    return Ok ? 0 : 1;
+}
+
+/* Only partition 1 of the selected physical disk may receive data-volume assets. */
+static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
+{
+    static const char *Files[] = {"autorun.inf", "booPhan.ico", ".VolumeIcon.icns", "booPhan.png", "._."};
+    char Letters[64] = {0};
+    char Src[MAX_PATH], Dst[MAX_PATH], Root[8];
+    char Fs[MAX_PATH] = {0};
+    UINT64 Offset;
+    DWORD i, j, Size, Attr;
+    HANDLE File;
+    BYTE Afp[60] = {0}, CheckAfp[60] = {0};
+    BOOL Ok;
+
+    GetLettersBelongPhyDrive(Disk->PhyDrive, Letters, sizeof(Letters));
+    for (i = 0; Letters[i]; i++)
+    {
+        Offset = 0;
+        if (GetPhyDriveByLogicalDrive(Letters[i], &Offset) != Disk->PhyDrive || Offset != 2048ULL * 512)
+            continue;
+        sprintf_s(Root, sizeof(Root), "%c:\\", Letters[i]);
+        for (j = 0; j < sizeof(Files) / sizeof(Files[0]); j++)
+        {
+            sprintf_s(Src, sizeof(Src), ".\\tool\\VolumeRoot\\%s", strcmp(Files[j], "._.") == 0 ? "FinderInfo.appledouble" : Files[j]);
+            sprintf_s(Dst, sizeof(Dst), "\\\\?\\%c:\\%s", Letters[i], Files[j]);
+            Attr = GetFileAttributesA(Dst);
+            if (Attr != INVALID_FILE_ATTRIBUTES && !SetFileAttributesA(Dst, FILE_ATTRIBUTE_NORMAL))
+            {
+                Log("booPhan icon attributes could not be cleared: %s error=%u", Files[j], LASTERR);
+                return 1;
+            }
+            if (strcmp(Files[j], "._.") == 0 ? BooPhanFinderMetadata(Src, Dst) != 0 : !CopyFileA(Src, Dst, FALSE))
+            {
+                Log("booPhan icon copy failed: %s error=%u", Files[j], LASTERR);
+                return 1;
+            }
+            if (!SetFileAttributesA(Dst, FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM))
+            {
+                Log("booPhan icon hide failed: %s error=%u", Files[j], LASTERR);
+                return 1;
+            }
+            Attr = GetFileAttributesA(Dst);
+            if (Attr == INVALID_FILE_ATTRIBUTES ||
+                (Attr & (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM)) !=
+                    (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM))
+            {
+                Log("booPhan icon hidden attributes readback failed: %s error=%u", Files[j], LASTERR);
+                return 1;
+            }
+            Log("booPhan icon copied and hidden (readback): %s bytes-source=%s", Files[j], Src);
+        }
+        if (GetVolumeInformationA(Root, NULL, 0, NULL, NULL, NULL, Fs, sizeof(Fs)) && _stricmp(Fs, "NTFS") == 0)
+        {
+            sprintf_s(Dst, sizeof(Dst), "%c:\\:AFP_AfpInfo", Letters[i]);
+            File = CreateFileA(Dst, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+            if (File == INVALID_HANDLE_VALUE)
+            {
+                Log("AFP metadata open failed: error=%u", LASTERR);
+                return 1;
+            }
+            Size = 0;
+            Ok = ReadFile(File, Afp, sizeof(Afp), &Size, NULL);
+            if (!Ok) { Log("AFP metadata read failed: error=%u", LASTERR); CloseHandle(File); return 1; }
+            if (Size == 0)
+            {
+                memset(Afp, 0, sizeof(Afp));
+                memcpy(Afp, "AFP", 3); Afp[6] = 1;
+            }
+            else if (Size != sizeof(Afp) || memcmp(Afp, "AFP\0\0\0\1\0", 8))
+            {
+                CloseHandle(File);
+                Log("Unexpected AFP metadata; preserved, icons incomplete");
+                return 1;
+            }
+            Afp[24] |= 4;
+            SetFilePointer(File, 0, NULL, FILE_BEGIN);
+            Size = 0;
+            Ok = WriteFile(File, Afp, sizeof(Afp), &Size, NULL) && Size == sizeof(Afp);
+            if (!FlushFileBuffers(File)) Ok = FALSE;
+            if (Ok)
+            {
+                SetFilePointer(File, 0, NULL, FILE_BEGIN);
+                Ok = ReadFile(File, CheckAfp, sizeof(CheckAfp), &Size, NULL) &&
+                    Size == sizeof(CheckAfp) && memcmp(Afp, CheckAfp, sizeof(Afp)) == 0;
+            }
+            CloseHandle(File);
+            if (!Ok) { Log("AFP metadata write/flush failed: error=%u bytes=%u", LASTERR, Size); return 1; }
+        }
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
+        Log("booPhan data-volume icons and Finder metadata installed and verified: %s", Root);
+        return 0;
+    }
+    Log("No mounted data partition of selected disk available for icons");
+    return 1;
+}
+
+static int g_BooPhanIconStatus = -1;
+int BooPhanGetIconStatus(void) { return g_BooPhanIconStatus; }
 
 static int g_backup_bin_index = 0;
 
@@ -791,7 +925,7 @@ static int VentoyFatDiskRead(uint32 Sector, uint8 *Buffer, uint32 SectorCount)
         Log("ReadFile error bRet:%u WriteSize:%u dwSize:%u ErrCode:%u\n", bRet, ReadSize, dwSize, LASTERR);
     }
 
-    return 1;
+    return bRet && dwSize == ReadSize ? 1 : 0;
 }
 
 
@@ -904,6 +1038,8 @@ static int VentoyFatMemWrite(uint32 Sector, uint8 *Buffer, uint32 SectorCount)
 
 	return 1;
 }
+
+#include "BooPhanBootIcon.h"
 
 int VentoyProcSecureBoot(BOOL SecureBoot)
 {
@@ -1082,7 +1218,7 @@ static BOOL TryWritePart2(HANDLE hDrive, UINT64 StartSectorId)
     return FALSE;
 }
 
-static int FormatPart2Fat(HANDLE hDrive, UINT64 StartSectorId)
+static int FormatPart2Fat(HANDLE hDrive, UINT64 StartSectorId, BOOL PreserveBootIcon)
 {
     int i;
     int rc = 0;
@@ -1129,7 +1265,12 @@ static int FormatPart2Fat(HANDLE hDrive, UINT64 StartSectorId)
         {
             Log("decompress finished success");
 
-			VentoyProcSecureBoot(g_SecureBoot);
+			if (VentoyProcSecureBoot(g_SecureBoot) != 0 ||
+                (PreserveBootIcon && BooPhanRestoreBootIcon() != 0))
+            {
+                rc = 1;
+                goto End;
+            }
 
             for (i = 0; i < VENTOY_EFI_PART_SIZE / SIZE_1MB; i++)
             {
@@ -1205,7 +1346,12 @@ static int FormatPart2Fat(HANDLE hDrive, UINT64 StartSectorId)
         {
             Log("decompress finished success");
 			
-			VentoyProcSecureBoot(g_SecureBoot);
+			if (VentoyProcSecureBoot(g_SecureBoot) != 0 ||
+                (PreserveBootIcon && BooPhanRestoreBootIcon() != 0))
+            {
+                rc = 1;
+                goto End;
+            }
 
             for (i = 0; i < VENTOY_EFI_PART_SIZE / SIZE_1MB; i++)
             {
@@ -2112,7 +2258,7 @@ int InstallVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int PartStyle, int TryId)
     PROGRESS_BAR_SET_POS(PT_FORMAT_PART2);
     Log("Writing part2 FAT img ...");
     
-    if (0 != FormatPart2Fat(hDrive, Part2StartSector))
+    if (0 != FormatPart2Fat(hDrive, Part2StartSector, FALSE))
     {
         Log("FormatPart2Fat failed.");
         rc = 1;
@@ -2333,6 +2479,12 @@ End:
         free(pGptInfo);
     }
     
+    if (rc == 0)
+    {
+        g_BooPhanIconStatus = BooPhanCopyVolumeIcons(pPhyDrive);
+        Log("booPhan volume icon completion status=%d (0=verified, 1=incomplete)", g_BooPhanIconStatus);
+    }
+
     return rc;
 }
 
@@ -2429,7 +2581,7 @@ int PartitionResizeForVentoy(PHY_DRIVE_INFO *pPhyDrive)
 
 	//Write partition 2 data
 	PROGRESS_BAR_SET_POS(PT_FORMAT_PART2);
-	if (0 != FormatPart2Fat(hDrive, pPhyDrive->ResizePart2StartSector))
+	if (0 != FormatPart2Fat(hDrive, pPhyDrive->ResizePart2StartSector, FALSE))
 	{
 		Log("FormatPart2Fat failed.");
 		goto End;
@@ -2821,13 +2973,41 @@ static int DeleteVtoyEFIMountPoint(int PhyDrive)
     return 0;
 }
 
+/* Keep a successful update discoverable as an ESP. On failure, restore the
+ * original Basic Data type only when this attempt changed it temporarily. */
+static int VentoyFinishEfiPartitionType(PHY_DRIVE_INFO *pPhyDrive, UINT64 StartSector,
+    BOOL WasESP, BOOL TypeChanged, int UpdateResult)
+{
+    BOOL ret = TRUE;
+
+    if (UpdateResult == 0 && !WasESP && !TypeChanged)
+    {
+        Log("Change updated GPT boot partition type to ESP");
+        ret = DISK_ChangeVtoyEFI2ESP(pPhyDrive->PhyDrive, StartSector * 512ULL);
+    }
+    else if (UpdateResult != 0 && TypeChanged && !WasESP)
+    {
+        Log("Restore original Basic Data type after failed update");
+        ret = DISK_ChangeVtoyEFI2Basic(pPhyDrive->PhyDrive, StartSector * 512ULL);
+    }
+
+    if (!ret)
+    {
+        Log("Failed to finalize GPT boot partition type");
+        return 1;
+    }
+    return UpdateResult;
+}
+
 int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
 {
 	int i;
 	int rc = 0;
 	int MaxRetry = 4;
 	BOOL ForceMBR = FALSE;
-	BOOL Esp2Basic = FALSE;
+	BOOL EfiTypeChanged = FALSE;
+	BOOL BootPartWasESP = FALSE;
+	const GUID EspPartType = { 0xc12a7328, 0xf81f, 0x11d2, { 0xba, 0x4b, 0x00, 0xa0, 0xc9, 0x3e, 0xc9, 0x3b } };
 	BOOL ChangeAttr = FALSE;
 	BOOL CleanDisk = FALSE;
 	BOOL DelEFI = FALSE;
@@ -2882,6 +3062,7 @@ int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
 		SetFilePointer(hDrive, 0, NULL, FILE_BEGIN);
 		ReadFile(hDrive, pGptInfo, sizeof(VTOY_GPT_INFO), &dwSize, NULL);
 		memcpy(pGptBkup, pGptInfo, sizeof(VTOY_GPT_INFO));
+		BootPartWasESP = (memcmp(&pGptInfo->PartTbl[1].PartType, &EspPartType, sizeof(GUID)) == 0);
 
 		//MBR will be used to compare with local boot image
 		memcpy(&MBR, &pGptInfo->MBR, sizeof(MBR_HEAD));
@@ -2904,6 +3085,8 @@ int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
 		ReservedMB = (pPhyDrive->SizeInBytes / 512 - (StartSector + VENTOY_EFI_PART_SIZE / 512)) / 2048;
 		Log("MBR Reserved Disk Space:%llu MB", (ULONGLONG)ReservedMB);
 	}
+
+    BooPhanCaptureBootIcon(hDrive, StartSector, pPhyDrive->PhyDrive);
 
 	//Read Reserved Data
 	SetFilePointer(hDrive, 512 * 2040, NULL, FILE_BEGIN);
@@ -2932,7 +3115,7 @@ int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
 			Log("Change GPT partition type to ESP");
 			if (DISK_ChangeVtoyEFI2ESP(pPhyDrive->PhyDrive, StartSector * 512ULL))
 			{
-				Esp2Basic = TRUE;
+				EfiTypeChanged = TRUE;
 				Sleep(3000);
 			}
 		}
@@ -3009,7 +3192,7 @@ int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
 	{
 		Status = ERROR_NOT_FOUND;
 	}
-	else if (Esp2Basic)
+	else if (EfiTypeChanged)
 	{
 		Status = ERROR_NOT_FOUND;
 	}
@@ -3079,7 +3262,7 @@ int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
     }
 
 	bRet = TryWritePart2(hDrive, StartSector);
-	if (FALSE == bRet && Esp2Basic)
+	if (FALSE == bRet && EfiTypeChanged)
 	{
 		Log("TryWritePart2 agagin ...");
 		Sleep(3000);
@@ -3126,7 +3309,7 @@ int UpdateVentoy2PhyDrive(PHY_DRIVE_INFO *pPhyDrive, int TryId)
     PROGRESS_BAR_SET_POS(PT_FORMAT_PART2);
 
     Log("Write Ventoy to disk ............................ ");
-    if (0 != FormatPart2Fat(hDrive, StartSector))
+    if (0 != FormatPart2Fat(hDrive, StartSector, TRUE))
     {
         rc = 1;
         goto End;
@@ -3268,10 +3451,10 @@ End:
 
     CHECK_CLOSE_HANDLE(hDrive);
 
-    if (Esp2Basic)
+    if (pPhyDrive->PartStyle == 1)
     {
-		Log("Recover GPT partition type to basic");
-		DISK_ChangeVtoyEFI2Basic(pPhyDrive->PhyDrive, StartSector * 512);
+        rc = VentoyFinishEfiPartitionType(pPhyDrive, StartSector,
+            BootPartWasESP, EfiTypeChanged, rc);
     }
 
 
@@ -3300,6 +3483,17 @@ End:
         free(pGptInfo);
     }
     
+    if (rc == 0)
+    {
+        g_BooPhanIconStatus = BooPhanCopyVolumeIcons(pPhyDrive);
+        Log("booPhan volume icon completion status=%d (0=verified, 1=incomplete)", g_BooPhanIconStatus);
+    }
+
+    if (rc == 0)
+    {
+        free(g_BooPhanSavedIcon); g_BooPhanSavedIcon = NULL;
+        g_BooPhanSavedIconBytes = 0; g_BooPhanSavedIconDisk = -1;
+    }
     return rc;
 }
 

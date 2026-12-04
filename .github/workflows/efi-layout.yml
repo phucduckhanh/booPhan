@@ -1,0 +1,92 @@
+name: EFI partition regression checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      normal_payload:
+        description: Optional Normal test draft release tag for isolated QEMU smoke
+        required: false
+        default: ''
+
+jobs:
+  partition-layout:
+    if: inputs.normal_payload == ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test partition creation and update routines without physical disks
+        run: python3 -m unittest discover -s tests -v
+      - name: Check Linux installer shell syntax
+        run: |
+          sh -n INSTALL/tool/ventoy_lib.sh
+          sh -n INSTALL/tool/VentoyWorker.sh
+      - name: Check Linux installer translation units
+        run: |
+          gcc -std=gnu99 -D_FILE_OFFSET_BITS=64 -fsyntax-only \
+            -I LinuxGUI/Ventoy2Disk/Core \
+            -I LinuxGUI/Ventoy2Disk/Web \
+            -I LinuxGUI/Ventoy2Disk/Lib/fat_io_lib \
+            -I LinuxGUI/Ventoy2Disk/Lib/libhttp/include \
+            LinuxGUI/Ventoy2Disk/Core/ventoy_util.c \
+            LinuxGUI/Ventoy2Disk/Web/ventoy_http.c
+
+  windows-installer-build:
+    if: inputs.normal_payload == ''
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Compile the Windows installer
+        run: msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
+
+  linux-gui-syntax:
+    if: inputs.normal_payload == ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GUI headers
+        run: sudo apt-get update -qq && sudo apt-get install -y libgtk-3-dev qtbase5-dev
+      - name: Check GTK and Qt source
+        run: |
+          gcc -std=gnu99 -fsyntax-only $(pkg-config --cflags gtk+-3.0) \
+            -I LinuxGUI/Ventoy2Disk/Core -I LinuxGUI/Ventoy2Disk/Web \
+            -I LinuxGUI/Ventoy2Disk/Lib/libhttp/include \
+            -I LinuxGUI/Ventoy2Disk/GTK LinuxGUI/Ventoy2Disk/GTK/ventoy_gtk.c
+          mkdir -p "$RUNNER_TEMP/boophan-gui"
+          uic LinuxGUI/Ventoy2Disk/QT/ventoy2diskwindow.ui -o "$RUNNER_TEMP/boophan-gui/ui_ventoy2diskwindow.h"
+          g++ -std=c++11 -fPIC -fsyntax-only $(pkg-config --cflags Qt5Widgets) \
+            -I "$RUNNER_TEMP/boophan-gui" -I LinuxGUI/Ventoy2Disk/Core \
+            -I LinuxGUI/Ventoy2Disk/Lib/libhttp/include \
+            -I LinuxGUI/Ventoy2Disk/Web -I LinuxGUI/Ventoy2Disk/QT \
+            LinuxGUI/Ventoy2Disk/QT/ventoy2diskwindow.cpp
+
+  normal-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.normal_payload != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TEST_TAG: ${{ inputs.normal_payload }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install emulation and image-file tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qemu-system-x86 ovmf gnu-efi mtools dosfstools gdisk xorriso python3-pil
+      - name: Download matching Normal payload
+        run: gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
+      - name: Boot Normal through synthetic ISO in OVMF
+        run: /usr/bin/python3 tests/uefi_normal_smoke.py --payload build/payload/booPhan-1.0.0-windows.zip --work build/normal-smoke
+      - name: Save evidence without Actions artifact storage
+        if: always()
+        run: |
+          if test -d build/normal-smoke; then
+            find build/normal-smoke -maxdepth 1 -type f \( -name '*.png' -o -name '*.txt' -o -name '*.log' \) -print0 | while IFS= read -r -d '' file; do
+              gh release upload "$TEST_TAG" "$file" --clobber
+            done
+          fi

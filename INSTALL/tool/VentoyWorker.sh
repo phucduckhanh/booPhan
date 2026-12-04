@@ -273,15 +273,6 @@ if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
         fi
     fi
 
-    echo ""
-    vtwarn "All the data on the disk $DISK will be lost!!!"
-    read -p 'Double-check. Continue? (y/n) '  Answer
-    if [ "$Answer" != "y" ]; then
-        if [ "$Answer" != "Y" ]; then
-            exit 0
-        fi
-    fi
-
     if [ $disk_sector_num -le $VENTOY_SECTOR_NUM ]; then
         vterr "No enough space in disk $DISK"
         exit 1
@@ -397,6 +388,10 @@ elif [ "$MODE" = "install" -a -n "$NONDESTRUCTIVE" ]; then
 
     if vtoycli partresize -t $DISK; then
         OldStyle="GPT"
+        if ! command -v parted >/dev/null 2>&1; then
+            vterr "Cần GNU parted để đặt đúng loại phân vùng EFI trên USB GPT."
+            exit 1
+        fi
     else
         OldStyle="MBR"
     fi
@@ -535,6 +530,13 @@ elif [ "$MODE" = "install" -a -n "$NONDESTRUCTIVE" ]; then
     vtinfo "update partition table $DISK $part2_start_sector ..."
     vtoycli partresize -p $DISK $part2_start_sector
     if [ $? -eq 0 ]; then
+        # Bundled vtoycli versions may still create a Basic Data partition.
+        if [ "$OldStyle" = "GPT" ]; then
+            if ! parted -s "$DISK" set 2 esp on; then
+                vterr "Không đặt được loại ESP cho phân vùng boot; cài đặt chưa hoàn tất."
+                exit 1
+            fi
+        fi
         sync
         echo ""
         vtinfo "booPhan non-destructive installation on $DISK successfully finished."
@@ -588,6 +590,12 @@ else
 
     PART1_TYPE=$(dd if=$DISK bs=1 count=1 skip=450 status=none | hexdump -n1 -e  '1/1 "%02X"')
 
+    # Check the dependency before writing any boot sectors.
+    if [ "$PART1_TYPE" = "EE" ] && ! command -v parted >/dev/null 2>&1; then
+        vterr "Cần GNU parted để kiểm tra/cập nhật loại phân vùng EFI trên USB GPT."
+        exit 1
+    fi
+
     #reserve disk uuid
     rm -f ./diskuuid.bin
     dd status=none conv=fsync if=${DISK} skip=384 bs=1 count=16 of=./diskuuid.bin
@@ -637,8 +645,11 @@ else
 
     
     if [ "$PART1_TYPE" = "EE" ]; then    
-        vtinfo "update esp partition attribute"
-        vtoycli gpt -f $DISK
+        vtinfo "update esp partition type and attribute"
+        if ! vtoycli gpt -f "$DISK" || ! parted -s "$DISK" set 2 esp on; then
+            vterr "Không cập nhật được phân vùng ESP; cập nhật USB chưa hoàn tất."
+            exit 1
+        fi
         sync
     fi
 

@@ -1,0 +1,32 @@
+"""Create a versioned installer+diagnostics kit from regular CI output files."""
+import copy
+import hashlib
+from pathlib import Path
+import sys
+import zipfile
+
+root=Path(__file__).resolve().parents[1]
+source=Path(sys.argv[1]); output=Path(sys.argv[2]); output.mkdir(parents=True,exist_ok=True)
+version=(root/'VERSION').read_text().strip()
+exe=source/f'booPhan-{version}-Windows.exe'
+logs=source/f'booPhan-{version}-Diagnostics-macOS.zip'
+target=output/f'booPhan-{version}.zip'
+with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as kit:
+    kit.write(exe,'booPhan-'+version+'/'+exe.name)
+    kit.writestr('booPhan-'+version+'/HUONG-DAN.md',(root/'DOC/DEPLOY.md').read_bytes())
+    kit.writestr('booPhan-'+version+'/COPYING',(root/'COPYING').read_bytes())
+    with zipfile.ZipFile(logs) as diag:
+        if diag.testzip(): raise ValueError('Diagnostics archive CRC failed')
+        for member in diag.infolist():
+            if not member.filename.startswith('Diagnostics-macOS/') or '..' in Path(member.filename).parts:
+                raise ValueError('Unexpected diagnostics member')
+            content=diag.read(member)
+            packaged=copy.copy(member)
+            packaged.filename='booPhan-'+version+'/'+member.filename
+            kit.writestr(packaged,content)
+with zipfile.ZipFile(target) as kit:
+    if kit.testzip():raise ValueError('Kit CRC failed')
+rows=[]
+for path in (exe,logs,target):rows.append(hashlib.sha256(path.read_bytes()).hexdigest()+'  '+path.name)
+(output/'SHA256SUM.txt').write_text('\n'.join(rows)+'\n')
+print('\n'.join(rows))

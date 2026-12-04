@@ -23,6 +23,7 @@
 #include <Library/PrintLib.h>
 #include <Library/UefiLib.h>
 #include <Library/BaseMemoryLib.h>
+#include <Library/BaseLib.h>
 #include <Library/DevicePathLib.h>
 #include <Library/MemoryAllocationLib.h>
 #include <Library/UefiBootServicesTableLib.h>
@@ -73,6 +74,74 @@ STATIC EFI_LOCATE_HANDLE g_org_locate_handle = NULL;
 STATIC UINT8 g_sector_buf[2048];
 STATIC EFI_BLOCK_READ g_sector_2048_read = NULL;
 STATIC EFI_BLOCK_WRITE g_sector_2048_write = NULL;
+
+EFI_STATUS EFIAPI ventoy_read_physical_bytes(
+    IN EFI_BLOCK_IO_PROTOCOL *BlockIo, IN UINT64 Offset,
+    IN UINTN Length, OUT VOID *Buffer)
+{
+    EFI_STATUS Status = EFI_SUCCESS;
+    UINTN BlockSize;
+    UINTN Alignment;
+    UINTN Skip;
+    UINTN CopyBytes;
+    UINTN ReadBytes;
+    UINT8 *Output = Buffer;
+    UINT8 *Scratch = NULL;
+    VOID *Aligned;
+    VOID *Target;
+    CONST UINTN MaxRead = 128 * 1024;
+
+    if (BlockIo == NULL || BlockIo->Media == NULL || BlockIo->ReadBlocks == NULL)
+        return EFI_INVALID_PARAMETER;
+    if (Length == 0)
+        return EFI_SUCCESS;
+    if (Buffer == NULL || Length - 1 > (~(UINT64)0) - Offset)
+        return EFI_INVALID_PARAMETER;
+    if (!BlockIo->Media->MediaPresent)
+        return EFI_NO_MEDIA;
+    BlockSize = BlockIo->Media->BlockSize;
+    Alignment = MAX((UINTN)BlockIo->Media->IoAlign, (UINTN)1);
+    if (BlockSize == 0 || BlockSize > MaxRead ||
+        (BlockSize & (BlockSize - 1)) || (Alignment & (Alignment - 1)))
+        return EFI_UNSUPPORTED;
+    if (DivU64x32(Offset + Length - 1, (UINT32)BlockSize) > BlockIo->Media->LastBlock)
+        return EFI_INVALID_PARAMETER;
+
+    while (Length > 0)
+    {
+        Skip = (UINTN)(Offset & (BlockSize - 1));
+        CopyBytes = MIN(Length, MaxRead - Skip);
+        ReadBytes = ((Skip + CopyBytes + BlockSize - 1) / BlockSize) * BlockSize;
+        Target = Output;
+        if (Skip || ReadBytes != CopyBytes || ((UINTN)Output & (Alignment - 1)))
+        {
+            if (Scratch == NULL)
+            {
+                if (Alignment - 1 > (~(UINTN)0) - MaxRead)
+                    return EFI_OUT_OF_RESOURCES;
+                Scratch = AllocatePool(MaxRead + Alignment - 1);
+                if (Scratch == NULL)
+                    return EFI_OUT_OF_RESOURCES;
+            }
+            Aligned = (VOID *)(((UINTN)Scratch + Alignment - 1) & ~(Alignment - 1));
+            Target = Aligned;
+        }
+        Status = BlockIo->ReadBlocks(BlockIo, BlockIo->Media->MediaId,
+                                    DivU64x32(Offset, (UINT32)BlockSize), ReadBytes, Target);
+        if (EFI_ERROR(Status))
+            break;
+        if (Target != Output)
+            CopyMem(Output, (UINT8 *)Target + Skip, CopyBytes);
+        Output += CopyBytes;
+        Offset += CopyBytes;
+        Length -= CopyBytes;
+    }
+    if (Scratch != NULL)
+        FreePool(Scratch);
+    return Status;
+}
+
+#include "BooPhanReadCache.h"
 
 STATIC UINTN g_DriverBindWrapperCnt = 0;
 STATIC DRIVER_BIND_WRAPPER g_DriverBindWrapperList[MAX_DRIVER_BIND_WRAPPER];
@@ -139,7 +208,6 @@ STATIC EFI_STATUS EFIAPI ventoy_read_iso_sector
 )
 {
     EFI_STATUS Status = EFI_SUCCESS;
-    EFI_LBA MapLba = 0;
     UINT32 i = 0;
     UINTN secLeft = 0;
     UINTN secRead = 0;
@@ -162,31 +230,18 @@ STATIC EFI_STATUS EFIAPI ventoy_read_iso_sector
     {
         if (Sector >= pchunk->img_start_sector && Sector <= pchunk->img_end_sector)
         {
-            if (g_chain->disk_sector_size == 512)
-            {
-                MapLba = (Sector - pchunk->img_start_sector) * 4 + pchunk->disk_start_sector;
-            }
-            else if (g_chain->disk_sector_size == 1024)
-            {
-                MapLba = (Sector - pchunk->img_start_sector) * 2 + pchunk->disk_start_sector;
-            }
-            else if (g_chain->disk_sector_size == 2048)
-            {
-                MapLba = (Sector - pchunk->img_start_sector) + pchunk->disk_start_sector;
-            }
-            else if (g_chain->disk_sector_size == 4096)
-            {
-                MapLba = ((Sector - pchunk->img_start_sector) >> 1) + pchunk->disk_start_sector;
-            }
-
             secLeft = pchunk->img_end_sector + 1 - Sector;
             secRead = (Count < secLeft) ? Count : secLeft;
 
-            Status = pRawBlockIo->ReadBlocks(pRawBlockIo, pRawBlockIo->Media->MediaId,
-                                     MapLba, secRead * 2048, pCurBuf);
+            /* Map the file extent in bytes; EFI and GRUB may expose different
+             * native sector sizes. This also retains the odd half of a 4K block. */
+            Status = ventoy_read_iso_bytes(pRawBlockIo,
+                MultU64x32(pchunk->disk_start_sector, g_chain->disk_sector_size) +
+                (Sector - pchunk->img_start_sector) * 2048,
+                secRead * 2048, pCurBuf);
             if (EFI_ERROR(Status))
             {
-                debug("Raw disk read block failed %r LBA:%lu Count:%u %p", Status, MapLba, secRead, pCurBuf);
+                debug("Raw disk read failed %r ISO sector:%lu Count:%u %p", Status, Sector, secRead, pCurBuf);
                 return Status;
             }
 
@@ -194,6 +249,11 @@ STATIC EFI_STATUS EFIAPI ventoy_read_iso_sector
             Sector += secRead;
             pCurBuf += secRead * 2048;
         }
+    }
+
+    if (Count != 0)
+    {
+        return EFI_DEVICE_ERROR;
     }
 
     if (ReadStart > g_chain->real_img_size_in_bytes)
@@ -277,6 +337,7 @@ STATIC EFI_STATUS EFIAPI ventoy_write_iso_sector
     ventoy_img_chunk *pchunk = g_chunk;
     EFI_BLOCK_IO_PROTOCOL *pRawBlockIo = gBlockData.pRawBlockIo;
 
+    gBooPhanCacheLength = 0;
     debug("write iso sector %lu  count %u", Sector, Count);
 
     ReadStart = Sector * 2048;
@@ -450,6 +511,7 @@ EFI_STATUS EFIAPI ventoy_block_io_read_real
     UINT8 *lastbuffer;
     ventoy_sector_flag *cur_flag;
     ventoy_virt_chunk *node;
+    EFI_STATUS ReadStatus;
 
     debug("### block_io_read_real sector:%u count:%u Buffer:%p", (UINT32)Lba, (UINT32)BufferSize / 2048, Buffer);
 
@@ -470,7 +532,9 @@ EFI_STATUS EFIAPI ventoy_block_io_read_real
     else if (offset < g_chain->real_img_size_in_bytes)
     {
         TmpNum = (g_chain->real_img_size_in_bytes - offset) / 2048;
-        ventoy_read_iso_sector(Lba, TmpNum, Buffer);
+        ReadStatus = ventoy_read_iso_sector(Lba, TmpNum, Buffer);
+        if (EFI_ERROR(ReadStatus))
+            return ReadStatus;
 
         Lba += TmpNum;
         secNum -= TmpNum;
@@ -503,6 +567,7 @@ EFI_STATUS EFIAPI ventoy_block_io_read_real
         g_sector_flag_num = secNum;
     }
 
+    SetMem(Buffer, secNum * 2048, 0);
     for (curlba = Lba, cur_flag = g_sector_flag, j = 0; j < secNum; j++, curlba++, cur_flag++)
     {
         cur_flag->flag = 0;
@@ -529,19 +594,22 @@ EFI_STATUS EFIAPI ventoy_block_io_read_real
     {
         if (cur_flag->flag == 2)
         {
-            if (lastlba == 0)
+            if (lbacount == 0)
             {
                 lastbuffer = (UINT8 *)Buffer + j * 2048;
                 lastlba = cur_flag->remap_lba;
                 lbacount = 1;
             }
-            else if (lastlba + lbacount == cur_flag->remap_lba)
+            else if (lastlba + lbacount == cur_flag->remap_lba &&
+                     lastbuffer + lbacount * 2048 == (UINT8 *)Buffer + j * 2048)
             {
                 lbacount++;
             }
             else
             {
-                ventoy_read_iso_sector(lastlba, lbacount, lastbuffer);
+                ReadStatus = ventoy_read_iso_sector(lastlba, lbacount, lastbuffer);
+                if (EFI_ERROR(ReadStatus))
+                    return ReadStatus;
                 lastbuffer = (UINT8 *)Buffer + j * 2048;
                 lastlba = cur_flag->remap_lba;
                 lbacount = 1;
@@ -551,7 +619,9 @@ EFI_STATUS EFIAPI ventoy_block_io_read_real
 
     if (lbacount > 0)
     {
-        ventoy_read_iso_sector(lastlba, lbacount, lastbuffer);
+        ReadStatus = ventoy_read_iso_sector(lastlba, lbacount, lastbuffer);
+        if (EFI_ERROR(ReadStatus))
+            return ReadStatus;
     }
 
 	return EFI_SUCCESS;
@@ -559,38 +629,15 @@ EFI_STATUS EFIAPI ventoy_block_io_read_real
 
 EFI_STATUS EFIAPI ventoy_block_io_read
 (
-    IN EFI_BLOCK_IO_PROTOCOL          *This,
-    IN UINT32                          MediaId,
-    IN EFI_LBA                         Lba,
-    IN UINTN                           BufferSize,
-    OUT VOID                          *Buffer
+    IN EFI_BLOCK_IO_PROTOCOL *This, IN UINT32 MediaId, IN EFI_LBA Lba,
+    IN UINTN BufferSize, OUT VOID *Buffer
 )
 {
-    UINT32 IoAlign = 0;
-    VOID *NewBuf = NULL;
-    EFI_STATUS Status = EFI_OUT_OF_RESOURCES;
-
-    if (gBlockData.pRawBlockIo && gBlockData.pRawBlockIo->Media)
-    {
-        IoAlign = gBlockData.pRawBlockIo->Media->IoAlign;
-    }
-
-    if ((IoAlign == 0) || (((UINTN) Buffer & (IoAlign - 1)) == 0))
-    {
-        Status = ventoy_block_io_read_real(This, MediaId, Lba, BufferSize, Buffer);
-    }
-    else
-    {
-        NewBuf = AllocatePages(EFI_SIZE_TO_PAGES(BufferSize + IoAlign));
-        if (NewBuf)
-        {
-            Status = ventoy_block_io_read_real(This, MediaId, Lba, BufferSize, NewBuf);
-            CopyMem(Buffer, NewBuf, BufferSize);
-            FreePages(NewBuf, EFI_SIZE_TO_PAGES(BufferSize + IoAlign));
-        }
-    }
-
-    return Status;
+    if (BufferSize == 0) return EFI_SUCCESS;
+    if (Buffer == NULL) return EFI_INVALID_PARAMETER;
+    if (BufferSize % 2048) return EFI_BAD_BUFFER_SIZE;
+    /* Native reads align every extent independently; no full-request copy. */
+    return ventoy_block_io_read_real(This, MediaId, Lba, BufferSize, Buffer);
 }
 
 EFI_STATUS EFIAPI ventoy_block_io_write
@@ -1170,30 +1217,39 @@ EFI_STATUS EFIAPI ventoy_install_blockio(IN EFI_HANDLE ImageHandle, IN UINT64 Im
 
 	pBlockIo->FlushBlocks = ventoy_block_io_flush;
 
+    Print(L"BP-EFI B10 install virtual disk protocols begin\r\n");
     Status = gBS->InstallMultipleProtocolInterfaces(&gBlockData.Handle,
             &gEfiBlockIoProtocolGuid, &gBlockData.BlockIo,
             &gEfiDevicePathProtocolGuid, gBlockData.Path,
             NULL);
     debug("Install protocol %r %p", Status, gBlockData.Handle);
+    Print(L"BP-EFI B11 install virtual disk protocols: %r\r\n", Status);
+    if (EFI_ERROR(Status)) return Status;
     if (EFI_ERROR(Status))
     {
         return Status;
     }
 
+    Print(L"BP-EFI B20 connect Disk IO begin\r\n");
     Status = ventoy_connect_driver(gBlockData.Handle, L"Disk I/O Driver");
+    Print(L"BP-EFI B21 connect Disk IO: %r\r\n", Status);
     debug("Connect disk IO driver %r", Status);
 
+    Print(L"BP-EFI B30 connect Partition driver begin\r\n");
     Status = ventoy_connect_driver(gBlockData.Handle, L"Partition Driver");
+    Print(L"BP-EFI B31 connect Partition driver: %r\r\n", Status);
     debug("Connect partition driver %r", Status);
     if (EFI_ERROR(Status))
     {
+        Print(L"BP-EFI B40 firmware ConnectController begin\r\n");
         Status = gBS->ConnectController(gBlockData.Handle, NULL, NULL, TRUE);
+        Print(L"BP-EFI B41 firmware ConnectController: %r\r\n", Status);
         debug("Connect all controller %r", Status);
     }
 
     ventoy_debug_pause();
 
-    return EFI_SUCCESS;
+    return Status;
 }
 
 #if 0

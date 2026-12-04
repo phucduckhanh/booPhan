@@ -546,12 +546,8 @@ void Ventoy2DiskWindow::on_ButtonInstall_clicked()
     }
 
     lang_string("STR_INSTALL_TIP", msg);
-    if (QMessageBox::Yes != QMessageBox::warning(NULL, title_warn, msg, QMessageBox::Yes | QMessageBox::No, QMessageBox::No))
-    {
-        return;
-    }
-
-    lang_string("STR_INSTALL_TIP2", msg);
+    msg = QString::fromUtf8(cur->disk_path) + " [" + QString::fromUtf8(cur->human_readable_size)
+        + "] " + QString::fromUtf8(cur->disk_model) + "\n\n" + msg;
     if (QMessageBox::Yes != QMessageBox::warning(NULL, title_warn, msg, QMessageBox::Yes | QMessageBox::No, QMessageBox::No))
     {
         return;
@@ -733,12 +729,8 @@ void Ventoy2DiskWindow::on_actionClear_Ventoy_triggered()
     cur = g_disk_list + index;
 
     lang_string("STR_INSTALL_TIP", msg);
-    if (QMessageBox::Yes != QMessageBox::warning(NULL, title_warn, msg, QMessageBox::Yes | QMessageBox::No, QMessageBox::No))
-    {
-        return;
-    }
-
-    lang_string("STR_INSTALL_TIP2", msg);
+    msg = QString::fromUtf8(cur->disk_path) + " [" + QString::fromUtf8(cur->human_readable_size)
+        + "] " + QString::fromUtf8(cur->disk_model) + "\n\n" + msg;
     if (QMessageBox::Yes != QMessageBox::warning(NULL, title_warn, msg, QMessageBox::Yes | QMessageBox::No, QMessageBox::No))
     {
         return;

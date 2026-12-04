@@ -203,7 +203,14 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdRecoveryFileName|L"FVMAIN.FV"
 
 [Components]
-  MdeModulePkg/Application/Ventoy/Ventoy.inf
+  MdeModulePkg/Application/Ventoy/Ventoy.inf {
+    <LibraryClasses>
+      UefiApplicationEntryPoint|MdeModulePkg/Library/BooPhanApplicationEntryPoint/BooPhanApplicationEntryPoint.inf
+      # StdErr's constructor unconditionally calls CreateEventEx before main.
+      # EFI 1.x platforms need not expose that UEFI 2.x service. Application
+      # diagnostics are provided by booPhan's literal markers and file logger.
+      DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+  }
   MdeModulePkg/Application/VtoyUtil/VtoyUtil.inf
   MdeModulePkg/Application/VtoyShim/VtoyShim.inf
   MdeModulePkg/Application/VDiskChain/VDiskChain.inf

@@ -424,9 +424,10 @@ STATIC VOID ventoy_write_boot_log(IN EFI_HANDLE ImageHandle, IN CONST CHAR16 *Ma
 VOID EFIAPI ventoy_clear_input(VOID)
 {
     EFI_INPUT_KEY Key;
+    UINTN Attempts = 0;
 
     gST->ConIn->Reset(gST->ConIn, FALSE);
-    while (EFI_SUCCESS == gST->ConIn->ReadKeyStroke(gST->ConIn, &Key))
+    while (Attempts++ < 32 && EFI_SUCCESS == gST->ConIn->ReadKeyStroke(gST->ConIn, &Key))
     {
         ;
     }
@@ -1499,6 +1500,12 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
                 continue;
             }
 
+            {
+                UINT64 Bytes, Hits, Misses;
+                ventoy_read_cache_summary(&Bytes, &Hits, &Misses);
+                UnicodeSPrint(LogMarker, sizeof(LogMarker), L"normal_io_truoc_ban_giao small_read_bytes=%lu cache_hits=%lu cache_misses=%lu", Bytes, Hits, Misses);
+                ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
+            }
             Find++;
             debug("Find boot file, now try to boot .....");
             UnicodeSPrint(LogMarker, sizeof(LogMarker), L"ban_giao_efi_bat_dau tep=%s",
@@ -1554,7 +1561,14 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
         return EFI_NOT_FOUND;
     }
 
-    return EFI_SUCCESS;
+    return Status;
+}
+
+/* Literal phase output avoids UefiLib Print() pool allocation during startup. */
+STATIC VOID ventoy_phase(CONST CHAR16 *Text)
+{
+    if (gST != NULL && gST->ConOut != NULL && gST->ConOut->OutputString != NULL)
+        gST->ConOut->OutputString(gST->ConOut, (CHAR16 *)Text);
 }
 
 EFI_STATUS EFIAPI VentoyEfiMain
@@ -1582,7 +1596,11 @@ EFI_STATUS EFIAPI VentoyEfiMain
     EfiArchitecture = L"ARM";
 #endif
 
-    ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=1", EFI_SUCCESS);
+    /* Visible markers precede filesystem logging: a failed logger must not
+       hide whether firmware actually entered this application. Test build. */
+    ventoy_phase(L"BP-EFI E01 application entry\r\n");
+    ventoy_phase(L"BP-EFI E02 initial boot log begin\r\n");
+    ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=2 boophan_version=1.0.0 normal_core=2", EFI_SUCCESS);
     ventoy_write_boot_log(ImageHandle, L"ung_dung_efi_bat_dau", EFI_SUCCESS);
     UnicodeSPrint(LogMarker, sizeof(LogMarker), L"hang_firmware=%s phien_ban=0x%08x uefi_revision=0x%08x efi_arch=%s",
                   gST->FirmwareVendor != NULL ? gST->FirmwareVendor : L"unknown",
@@ -1590,11 +1608,18 @@ EFI_STATUS EFIAPI VentoyEfiMain
     ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
     ventoy_log_platform_information(ImageHandle);
 
+    ventoy_phase(L"BP-EFI E03 initial boot log done\r\n");
     Status = gRT->GetVariable(L"SecureBoot", &gEfiGlobalVariableGuid, NULL,
                               &SecureBootSize, &SecureBootValue);
     UnicodeSPrint(LogMarker, sizeof(LogMarker), L"trang_thai_secure_boot=%u", SecureBootValue);
     ventoy_write_boot_log(ImageHandle, LogMarker, Status);
 
+    /* Limit read-ahead to the firmware family confirmed in the iMac report. */
+    ventoy_read_cache_policy(gST->Hdr.Revision < 0x00020000 &&
+        gST->FirmwareVendor != NULL && StrStr(gST->FirmwareVendor, L"Apple") != NULL);
+    UnicodeSPrint(LogMarker, sizeof(LogMarker), L"normal_io native_block_mapping=1 max_read_kib=128 apple_efi1_readahead_kib=%u no_wimboot_fallback=1",
+        gST->Hdr.Revision < 0x00020000 && gST->FirmwareVendor != NULL && StrStr(gST->FirmwareVendor, L"Apple") != NULL ? 64 : 0);
+    ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
     g_sector_flag_num = 512; /* initial value */
 
     g_sector_flag = AllocatePool(g_sector_flag_num * sizeof(ventoy_sector_flag));
@@ -1610,11 +1635,14 @@ EFI_STATUS EFIAPI VentoyEfiMain
         g_con_simple_input_ex = Protocol;
     }
 
-    gST->ConOut->ClearScreen(gST->ConOut);
+    ventoy_phase(L"BP-EFI E04 keyboard drain begin\r\n");
     ventoy_clear_input();
+    ventoy_phase(L"BP-EFI E05 keyboard drain done\r\n");
 
     ventoy_write_boot_log(ImageHandle, L"phan_tich_tham_so_chain_bat_dau", EFI_SUCCESS);
+    ventoy_phase(L"BP-EFI E06 parse ISO chain begin\r\n");
     Status = ventoy_parse_cmdline(ImageHandle);
+    Print(L"BP-EFI E07 parse ISO chain returned: %r\r\n", Status);
     ventoy_write_boot_log(ImageHandle, L"phan_tich_tham_so_chain_ket_thuc", Status);
     if (EFI_ERROR(Status))
     {
@@ -1699,7 +1727,9 @@ EFI_STATUS EFIAPI VentoyEfiMain
         ventoy_write_boot_log(ImageHandle, L"che_do_image_chain", EFI_SUCCESS);
         ventoy_save_variable();
         ventoy_write_boot_log(ImageHandle, L"tim_dia_iso_bat_dau", EFI_SUCCESS);
+        ventoy_phase(L"BP-EFI E08 find physical USB begin\r\n");
         Status = ventoy_find_iso_disk(ImageHandle);
+        Print(L"BP-EFI E09 find physical USB returned: %r\r\n", Status);
         ventoy_write_boot_log(ImageHandle, L"tim_dia_iso_ket_thuc", Status);
         if (!EFI_ERROR(Status))
         {
@@ -1711,12 +1741,19 @@ EFI_STATUS EFIAPI VentoyEfiMain
 
             ventoy_debug_pause();
 
-            ventoy_install_blockio(ImageHandle, g_chain->virt_img_size_in_bytes);
-            ventoy_write_boot_log(ImageHandle, L"iso_cai_dat_block_io", EFI_SUCCESS);
+            ventoy_phase(L"BP-EFI E10 connect ISO BlockIO begin\r\n");
+            Status = ventoy_install_blockio(ImageHandle, g_chain->virt_img_size_in_bytes);
+            Print(L"BP-EFI E11 connect ISO BlockIO returned: %r\r\n", Status);
+            ventoy_write_boot_log(ImageHandle, L"iso_cai_dat_block_io", Status);
 
             ventoy_debug_pause();
 
-            Status = ventoy_boot(ImageHandle);
+            if (!EFI_ERROR(Status))
+            {
+                ventoy_phase(L"BP-EFI E12 launch ISO EFI begin\r\n");
+                Status = ventoy_boot(ImageHandle);
+                Print(L"BP-EFI E13 ISO EFI returned: %r\r\n", Status);
+            }
         }
 
         ventoy_clean_env();
@@ -1733,8 +1770,9 @@ EFI_STATUS EFIAPI VentoyEfiMain
     }
 
     ventoy_write_boot_log(ImageHandle, L"ung_dung_efi_ket_thuc", Status);
+    Print(L"BP-EFI E99 application return: %r\r\n", Status);
     ventoy_clear_input();
-    gST->ConOut->ClearScreen(gST->ConOut);
+    /* Keep the final diagnostic visible when returning to GRUB. */
 
     if (gDotEfiBoot && (EFI_NOT_FOUND == Status))
     {
@@ -1748,6 +1786,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
         ventoy_unlock_res();
     }
 
-    return EFI_SUCCESS;
+    ventoy_read_cache_free();
+    return Status;
 }
 

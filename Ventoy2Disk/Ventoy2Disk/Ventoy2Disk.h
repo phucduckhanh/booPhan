@@ -400,3 +400,6 @@ int ExpandDlg(HWND hParent, UINT uiID, int WidthDelta);
 int MoveDlg(HWND hParent, UINT uiID, int WidthDelta);
 
 #endif
+
+/* Last Install/Update icon result; does not change the disk operation result. */
+int BooPhanGetIconStatus(void);

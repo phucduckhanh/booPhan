@@ -722,6 +722,7 @@ static int ventoy_mbr_need_update(ventoy_disk *disk, MBR_HEAD *mbr)
 static void * ventoy_update_thread(void *data)
 {
     int fd;
+    int efi_change;
     ssize_t len;
     off_t offset;
     MBR_HEAD MBR;
@@ -795,27 +796,44 @@ static void * ventoy_update_thread(void *data)
     if (disk->vtoydata.partition_style)
     {
         pstGPT = (VTOY_GPT_INFO *)malloc(sizeof(VTOY_GPT_INFO));
+        if (pstGPT == NULL)
+        {
+            vlog("Failed to allocate GPT buffer\n");
+            goto err;
+        }
         memset(pstGPT, 0, sizeof(VTOY_GPT_INFO));
             
         offset = lseek(fd, 0, SEEK_SET);
         len = read(fd, pstGPT, sizeof(VTOY_GPT_INFO));
         vlog("Read GPT table offset:%llu len:%llu ...\n", (_ull)offset, (_ull)len);
 
-        if (pstGPT->PartTbl[1].Attr != 0x8000000000000000ULL)
+        if (offset != 0 || len != sizeof(VTOY_GPT_INFO))
         {
-            vlog("Update EFI part attr from 0x%016llx to 0x%016llx\n", 
-                 pstGPT->PartTbl[1].Attr, 0x8000000000000000ULL);
+            vlog("Failed to read complete GPT table\n");
+            free(pstGPT);
+            goto err;
+        }
 
-            pstGPT->PartTbl[1].Attr = 0x8000000000000000ULL;
-
-            pstGPT->Head.PartTblCrc = ventoy_crc32(pstGPT->PartTbl, sizeof(pstGPT->PartTbl));
-            pstGPT->Head.Crc = 0;
-            pstGPT->Head.Crc = ventoy_crc32(&(pstGPT->Head), pstGPT->Head.Length);            
-            ventoy_write_gpt_part_table(fd, disk->size_in_byte, pstGPT);
+        efi_change = ventoy_normalize_efi_part(pstGPT);
+        if (efi_change < 0)
+        {
+            vlog("Invalid GPT layout or CRC; refusing to change EFI partition\n");
+            free(pstGPT);
+            goto err;
+        }
+        if (efi_change > 0)
+        {
+            vlog("Update boot partition type to ESP and normalize attributes\n");
+            if (ventoy_write_gpt_part_table(fd, disk->size_in_byte, pstGPT) != 0)
+            {
+                vlog("Failed to write EFI partition tables\n");
+                free(pstGPT);
+                goto err;
+            }
         }
         else
         {
-            vlog("No need to update EFI part attr\n");
+            vlog("EFI partition type and attributes already correct\n");
         }
         free(pstGPT);
     }
