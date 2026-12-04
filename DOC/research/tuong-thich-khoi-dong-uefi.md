@@ -30,7 +30,7 @@ Secure Boot xác thực chữ ký của từng EFI trước khi chạy; đây kh
 
 Do đó, trạng thái hiện tại **chưa đủ cơ sở để cam kết Secure Boot hoạt động trên mọi PC mới**. Cần có bộ nạp được ký qua quy trình tin cậy phù hợp với CA 2023, kiểm tra việc duy trì tương thích với máy chỉ có CA 2011, cập nhật các thành phần bị thu hồi trong DBX/SBAT, rồi thử trên firmware thật. Không thể khắc phục chênh lệch CA bằng cách tự ký EFI bằng khóa của dự án: firmware không có khóa công khai đó trong cơ sở tin cậy.
 
-Trên iMac Late 2015, Apple xác định chính sách Secure Boot của Startup Security Utility chỉ áp dụng cho máy Mac có chip T2. iMac Late 2015 không thuộc nhóm T2; vì thế mục tiêu boot USB của máy này là UEFI x64 và Startup Manager, không phải dựa vào Secure Boot kiểu T2 của Apple. Máy vẫn có thể bị giới hạn bởi firmware password. Chính sách cho phép boot ngoài trong Startup Security Utility của Mac T2 không áp dụng cho iMac 2015. Xem [phân biệt Secure Boot Support và Secure Boot firmware](../SecureBoot.md).
+Trên iMac Late 2015, Apple xác định chính sách Secure Boot của Startup Security Utility chỉ áp dụng cho máy Mac có chip T2. iMac Late 2015 không thuộc nhóm T2; vì thế mục tiêu boot USB của máy này là UEFI x64 và Startup Manager, không phải dựa vào Secure Boot kiểu T2 của Apple. Máy vẫn có thể bị giới hạn bởi firmware password. Chính sách cho phép boot ngoài trong Startup Security Utility của Mac T2 không áp dụng cho iMac 2015. Xem [phân biệt Secure Boot Support và Secure Boot firmware](../../SecureBoot.md).
 
 ### Cách triển khai Secure Boot an toàn
 

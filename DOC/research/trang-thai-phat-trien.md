@@ -6,11 +6,11 @@ Cập nhật 03/12/2026 theo yêu cầu người dùng: **coi đây là giai đo
 
 ## Điểm bắt đầu cho lần làm tiếp
 
-- Nhánh hiện tại: [`test-1.0.0-imac-normal`](https://github.com/phucduckhanh/booPhan/tree/test-1.0.0-imac-normal). Xuất phát từ hotfix 1.0.0 thật; không nhập nguyên thay đổi đọc BlockIO/ép driver ISO của 1.0.1 vào phép thử cùng lúc.
+- Nhánh hiện tại: [`test-1.0.0-imac-normal`](https://github.com/phucduckhanh/booPhan/tree/8fb8e5b). Xuất phát từ hotfix 1.0.0 thật; không nhập nguyên thay đổi đọc BlockIO/ép driver ISO của 1.0.1 vào phép thử cùng lúc.
 - [Checklist đã thống nhất](yeu-cau-ban-tiep-theo.md): nơi ghi đầy đủ yêu cầu logo EXE, giao diện, liên hệ, theme, hai logo phân vùng, YES, mặc định và kiểm thử phần cứng.
 - [Điều tra Normal trên iMac](normal-imac-1.0.0-test.md): ảnh/mốc treo được chép lại thành kết luận kỹ thuật, các hash đã xác minh, kết quả OVMF và giả thuyết cần kiểm chứng.
 - [Báo cáo phần cứng](ket-qua-thu-phan-cung.md): phân biệt lỗi cổng USB đã xác định với treo Normal sau khi vào menu.
-- [Mã nguồn bộ thu log](../tools/macos-diagnostics/README.md), [kiểm thử collector](../tests/test_macos_collector.py) và [kiểm thử đọc ảnh GPT/FAT](../tests/test_macos_audit.py).
+- [Mã nguồn bộ thu log](../../tools/macos-diagnostics/README.md), [kiểm thử collector](../../tests/test_macos_collector.py) và [kiểm thử đọc ảnh GPT/FAT](../../tests/test_macos_audit.py).
 
 ## Những gì đã biết
 
@@ -24,9 +24,9 @@ Bước nghiên cứu tiếp là đường entry trước `VentoyEfiMain`, const
 
 | Gói | Mục đích / trạng thái |
 |---|---|
-| [Normal test 1](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.0-normal-test1) | Gói Windows đã thử; firmware `5d3cd48`, đóng gói `627d9d6`. Giữ để đối chiếu treo G30; chưa ổn định. |
-| [Bộ thu log macOS v2](https://github.com/phucduckhanh/booPhan/releases/tag/diagnostics-macos-v2) | Đã đọc được USB thật sau khi v1 bỏ sót trường Whole; ZIP, SHA-256 và thông tin nguồn đi kèm release. Không thay bộ cài/EFI trên USB. |
-| [Gói thử 1.0.1](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.1) | Mốc nghiên cứu cũ `c314a10`; không phải bản nền hiện tại, tạm giữ để so sánh thay đổi UEFI và bộ cài. |
+| [Normal test 1](https://github.com/phucduckhanh/booPhan/commit/627d9d6932a63c478a4a0da876275fc944ee0f38) | Gói Windows đã thử; firmware `5d3cd48`, đóng gói `627d9d6`. Giữ để đối chiếu treo G30; chưa ổn định. |
+| [Bộ thu log macOS v2](https://github.com/phucduckhanh/booPhan/commit/f14e5aff436a08f42d3fa491ce2619f403fc9c41) | Đã đọc được USB thật sau khi v1 bỏ sót trường Whole; ZIP, SHA-256 và thông tin nguồn đi kèm release. Không thay bộ cài/EFI trên USB. |
+| [Gói thử 1.0.1](https://github.com/phucduckhanh/booPhan/commit/c314a10b89a11bd5f186bc30167af1f520adaf39) | Mốc nghiên cứu cũ `c314a10`; không phải bản nền hiện tại, tạm giữ để so sánh thay đổi UEFI và bộ cài. |
 | Nhánh `fix-imac-efi-discovery` | Lưu nghiên cứu trước khi quay lại nền 1.0.0, gồm checkpoint `5cc4dae`; không tự gộp vào nhánh hiện tại hoặc master. |
 
 Nguồn và kiểm thử phải nằm trong Git. Các ZIP/EXE dùng để thử nằm ở GitHub Releases, có checksum, commit và hướng dẫn; không dựa vào artifact Actions ngắn hạn hay đường dẫn máy cá nhân để làm tiếp. Giữ riêng tên gói chẩn đoán và tên bộ cài sản phẩm.

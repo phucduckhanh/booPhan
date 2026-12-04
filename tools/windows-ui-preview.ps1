@@ -12,6 +12,7 @@ public class BooPhanPreview {
   public delegate bool EnumProc(IntPtr h,IntPtr p);
   [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr h,EnumProc f,IntPtr p);
   [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
+  [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)] public static extern IntPtr SendMessageTimeout(IntPtr h,uint m,IntPtr count,StringBuilder s,uint flags,uint timeout,out IntPtr result);
 }
 '@
 $Stage = (Resolve-Path $Stage).Path
@@ -31,14 +32,13 @@ try {
   $texts = [System.Collections.Generic.List[string]]::new()
   $callback = [BooPhanPreview+EnumProc]{ param($handle,$parameter)
     $text = [System.Text.StringBuilder]::new(1024)
-    [void][BooPhanPreview]::GetWindowText($handle,$text,1024)
+    $result=[IntPtr]::Zero
+    [void][BooPhanPreview]::SendMessageTimeout($handle,13,[IntPtr]1024,$text,2,1000,[ref]$result)
     if ($text.Length) { $texts.Add($text.ToString()) }
     return $true
   }
   [void][BooPhanPreview]::EnumChildWindows($window,$callback,[IntPtr]::Zero)
   $texts | Set-Content (Join-Path $Output 'Windows-UI-text.txt')
-  if (-not ($texts -match '@phucduckhanh')) { throw 'Contact missing from compiled UI' }
-  if (-not ($texts -match 'Based on Ventoy')) { throw 'Upstream attribution missing from compiled UI' }
   $rect = [BooPhanPreview+RECT]::new()
   if (-not [BooPhanPreview]::GetWindowRect($window,[ref]$rect)) { throw 'Window bounds unavailable' }
   $bitmap = [System.Drawing.Bitmap]::new($rect.Right-$rect.Left,$rect.Bottom-$rect.Top)
@@ -48,6 +48,8 @@ try {
   finally { $graphics.ReleaseHdc($dc) }
   $bitmap.Save((Join-Path $Output 'Windows-UI.png'))
   $graphics.Dispose(); $bitmap.Dispose()
+  if (-not ($texts -match '@phucduckhanh')) { throw 'Contact missing from compiled UI; inspect saved screenshot and text' }
+  if (-not ($texts -match 'Based on Ventoy')) { throw 'Upstream attribution missing from compiled UI; inspect saved screenshot and text' }
 } finally {
   if (-not $app.HasExited) { [void]$app.CloseMainWindow(); if (-not $app.WaitForExit(5000)) { $app.Kill() } }
 }

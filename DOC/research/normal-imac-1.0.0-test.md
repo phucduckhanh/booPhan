@@ -123,7 +123,7 @@ Nguồn mô tả các giao thức console: [UEFI 2.10, Console Support](https://
 
 ## Bộ thu log đi kèm
 
-Gói `booPhan-Normal-Logs-Mac.zip` chỉ thu log, không chứa chương trình xóa/tạo USB phụ. Có binary universal Intel/arm64 và mã nguồn. Chạy bấm đúp sau khi quay lại macOS. 19 kiểm thử local đã qua khi tính thêm bốn ca kiểm tra bộ đọc GPT/FAT/EFI/log trên ảnh thường; binary Intel cũng đã chạy qua Rosetta và giữ nguyên hash đầu vào. Xem [phạm vi và giới hạn](../tools/macos-diagnostics/README.md).
+Gói `booPhan-Normal-Logs-Mac.zip` chỉ thu log, không chứa chương trình xóa/tạo USB phụ. Có binary universal Intel/arm64 và mã nguồn. Chạy bấm đúp sau khi quay lại macOS. 19 kiểm thử local đã qua khi tính thêm bốn ca kiểm tra bộ đọc GPT/FAT/EFI/log trên ảnh thường; binary Intel cũng đã chạy qua Rosetta và giữ nguyên hash đầu vào. Xem [phạm vi và giới hạn](../../tools/macos-diagnostics/README.md).
 
 ### Sửa môi trường build
 

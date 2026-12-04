@@ -107,6 +107,11 @@ int use_direct_efi(unsigned char *image) {
         if "BP-ENTRY A00 image entry".encode("utf-16-le") not in read("/booPhan/ventoy_x64.efi"):
             raise ValueError("Packaged Normal EFI lacks the new entry marker")
         print("Packaged Normal config, boot theme/logo and fresh EFI markers verified")
+        for bits in (32, 64):
+            helper = read("/booPhan/vtoyjump%d.exe" % bits)
+            if b"/booPhan/imdisk/" not in helper or b"/booPhan/7z/" not in helper:
+                raise ValueError("Packaged WinPE helper still uses old EFI paths")
+            print("WinPE helper", bits, "new EFI paths verified", hashlib.sha256(helper).hexdigest())
         expected = {arch: read("/EFI/BOOT/grub%s_real.efi" % arch) for arch in ("x64", "ia32")}
         read("/EFI/BOOT/BOOTX64.EFI")
         if lib.use_direct_efi(image) != 0:

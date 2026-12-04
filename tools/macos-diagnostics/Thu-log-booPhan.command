@@ -37,13 +37,17 @@ mkdir -p "$task_report" || exit 1
 {
     echo "collector.version=2"
     echo "machine.label=$task_label"
-    echo "collector.build=normal-test1-readonly-enumeration-v2"
+    echo "collector.build=booPhan-1.0.0-readonly-v2"
     date '+collected.local=%Y-%m-%dT%H:%M:%S%z'
     /usr/bin/sw_vers
     /usr/bin/uname -m
     /usr/sbin/system_profiler SPHardwareDataType -detailLevel mini 2>&1 |
         /usr/bin/awk '/Model Name:|Model Identifier:|Processor Name:|Processor Speed:|Number of Processors:|Total Number of Cores:|Memory:|Boot ROM Version:|System Firmware Version:|OS Loader Version:|SMC Version/ {print}'
 } > "$task_report/hardware.txt"
+{
+    [ ! -f "$task_here/BUILD-INFO.txt" ] || /usr/bin/head -n 16 "$task_here/BUILD-INFO.txt"
+    /usr/bin/shasum -a 256 "$task_here/booPhan-audit" | /usr/bin/awk '{print "audit.sha256=" $1}'
+} > "$task_report/collector-build.txt"
 /usr/sbin/ioreg -p IOUSB -w0 > "$task_report/usb-topology.txt" 2>&1 || true
 # Ask diskutil itself for external physical candidates. Keep an independent
 # text fallback: a missing/invalid plist must not silently produce zero USBs.

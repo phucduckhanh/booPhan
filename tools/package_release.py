@@ -14,6 +14,7 @@ target=output/f'booPhan-{version}.zip'
 with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as kit:
     kit.write(exe,'booPhan-'+version+'/'+exe.name)
     kit.writestr('booPhan-'+version+'/HUONG-DAN.md',(root/'DOC/DEPLOY.md').read_bytes())
+    kit.writestr('booPhan-'+version+'/COPYING',(root/'COPYING').read_bytes())
     with zipfile.ZipFile(logs) as diag:
         if diag.testzip(): raise ValueError('Diagnostics archive CRC failed')
         for member in diag.infolist():

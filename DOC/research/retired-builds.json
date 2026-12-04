@@ -1,0 +1,362 @@
+{
+  "note": "Index of experimental artifacts before consolidation into first 1.0.0; source/research remain in Git. Old binary download links may be retired.",
+  "builds": [
+    {
+      "tag": "normal-test1-build-5d3cd48",
+      "source": "5d3cd48b2decf8693f8f94db4ff60632fe52cdb4",
+      "assets": [
+        {
+          "name": "build.log",
+          "bytes": 20074338,
+          "digest": "sha256:fc561e800a888eccb5f3a593f75f2a59e7af07f73cefb61366f3e4186e8251ec"
+        },
+        {
+          "name": "booPhan-1.0.0-windows.zip",
+          "bytes": 18853754,
+          "digest": "sha256:59905035b0882fb09096117c321c70c60dc25c0621c08aa33b81badca6d684ed"
+        },
+        {
+          "name": "SHA256SUM.txt",
+          "bytes": 114,
+          "digest": "sha256:9cc5f9d4c8a892c34d38338f179450c3ed7992b555233950ef04fc459993e0f5"
+        },
+        {
+          "name": "BUILD-INFO.txt",
+          "bytes": 279,
+          "digest": "sha256:9a604e8a0970df237dc5677de6c224eef702178fa785cac81de3e24d76342bf8"
+        },
+        {
+          "name": "booPhan-1.0.0-normal-test1-5d3cd48-Windows.exe",
+          "bytes": 21737141,
+          "digest": "sha256:4b123c7746ebfb71b446abc9bc5653bd57d4cf4038644b7007a5123e3c5f6e3d"
+        },
+        {
+          "name": "RESULT.txt",
+          "bytes": 141,
+          "digest": "sha256:6ca00fd885ba887094feac779075332ab6404fcf41d51f7af11355bb3865d75a"
+        },
+        {
+          "name": "boot-log.txt",
+          "bytes": 1649,
+          "digest": "sha256:e43c3dd9146d42eba79518234f2e9e930065c24e7ae59876364128907912c5f3"
+        },
+        {
+          "name": "qemu-stderr.log",
+          "bytes": 78,
+          "digest": "sha256:025fe0f10073026eda147e306ef328c71974e06201386c53e287a682f3fc8deb"
+        },
+        {
+          "name": "normal.png",
+          "bytes": 73,
+          "digest": "sha256:3cc09b550a2c58c3aa34ad447082c12bb04b519a460eef463b7e35883d1cf13c"
+        },
+        {
+          "name": "menu.png",
+          "bytes": 379766,
+          "digest": "sha256:e685540eefa40242522a9f69c733f074d2535822b330a1f0e0ebc6e0d8aef160"
+        },
+        {
+          "name": "failure.png",
+          "bytes": 73,
+          "digest": "sha256:3cc09b550a2c58c3aa34ad447082c12bb04b519a460eef463b7e35883d1cf13c"
+        },
+        {
+          "name": "qemu-debug.log",
+          "bytes": 8192,
+          "digest": "sha256:0d90207b49dc53f19ce392209ff0cca8797807852ac8849b25572d1bf4e4f3e3"
+        },
+        {
+          "name": "boot-log-utf16.txt",
+          "bytes": 3300,
+          "digest": "sha256:afd556785a94eb578ff662e28d11bff5e9b0af9c65c68ac5c3a48f09c63b9eef"
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.1",
+      "source": "c314a10b89a11bd5f186bc30167af1f520adaf39",
+      "assets": [
+        {
+          "name": "HUONG-DAN-booPhan-1.0.1.txt",
+          "bytes": 3260,
+          "digest": "sha256:ebcdb2e0523c411b06fb7aec129365d8c1a23905904c400e5a44c988de17095d"
+        },
+        {
+          "name": "booPhan-1.0.1-BUILD-INFO.txt",
+          "bytes": 561,
+          "digest": "sha256:f9122e0b1e5c07171c3436f280a6481d9f59ed0b2e9d49cefe212df6ef4bdf0a"
+        },
+        {
+          "name": "booPhan-1.0.1-c314a10-Windows.exe",
+          "bytes": 19375042,
+          "digest": "sha256:a6dd6cf79de03ae7bce37c00589cf193aa99445e31b2d8248012f8dcf4256612"
+        },
+        {
+          "name": "booPhan-1.0.1-SHA256SUMS.txt",
+          "bytes": 100,
+          "digest": "sha256:1ec02f3a173759041b309d7c42ae489ca53c6b55ccb883cf61e3335d5bbb461b"
+        }
+      ]
+    },
+    {
+      "tag": "v1.0.0-normal-test1",
+      "source": "627d9d6932a63c478a4a0da876275fc944ee0f38",
+      "assets": [
+        {
+          "name": "booPhan-1.0.0-windows.zip",
+          "bytes": 18880769,
+          "digest": "sha256:ef2b280d0db8eed643ceee0a986b7b1fd06e8225b7870eb9b0f2cc16948c5d41"
+        },
+        {
+          "name": "booPhan-1.0.0-windows.proof.json",
+          "bytes": 1744,
+          "digest": "sha256:d7a3a55055e50730bbefa999f26292dd11660288a0f3f4d6e5451cb7d27d4c31"
+        },
+        {
+          "name": "booPhan-1.0.0-normal-test1-627d9d6-Windows.exe",
+          "bytes": 21757435,
+          "digest": "sha256:b77167573975444ec5fe3055ed49f1e3550995d902fb0b4035f9b68fd00e5188"
+        },
+        {
+          "name": "SHA256SUM.txt",
+          "bytes": 114,
+          "digest": "sha256:d6b840d2a98f23f914824ed040afd1a539b0f109cd1575a6ac4c7b7c13902e6c"
+        },
+        {
+          "name": "BUILD-INFO.txt",
+          "bytes": 346,
+          "digest": "sha256:f9fe5887b89093863673195bf559f361921c0ddc8763fef684bfe4d95fbe43c4"
+        },
+        {
+          "name": "menu.png",
+          "bytes": 26664,
+          "digest": "sha256:b92ef0ecf8865c7b04326399b57f202a1586a0a0e4af0995ffa8a4513b99aeed"
+        },
+        {
+          "name": "RESULT.txt",
+          "bytes": 141,
+          "digest": "sha256:488bafd993e19d5eeb6e9159b4ed60090ec2a7e792a29df52c5c4bf1dd94bc7b"
+        },
+        {
+          "name": "boot-log-utf16.txt",
+          "bytes": 5394,
+          "digest": "sha256:1e017fe7d42233b611a4f7038674d7db0b146fa72c8aec30ef9b8b85f427dada"
+        },
+        {
+          "name": "qemu-stderr.log",
+          "bytes": 78,
+          "digest": "sha256:b71348bc01acd89c1569efcb1431ed18e3f97e3fa22f2b1d4520144d655d7d92"
+        },
+        {
+          "name": "boot-log.txt",
+          "bytes": 2696,
+          "digest": "sha256:49b401d200094136eb05ee79838cfc17ac26722ddcb4e256319e4ebe9242b03c"
+        },
+        {
+          "name": "qemu-debug.log",
+          "bytes": 87,
+          "digest": "sha256:ac25a68ccf1bf26864ab6ca22058950d45644539f67ae6a19487caa1cbd71c9c"
+        },
+        {
+          "name": "HUONG-DAN-1.0.0-Normal-test1.txt",
+          "bytes": 3183,
+          "digest": "sha256:4e2d885d92c4e6ce425915f581f16564990029eb1f1d74946f0a924b961de192"
+        },
+        {
+          "name": "booPhan-1.0.0-Normal-test1-SHA256SUMS.txt",
+          "bytes": 207,
+          "digest": "sha256:eaadd1f5d43f65259e11893670a7f6699a413241f8e7cfcbf0f84de331d54171"
+        },
+        {
+          "name": "booPhan-Normal-Logs-Mac.zip",
+          "bytes": 128364,
+          "digest": "sha256:0e4962c6152df12d62817218b9877b2ca49d35dd52705b6816c7d64832005ff3"
+        }
+      ]
+    },
+    {
+      "tag": "imac-core-test2-3f46034",
+      "source": "3f460344183b4531d429f8ff255fb63bb3cf0e67",
+      "assets": [
+        {
+          "name": "EDK2-SDK-SHA256.txt",
+          "bytes": 85,
+          "digest": "sha256:de4d1c2eaa3e26a6f1d6543f1f5b97bceaaf1dd73b098d278d7b264074f0229b"
+        },
+        {
+          "name": "RESULT.txt",
+          "bytes": 141,
+          "digest": "sha256:488bafd993e19d5eeb6e9159b4ed60090ec2a7e792a29df52c5c4bf1dd94bc7b"
+        },
+        {
+          "name": "booPhan-1.0.0-windows.proof.json",
+          "bytes": 2325,
+          "digest": "sha256:bf9b9d476569e7e21c65a672b6aa4067fe84fc65ac7bf7627222b85d500ff3ca"
+        },
+        {
+          "name": "booPhan-1.0.0-windows.zip",
+          "bytes": 18908775,
+          "digest": "sha256:6e722767f7cd2da505cddc5bdd928f7beaa777c6d4a6624dec28021efe2e6eff"
+        },
+        {
+          "name": "boot-log-utf16.txt",
+          "bytes": 5394,
+          "digest": "sha256:7ba321b24ca0522d6ce97a4f3661ee8c4a59a13a9cf9f3436580fabb40fa1baa"
+        },
+        {
+          "name": "boot-log.txt",
+          "bytes": 2696,
+          "digest": "sha256:c7f04db4203db3686a26498571fe2f404e78abd6207b14a3403b04c7944fee48"
+        },
+        {
+          "name": "efi-core-build.log",
+          "bytes": 189798,
+          "digest": "sha256:3f7270861e8161051bffd502f660dd172590375980a042ad725b0097f97f9fcd"
+        },
+        {
+          "name": "normal-entry-AutoGen.c.txt",
+          "bytes": 18619,
+          "digest": "sha256:1dae0a4ecfa91deb8a32fbefb5089d1443bbaddf59bf74820d8c5360f4b1708d"
+        },
+        {
+          "name": "normal-x64-core-test2.efi",
+          "bytes": 86016,
+          "digest": "sha256:8903b6f5554e3191c673282ddb4364d6c02d73c61c4607fb6300eafa15db2d4a"
+        },
+        {
+          "name": "qemu-debug.log",
+          "bytes": 87,
+          "digest": "sha256:ac25a68ccf1bf26864ab6ca22058950d45644539f67ae6a19487caa1cbd71c9c"
+        },
+        {
+          "name": "qemu-stderr.log",
+          "bytes": 78,
+          "digest": "sha256:a91d88ec2023e44b8e03c788b8ab890de67e5661b979cfae83b5360057ab0261"
+        },
+        {
+          "name": "WINDOWS-BUILD-INFO.txt",
+          "bytes": 347,
+          "digest": "sha256:99db3e3e4af9cb9c90c93d805334657018e87a804ba9d75c9855cddcdd670a0c"
+        },
+        {
+          "name": "booPhan-1.0.0-imac-core-test2-3f46034-Windows.exe",
+          "bytes": 18323223,
+          "digest": "sha256:a21a4d982fc60cfde6af02c6c070ebc8bcb6299414ab011854f9b377d194d1c1"
+        },
+        {
+          "name": "INSTALLER-SHA256SUMS.txt",
+          "bytes": 117,
+          "digest": "sha256:358eaf39d14e0b46c46b943c9da75acc49239bad21ad3e6e280ccd0e071c3f31"
+        },
+        {
+          "name": "booPhan-Normal-Logs-v2.zip",
+          "bytes": 132164,
+          "digest": "sha256:db2c4463ff63aa94835810384dcb2719f81eda21fd6428f722f031d4f37f65f6"
+        },
+        {
+          "name": "imac-core-test2-SHA256SUMS.txt",
+          "bytes": 316,
+          "digest": "sha256:a014bf725619e80c861f2d8f3d59e4d379f03cf1198eb7de8b87aa60acbb4de5"
+        },
+        {
+          "name": "HUONG-DAN-TRIEN-KHAI-imac-core-test2.txt",
+          "bytes": 1674,
+          "digest": "sha256:28fd2f98ca1c60d3df93816189b069d607d4b38aec5e82dc7dc1074154ef7458"
+        }
+      ]
+    },
+    {
+      "tag": "diagnostics-macos-v2",
+      "source": "f14e5aff436a08f42d3fa491ce2619f403fc9c41",
+      "assets": [
+        {
+          "name": "HUONG-DAN-thu-log-v2.txt",
+          "bytes": 1359,
+          "digest": "sha256:b40df100b41e95f749dc259f9d41f29911ee40d82f4e961d85d41e235506ca2b"
+        },
+        {
+          "name": "booPhan-iMac-EFI-Probe.zip",
+          "bytes": 9521060,
+          "digest": "sha256:9c08bb9ec16fb8c055c474bfb5a9b2e0637c79e3dc1676754c24a0eff83a925b"
+        },
+        {
+          "name": "booPhan-diagnostics-SHA256SUMS.txt",
+          "bytes": 579,
+          "digest": "sha256:69b97319911f1b077597e29795955cbb5ef2d13e5212c5a7b04c991e176fa021"
+        },
+        {
+          "name": "booPhan-Normal-Logs-v2-BUILD-INFO.json",
+          "bytes": 1176,
+          "digest": "sha256:7b1a183e1dad29a9be9ea3ca08490e1b40978719a3b4515ca40fa42b6ebc3821"
+        },
+        {
+          "name": "booPhan-Normal-Logs-v2.zip",
+          "bytes": 132164,
+          "digest": "sha256:db2c4463ff63aa94835810384dcb2719f81eda21fd6428f722f031d4f37f65f6"
+        },
+        {
+          "name": "HUONG-DAN-THU-EFI-IMAC.txt",
+          "bytes": 4178,
+          "digest": "sha256:4ddfc54c776d73bc8cb36f78032dce78d3b3bfc10dcd11a943779724f5c06a88"
+        },
+        {
+          "name": "booPhan-iMac-EFI-Probe-SHA256SUMS.txt",
+          "bytes": 93,
+          "digest": "sha256:5c65b1397e31b4bf92280d5501bfee7b98d18b3d12a899bcfc119e25c83b6ef8"
+        },
+        {
+          "name": "build-00474bc.log",
+          "bytes": 20019633,
+          "digest": "sha256:fe8b12781dd28b63005b6169e2faec6c5d50a51473d02a51365153d922b129d7"
+        },
+        {
+          "name": "build-00474bc-SHA256SUMS.txt",
+          "bytes": 84,
+          "digest": "sha256:1cd4ac6f83f57812c9c9022559af5850c761835a2cca44ff5ffb1747f6d62dc9"
+        }
+      ]
+    }
+  ],
+  "source_checkpoints": [
+    {
+      "branch": "debrand-ventoy",
+      "source": "b28e2bad2319ede0fb4f710ba5280cfd18c0c490",
+      "archive_tag": "research/debrand-ventoy"
+    },
+    {
+      "branch": "fix-boot-partition-label-check",
+      "source": "00a2cd72eaaf00babefb76040cc2ad583d899b2e",
+      "archive_tag": "research/fix-boot-partition-label-check"
+    },
+    {
+      "branch": "fix-imac-efi-discovery",
+      "source": "5cc4dae57c9bad6c90ffb000f6f88820bc98e6ee",
+      "archive_tag": "research/fix-imac-efi-discovery"
+    },
+    {
+      "branch": "fix-legacy-mbr-core-img",
+      "source": "fd4df32dd8ef11b780ae8b82ec77d48d9aed4627",
+      "archive_tag": "research/fix-legacy-mbr-core-img"
+    },
+    {
+      "branch": "fix-windows-installer-silent-exit",
+      "source": "de15e77b09a91ee658ef7a1653aa1b19867100a3",
+      "archive_tag": "research/fix-windows-installer-silent-exit"
+    },
+    {
+      "branch": "polish-boot-menu-theme",
+      "source": "aab81a853c18b8126ffbc2ac0d57cd3f0d4d775b",
+      "archive_tag": "research/polish-boot-menu-theme"
+    },
+    {
+      "branch": "rebrand-ventoy-remnants",
+      "source": "e05b9a82be6e2d6c3ecc8cfe1470c6301e0e66af",
+      "archive_tag": "research/rebrand-ventoy-remnants"
+    },
+    {
+      "branch": "test-all-fixes",
+      "source": "5aa26f5b233aa767dd095dbbe7310b81c5dd472d",
+      "archive_tag": "research/test-all-fixes"
+    }
+  ]
+}

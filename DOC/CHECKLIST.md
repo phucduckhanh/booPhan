@@ -18,8 +18,8 @@ Yêu cầu hiện hành ngày 04/12/2026: hoàn thiện đồng loạt và build
 
 ## Cổng kiểm tra trước phát hành
 
-- [ ] Unit/regression: entry, FAT/LFN/dotfiles/hidden, GPT, YES, native I/O/cache, collector/audit.
-- [ ] Full build EDK2/GRUB/tools; ảnh FAT và direct-EFI qua fsck, hash/icon/metadata đúng; OVMF đi Normal tới ISO probe.
+- [x] Unit/regression: entry, FAT/LFN/dotfiles/hidden, GPT, YES, native I/O/cache, collector/audit.
+- [x] Full build EDK2/GRUB/tools; ảnh FAT và direct-EFI qua fsck, hash/icon/metadata đúng; OVMF đi Normal tới ISO probe.
 - [ ] MSVC/NSIS thành công; chạy icon writer thật trên NTFS VHD tạm; kiểm tra icon EXE và ảnh giao diện từ gói.
 - [ ] Build bộ log universal; gói chung/guide/checksum được đối chiếu tải lại từ GitHub; v1.0.0 trỏ đúng commit.
 

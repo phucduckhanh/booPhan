@@ -24,3 +24,7 @@ Chỉ publish draft sau khi các job và kiểm tra gói qua. Lưu build.log, k�
 ## Cập nhật bằng chứng
 
 Ghi model/firmware/USB/cổng, commit, ISO hash, Normal/WIMBOOT, mốc cuối, thời gian và kết quả. Tách mock/OVMF khỏi phần cứng thật. Không đăng nguyên ZIP báo cáo có thông tin cá nhân, ISO hoặc ảnh máy; tóm tắt kỹ thuật trong RESEARCH.md và duy trì checklist phần cứng.
+
+## Đóng gói lại mà không biên dịch lại lõi
+
+Input `reuse_boot_source` chỉ nhận SHA đã ghi trong `DOC/research/validated-core.json`. Công cụ so sánh toàn bộ Git diff: mọi đầu vào biên dịch lõi/GUI/WinPE/icon/VERSION phải giữ nguyên; chỉ tài liệu, test, công cụ đóng gói/preview và diagnostics độc lập được thay đổi. Đối chiếu ba job gốc compile/native/FAT-OVMF đã pass và SHA-256 của cả payload/native ZIP trước khi dùng lại. Thay mã lõi phải bỏ input này để full build. BUILD-INFO ghi cả source đóng gói và source lõi đã biên dịch.
