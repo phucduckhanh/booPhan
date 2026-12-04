@@ -1050,15 +1050,15 @@ static int VentoyCopyImdisk(DWORD PhyDrive, CHAR *ImPath)
     {
         if (g_system_bit == 64)
         {
-            CopyFileFromFatDisk("/ventoy/imdisk/64/imdisk.sys", "ventoy\\imdisk.sys");
-            CopyFileFromFatDisk("/ventoy/imdisk/64/imdisk.exe", "ventoy\\imdisk.exe");
-            CopyFileFromFatDisk("/ventoy/imdisk/64/imdisk.cpl", "ventoy\\imdisk.cpl");
+            CopyFileFromFatDisk("/booPhan/imdisk/64/imdisk.sys", "ventoy\\imdisk.sys");
+            CopyFileFromFatDisk("/booPhan/imdisk/64/imdisk.exe", "ventoy\\imdisk.exe");
+            CopyFileFromFatDisk("/booPhan/imdisk/64/imdisk.cpl", "ventoy\\imdisk.cpl");
         }
         else
         {
-            CopyFileFromFatDisk("/ventoy/imdisk/32/imdisk.sys", "ventoy\\imdisk.sys");
-            CopyFileFromFatDisk("/ventoy/imdisk/32/imdisk.exe", "ventoy\\imdisk.exe");
-            CopyFileFromFatDisk("/ventoy/imdisk/32/imdisk.cpl", "ventoy\\imdisk.cpl");
+            CopyFileFromFatDisk("/booPhan/imdisk/32/imdisk.sys", "ventoy\\imdisk.sys");
+            CopyFileFromFatDisk("/booPhan/imdisk/32/imdisk.exe", "ventoy\\imdisk.exe");
+            CopyFileFromFatDisk("/booPhan/imdisk/32/imdisk.cpl", "ventoy\\imdisk.cpl");
         }
 
         GetCurrentDirectoryA(sizeof(PhyPath), PhyPath);
@@ -1319,7 +1319,7 @@ static int DeleteVentoyPart2MountPoint(DWORD PhyDrive)
     Drives = GetLogicalDrives();
     while (Drives)
     {
-        if ((Drives & 0x01) && IsFileExist("%C:\\ventoy\\ventoy.cpio", Letter))
+        if ((Drives & 0x01) && (IsFileExist("%C:\\booPhan\\ventoy.cpio", Letter) || IsFileExist("%C:\\ventoy\\ventoy.cpio", Letter)))
         {
             Log("File %C:\\ventoy\\ventoy.cpio exist", Letter);
 
@@ -1445,11 +1445,11 @@ static int DecompressInjectionArchive(const char *archive, DWORD PhyDrive)
     {
         if (g_system_bit == 64)
         {
-            CopyFileFromFatDisk("/ventoy/7z/64/7za.xz", "ventoy\\7za.xz");
+            CopyFileFromFatDisk("/booPhan/7z/64/7za.xz", "ventoy\\7za.xz");
         }
         else
         {
-            CopyFileFromFatDisk("/ventoy/7z/32/7za.xz", "ventoy\\7za.xz");
+            CopyFileFromFatDisk("/booPhan/7z/32/7za.xz", "ventoy\\7za.xz");
         }
 
         ReadWholeFile2Buf("ventoy\\7za.xz", &Buffer, &dwSize);

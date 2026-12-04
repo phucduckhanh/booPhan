@@ -10,7 +10,43 @@ env:
   GH_TOKEN: ${{ github.token }}
 
 jobs:
+  windows-boot-tools:
+    runs-on: windows-2022
+    steps:
+    - uses: actions/checkout@v4
+    - uses: microsoft/setup-msbuild@v2
+    - name: Require the exact prepared release target
+      shell: pwsh
+      run: |
+        $version=(Get-Content VERSION -Raw).Trim()
+        $target=gh release view "v$version" --json targetCommitish --jq .targetCommitish
+        if ($LASTEXITCODE -ne 0 -or $target -ne $env:GITHUB_SHA) { throw 'Prepare a draft release targeting this exact source commit' }
+    - name: Compile Windows GUI and both WinPE helpers from this source
+      shell: pwsh
+      run: |
+        msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
+        if ($LASTEXITCODE -ne 0) { throw 'Windows GUI build failed' }
+        foreach ($platform in @('Win32','x64')) {
+          msbuild VtoyJump\vtoyjump.sln /m /t:Build /p:Configuration=Release "/p:Platform=$platform" /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0
+          if ($LASTEXITCODE -ne 0) { throw "WinPE helper build failed: $platform" }
+        }
+    - name: Test actual Windows icon writer on temporary NTFS VHD
+      shell: pwsh
+      run: python tests/verify_windows_volume_icons.py
+    - name: Preserve matching native tools for the full payload build
+      shell: pwsh
+      run: |
+        $version=(Get-Content VERSION -Raw).Trim()
+        New-Item -ItemType Directory -Force build/native | Out-Null
+        Copy-Item Ventoy2Disk/Release/booPhan.exe build/native/
+        Copy-Item VtoyJump/Release/vtoyjump32.exe build/native/
+        Copy-Item VtoyJump/x64/Release/vtoyjump64.exe build/native/
+        Compress-Archive build/native/* build/Windows-boot-tools.zip
+        gh release upload "v$version" build/Windows-boot-tools.zip --clobber
+        if ($LASTEXITCODE -ne 0) { throw 'Could not preserve native tools' }
+
   build:
+    needs: windows-boot-tools
     runs-on: ubuntu-latest
     outputs:
       release_tag: ${{ steps.build-id.outputs.release_tag }}
@@ -34,6 +70,11 @@ jobs:
         key: boophan-payload-${{ github.sha }}
     - name: Test Normal handoff and disk regressions
       run: python3 -m unittest discover -s tests -v
+    - name: Install matching rebuilt Windows boot tools
+      if: steps.payload-cache.outputs.cache-hit != 'true'
+      run: |
+        gh release download "v$(cat VERSION)" --pattern 'Windows-boot-tools.zip' --dir build/tools
+        unzip -j build/tools/Windows-boot-tools.zip 'vtoyjump32.exe' 'vtoyjump64.exe' -d INSTALL/ventoy
     - name: Run docker compose up
       if: steps.payload-cache.outputs.cache-hit != 'true'
       run: |
@@ -106,9 +147,6 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: microsoft/setup-msbuild@v2
-    - name: Test actual Windows icon writer on temporary NTFS VHD
-      shell: pwsh
-      run: python tests/verify_windows_volume_icons.py
     - name: Download the matching boot payload
       shell: bash
       env:
@@ -120,9 +158,10 @@ jobs:
         $version = (Get-Content VERSION -Raw).Trim()
         $source = (git rev-parse HEAD).Trim()
         $short = $source.Substring(0,7)
-        msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
-        if ($LASTEXITCODE -ne 0) { throw 'Windows interface build failed' }
-        $app = Resolve-Path Ventoy2Disk\Release\booPhan.exe -ErrorAction SilentlyContinue
+        gh release download "v$version" --pattern 'Windows-boot-tools.zip' --dir build/native
+        if ($LASTEXITCODE -ne 0) { throw 'Missing matching native Windows tools' }
+        Expand-Archive -LiteralPath build/native/Windows-boot-tools.zip -DestinationPath build/native/bin -Force
+        $app = Resolve-Path build/native/bin/booPhan.exe -ErrorAction SilentlyContinue
         if (-not $app) { throw 'Không tìm thấy booPhan.exe sau khi biên dịch giao diện.' }
         $zip = Get-ChildItem build\payload -Filter '*.zip' | Select-Object -First 1
         if (-not $zip) { throw 'Không tìm thấy gói dữ liệu Windows trung gian.' }
@@ -166,7 +205,7 @@ jobs:
         if ($LASTEXITCODE -ne 0) { throw 'Could not preserve test installer' }
 
   macos-diagnostics:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
     - uses: actions/checkout@v4
     - name: Build universal read-only collector

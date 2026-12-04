@@ -1,4 +1,5 @@
 """Create a versioned installer+diagnostics kit from regular CI output files."""
+import copy
 import hashlib
 from pathlib import Path
 import sys
@@ -18,8 +19,10 @@ with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as kit:
         for member in diag.infolist():
             if not member.filename.startswith('Diagnostics-macOS/') or '..' in Path(member.filename).parts:
                 raise ValueError('Unexpected diagnostics member')
-            member.filename='booPhan-'+version+'/'+member.filename
-            kit.writestr(member,diag.read(member.filename.split('/',1)[1]))
+            content=diag.read(member)
+            packaged=copy.copy(member)
+            packaged.filename='booPhan-'+version+'/'+member.filename
+            kit.writestr(packaged,content)
 with zipfile.ZipFile(target) as kit:
     if kit.testzip():raise ValueError('Kit CRC failed')
 rows=[]

@@ -15,7 +15,7 @@ Test chỉ dùng RAM/ảnh tệp thường. `tests/verify_windows_volume_icons.p
 
 ## Build/phát hành
 
-Workflow EFI partition regression kiểm tra PR/master. Workflow booPhan CI chạy thủ công trên commit đã chốt: chuẩn bị draft v<VERSION> với targetCommitish bằng SHA đầy đủ rồi dispatch. Full build dùng CentOS7/GCC48 và EDK2 stable201911, build GRUB/tools, đóng ảnh và chạy kiểm tra; Windows job biên dịch MSVC, kiểm tra VHD và đóng NSIS. macOS job biên dịch universal/ad-hoc diagnostics. Gói dùng release assets thay Actions artifact storage đang đầy.
+Workflow EFI partition regression kiểm tra PR/master. Workflow booPhan CI chạy thủ công trên commit đã chốt: chuẩn bị draft v<VERSION> với targetCommitish bằng SHA đầy đủ rồi dispatch. Full build dùng CentOS7/GCC48 và EDK2 stable201911, build GRUB/tools, đóng ảnh và chạy kiểm tra; Windows job biên dịch MSVC, kiểm tra VHD và đóng NSIS. macOS job biên dịch universal/ad-hoc diagnostics. Nhãn macos-15 theo danh sách runner được hỗ trợ; Windows job đầu build cả WinPE helpers Win32/x64, full pack dùng đúng các binary đó thay bản dựng sẵn. Gói dùng release assets thay Actions artifact storage đang đầy.
 
 Chỉ publish draft sau khi các job và kiểm tra gói qua. Lưu build.log, kết quả OVMF, preview UI, BUILD-INFO, checksum ở release. Các image thử lớn không cần phát hành sản phẩm; giữ script tái tạo. Dọn các release thử cũ sau khi không còn workflow phụ thuộc.
 
