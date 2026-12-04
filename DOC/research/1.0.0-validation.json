@@ -1,0 +1,163 @@
+{
+  "version": "1.0.0",
+  "package_source": "158575d864ef2897eff0e99e145ed9af62fdb5f5",
+  "compiled_core_source": "d03922deb73445eeae9d819a7ad920dbf3107458",
+  "runs": [
+    {
+      "conclusion": "failure",
+      "databaseId": 47347545733,
+      "headSha": "d03922deb73445eeae9d819a7ad920dbf3107458",
+      "jobs": [
+        {
+          "name": "macos-diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T13:49:25Z",
+          "completedAt": "2026-12-04T13:49:37Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47347545733/job/145091094163"
+        },
+        {
+          "name": "windows-boot-tools",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T13:49:26Z",
+          "completedAt": "2026-12-04T13:50:45Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47347545733/job/145091094751"
+        },
+        {
+          "name": "build",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T13:50:48Z",
+          "completedAt": "2026-12-04T14:05:31Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47347545733/job/145091888625"
+        },
+        {
+          "name": "boot-image-validation",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T14:05:33Z",
+          "completedAt": "2026-12-04T14:07:04Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47347545733/job/145100543003"
+        },
+        {
+          "name": "windows-single-file",
+          "status": "completed",
+          "conclusion": "failure",
+          "startedAt": "2026-12-04T14:07:07Z",
+          "completedAt": "2026-12-04T14:07:34Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47347545733/job/145101487795"
+        },
+        {
+          "name": "complete-kit",
+          "status": "completed",
+          "conclusion": "skipped",
+          "startedAt": "2026-12-04T14:07:35Z",
+          "completedAt": "2026-12-04T14:07:34Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47347545733/job/145101799304"
+        }
+      ],
+      "status": "completed",
+      "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47347545733"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47352060695,
+      "headSha": "158575d864ef2897eff0e99e145ed9af62fdb5f5",
+      "jobs": [
+        {
+          "name": "macos-diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T14:15:49Z",
+          "completedAt": "2026-12-04T14:15:59Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47352060695/job/145106781141"
+        },
+        {
+          "name": "windows-boot-tools",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T14:15:49Z",
+          "completedAt": "2026-12-04T14:16:18Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47352060695/job/145106781626"
+        },
+        {
+          "name": "build",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T14:16:21Z",
+          "completedAt": "2026-12-04T14:16:50Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47352060695/job/145107112919"
+        },
+        {
+          "name": "boot-image-validation",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T14:16:53Z",
+          "completedAt": "2026-12-04T14:18:24Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47352060695/job/145107434485"
+        },
+        {
+          "name": "windows-single-file",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T14:18:26Z",
+          "completedAt": "2026-12-04T14:19:07Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47352060695/job/145108402641"
+        },
+        {
+          "name": "complete-kit",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T14:19:10Z",
+          "completedAt": "2026-12-04T14:19:20Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47352060695/job/145108847159"
+        }
+      ],
+      "status": "completed",
+      "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47352060695"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47353736037,
+      "headSha": "c75c77422dc52c6555330c300da93683dc185464",
+      "jobs": [
+        {
+          "name": "windows-installer-build",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T14:25:18Z",
+          "completedAt": "2026-12-04T14:26:00Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47353736037/job/145112626971"
+        },
+        {
+          "name": "partition-layout",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T14:25:18Z",
+          "completedAt": "2026-12-04T14:25:32Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47353736037/job/145112627684"
+        },
+        {
+          "name": "linux-gui-syntax",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-04T14:25:18Z",
+          "completedAt": "2026-12-04T14:26:10Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47353736037/job/145112627898"
+        },
+        {
+          "name": "normal-smoke",
+          "status": "completed",
+          "conclusion": "skipped",
+          "startedAt": "2026-12-04T14:25:15Z",
+          "completedAt": "2026-12-04T14:25:15Z",
+          "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47353736037/job/145112630699"
+        }
+      ],
+      "status": "completed",
+      "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47353736037"
+    }
+  ],
+  "hardware_acceptance": "Pending new physical iMac speed and volume-icon checks; prior core entered ISO via Normal, slowly."
+}
