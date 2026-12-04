@@ -1,3 +1,5 @@
+> Hồ sơ lịch sử trước lần hoàn thiện 1.0.0. Trạng thái hiện hành: [checklist](../CHECKLIST.md), [triển khai](../DEPLOY.md), [kết luận nghiên cứu](../RESEARCH.md). Các câu hoãn triển khai/treo Normal bên dưới chỉ mô tả thời điểm ghi nhận.
+
 > **Ưu tiên mới nhất 04/12/2026:** chỉ giải quyết Normal trên iMac với cùng USB/ISO đã chạy trên HP. Hoãn mọi việc hình thức và các mục checklist còn lại đến khi giải quyết Normal; giữ nguyên phần đã được duyệt. Đã tạo [gói sửa lõi và hướng dẫn](huong-dan-trien-khai-imac.md), build/kiểm tra thành công; chưa xác nhận trên iMac thật với gói mới. Các chỉ dẫn triển khai đồng loạt hình thức bên dưới là kế hoạch sau, không phải phạm vi hiện tại.
 
 > **Chỉ dẫn mới nhất, 03/12/2026:** người dùng yêu cầu **đẩy toàn bộ nguồn, nghiên cứu/checklist và các gói chẩn đoán lên GitHub ngay**; chỉ dẫn này thay thế phần chờ đợt hoàn thiện mới push ở các ghi chú lịch sử. Coi dự án đang dần hoàn thiện bản đầu tiên. Được bỏ 1.0.0 cũ và 1.0.1 khi không dùng hoặc không còn cần đối chiếu, không phải giữ vô thời hạn. Xem [trạng thái phát triển và quy ước dọn bản cũ](trang-thai-phat-trien.md).

@@ -1500,6 +1500,12 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
                 continue;
             }
 
+            {
+                UINT64 Bytes, Hits, Misses;
+                ventoy_read_cache_summary(&Bytes, &Hits, &Misses);
+                UnicodeSPrint(LogMarker, sizeof(LogMarker), L"normal_io_truoc_ban_giao small_read_bytes=%lu cache_hits=%lu cache_misses=%lu", Bytes, Hits, Misses);
+                ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
+            }
             Find++;
             debug("Find boot file, now try to boot .....");
             UnicodeSPrint(LogMarker, sizeof(LogMarker), L"ban_giao_efi_bat_dau tep=%s",
@@ -1594,7 +1600,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
        hide whether firmware actually entered this application. Test build. */
     ventoy_phase(L"BP-EFI E01 application entry\r\n");
     ventoy_phase(L"BP-EFI E02 initial boot log begin\r\n");
-    ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=1 normal_test=2", EFI_SUCCESS);
+    ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=2 boophan_version=1.0.0 normal_core=2", EFI_SUCCESS);
     ventoy_write_boot_log(ImageHandle, L"ung_dung_efi_bat_dau", EFI_SUCCESS);
     UnicodeSPrint(LogMarker, sizeof(LogMarker), L"hang_firmware=%s phien_ban=0x%08x uefi_revision=0x%08x efi_arch=%s",
                   gST->FirmwareVendor != NULL ? gST->FirmwareVendor : L"unknown",
@@ -1608,6 +1614,12 @@ EFI_STATUS EFIAPI VentoyEfiMain
     UnicodeSPrint(LogMarker, sizeof(LogMarker), L"trang_thai_secure_boot=%u", SecureBootValue);
     ventoy_write_boot_log(ImageHandle, LogMarker, Status);
 
+    /* Limit read-ahead to the firmware family confirmed in the iMac report. */
+    ventoy_read_cache_policy(gST->Hdr.Revision < 0x00020000 &&
+        gST->FirmwareVendor != NULL && StrStr(gST->FirmwareVendor, L"Apple") != NULL);
+    UnicodeSPrint(LogMarker, sizeof(LogMarker), L"normal_io native_block_mapping=1 max_read_kib=128 apple_efi1_readahead_kib=%u no_wimboot_fallback=1",
+        gST->Hdr.Revision < 0x00020000 && gST->FirmwareVendor != NULL && StrStr(gST->FirmwareVendor, L"Apple") != NULL ? 64 : 0);
+    ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
     g_sector_flag_num = 512; /* initial value */
 
     g_sector_flag = AllocatePool(g_sector_flag_num * sizeof(ventoy_sector_flag));
@@ -1774,6 +1786,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
         ventoy_unlock_res();
     }
 
+    ventoy_read_cache_free();
     return Status;
 }
 

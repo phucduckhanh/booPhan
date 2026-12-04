@@ -1,3 +1,5 @@
+> Hồ sơ lịch sử trước lần hoàn thiện 1.0.0. Trạng thái hiện hành: [checklist](../CHECKLIST.md), [triển khai](../DEPLOY.md), [kết luận nghiên cứu](../RESEARCH.md). Các câu hoãn triển khai/treo Normal bên dưới chỉ mô tả thời điểm ghi nhận.
+
 # Trạng thái phát triển booPhan và cách tiếp tục
 
 Cập nhật 03/12/2026 theo yêu cầu người dùng: **coi đây là giai đoạn hoàn thiện bản đầu tiên**, dần sửa và nghiệm thu. Giữ `VERSION=1.0.0` ở nền đang làm; không tự tăng thành 1.0.2 chỉ vì trước đây từng có gói thử 1.0.1.

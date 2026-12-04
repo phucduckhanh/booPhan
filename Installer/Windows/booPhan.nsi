@@ -15,6 +15,13 @@ Name "booPhan"
 
 OutFile "${OUTPUT_PATH}"
 Icon "${ICON_PATH}"
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey /LANG=1033 "ProductName" "booPhan"
+VIAddVersionKey /LANG=1033 "FileDescription" "booPhan USB Installer"
+VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}"
+VIAddVersionKey /LANG=1033 "ProductVersion" "${VERSION}"
+VIAddVersionKey /LANG=1033 "LegalCopyright" "booPhan (C) 2026 phucduckhanh; Ventoy (C) longpanda; GPL v3+"
+VIAddVersionKey /LANG=1033 "Comments" "@phucduckhanh | Based on Ventoy (longpanda) | GPL v3+"
 RequestExecutionLevel admin
 SilentInstall silent
 ShowInstDetails nevershow

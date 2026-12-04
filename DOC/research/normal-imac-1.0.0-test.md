@@ -1,3 +1,5 @@
+> Hồ sơ lịch sử trước lần hoàn thiện 1.0.0. Trạng thái hiện hành: [checklist](../CHECKLIST.md), [triển khai](../DEPLOY.md), [kết luận nghiên cứu](../RESEARCH.md). Các câu hoãn triển khai/treo Normal bên dưới chỉ mô tả thời điểm ghi nhận.
+
 # Điều tra Windows Normal trên iMac — nền 1.0.0
 
 ## Kết quả máy thật 04/12/2026 — đã vào ISO, Normal chậm

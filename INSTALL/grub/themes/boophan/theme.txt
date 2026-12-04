@@ -14,13 +14,13 @@ terminal-box: "terminal_box_*.png"
 + label {
   left = 10%+150
   top = 8%
-  text = "booPhan 1.0.0 - Normal test 1"
+  text = "booPhan 1.0.0"
   color = "#ffffff"
 }
 + label {
   left = 10%+150
   top = 8%+28
-  text = "phucduckhanh | Based on Ventoy (longpanda)"
+  text = "@phucduckhanh | Based on Ventoy (longpanda) | GPL v3+"
   color = "#a9bedb"
 }
 + boot_menu {

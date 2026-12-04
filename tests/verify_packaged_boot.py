@@ -87,13 +87,24 @@ int use_direct_efi(unsigned char *image) {
                 raise ValueError("Missing or unreadable EFI: " + name)
             return buffer.raw[:size]
 
+        # Verify the actual packed boot-volume identity, not reference files.
+        for name in ("booPhan.ico", "booPhan.png", ".VolumeIcon.icns", "autorun.inf"):
+            if read("/"+name) != (ROOT/"ICON/BootVolumeRoot"/name).read_bytes():
+                raise ValueError("Boot-volume asset mismatch: "+name)
+        if read("/._.") != (ROOT/"ICON/BootVolumeRoot/FinderInfo.appledouble").read_bytes():
+            raise ValueError("Missing root Finder custom-icon metadata")
+        import sys
+        sys.path.insert(0,str(ROOT/"tools"))
+        from fat_finder_metadata import prepare
+        if prepare(image.raw) != image.raw:
+            raise ValueError("Support files are not hidden or Finder metadata was not normalized")
         config = read("/grub/grub.cfg")
         if b"BP-GRUB 02 chainloader" not in config or b"themes/boophan/theme.txt" not in config:
             raise ValueError("Packaged image lacks the Normal test config/theme")
         if read("/grub/themes/boophan/booPhan-logo.png") != (ROOT/"INSTALL/grub/themes/boophan/booPhan-logo.png").read_bytes():
             raise ValueError("Packaged booPhan logo differs from its source")
         read("/grub/themes/boophan/theme.txt")
-        if "BP-EFI E01 application entry".encode("utf-16-le") not in read("/ventoy/ventoy_x64.efi"):
+        if "BP-ENTRY A00 image entry".encode("utf-16-le") not in read("/booPhan/ventoy_x64.efi"):
             raise ValueError("Packaged Normal EFI lacks the new entry marker")
         print("Packaged Normal config, boot theme/logo and fresh EFI markers verified")
         expected = {arch: read("/EFI/BOOT/grub%s_real.efi" % arch) for arch in ("x64", "ia32")}

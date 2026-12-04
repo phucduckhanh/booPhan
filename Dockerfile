@@ -3,7 +3,7 @@ FROM centos:7
 RUN sed -i \
     -e 's/^mirrorlist/#mirrorlist/' \
     -e 's/^#baseurl/baseurl/' \
-    -e 's/mirror\.centos\.org/vault.centos.org/' \
+    -e 's#http://mirror\.centos\.org#https://vault.centos.org#' \
     /etc/yum.repos.d/*.repo && \
     yum -y -q install \
         python3 libXpm net-tools bzip2 wget vim gcc gcc-c++ samba dos2unix glibc-devel glibc.i686 glibc-devel.i686 \

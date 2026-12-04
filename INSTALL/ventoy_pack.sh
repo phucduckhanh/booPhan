@@ -149,8 +149,9 @@ mkdir -p $tmpmnt
 mount ${LOOP}p2  $tmpmnt 
 
 # Embed the agreed booPhan volume icons in the FAT boot partition image.
-cp $OPT ../ICON/VolumeRoot/autorun.inf ../ICON/VolumeRoot/booPhan.ico \
-    ../ICON/VolumeRoot/.VolumeIcon.icns ../ICON/VolumeRoot/booPhan.png $tmpmnt/
+cp $OPT ../ICON/BootVolumeRoot/autorun.inf ../ICON/BootVolumeRoot/booPhan.ico \
+    ../ICON/BootVolumeRoot/.VolumeIcon.icns ../ICON/BootVolumeRoot/booPhan.png $tmpmnt/
+cp $OPT ../ICON/BootVolumeRoot/FinderInfo.appledouble "$tmpmnt/._."
 
 mkdir -p $tmpmnt/grub
 
@@ -248,6 +249,8 @@ echo -en "$echo_cmd" | dd bs=1 count=32 of=$tmpmnt/EFI/BOOT/fbx64.efi seek=$magi
 sign_efi $tmpmnt/EFI/BOOT/fbx64.efi
 
 
+mv "$tmpmnt/ventoy" "$tmpmnt/booPhan" || exit 1
+
 umount $tmpmnt && rm -rf $tmpmnt
 
 
@@ -290,6 +293,7 @@ sed 's/.*SCRIPT_DEL_THIS \(.*\)/\1/g' -i $tmpdir/WebUI/index.html
 
 #32MB disk img
 dd status=none if=$LOOP of=$tmpdir/ventoy/ventoy.disk.img bs=512 count=$VENTOY_SECTOR_NUM skip=$part2_start_sector
+python3 ../tools/fat_finder_metadata.py --prepare "$tmpdir/ventoy/ventoy.disk.img" || exit 1
 
 
 #4k image

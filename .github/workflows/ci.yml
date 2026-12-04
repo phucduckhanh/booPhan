@@ -1,11 +1,6 @@
 name: booPhan CI
 
 on:
-  push:
-    branches: [ master ]
-  pull_request:
-    branches: [ master ]
-  
   workflow_dispatch:
 
 permissions:
@@ -21,20 +16,22 @@ jobs:
       release_tag: ${{ steps.build-id.outputs.release_tag }}
     steps:
     - uses: actions/checkout@v4
-    - name: Identify isolated test build
+    - name: Identify versioned release build
       id: build-id
       shell: bash
-      run: echo "release_tag=normal-test1-build-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+      run: echo "release_tag=v$(cat VERSION)" >> "$GITHUB_OUTPUT"
     - name: Require a prepared destination before compiling
       env:
         TEST_TAG: ${{ steps.build-id.outputs.release_tag }}
-      run: gh release view "$TEST_TAG" --json tagName,isDraft
+      run: |
+        gh release view "$TEST_TAG" --json tagName,isDraft,targetCommitish
+        test "$(gh release view "$TEST_TAG" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
     - name: Restore this exact commit's boot payload
       id: payload-cache
       uses: actions/cache/restore@v4
       with:
         path: INSTALL/booPhan-*-windows.zip
-        key: normal-test-payload-${{ github.sha }}
+        key: boophan-payload-${{ github.sha }}
     - name: Test Normal handoff and disk regressions
       run: python3 -m unittest discover -s tests -v
     - name: Run docker compose up
@@ -51,8 +48,8 @@ jobs:
       uses: actions/cache/save@v4
       with:
         path: INSTALL/booPhan-*-windows.zip
-        key: normal-test-payload-${{ github.sha }}
-    - name: Preserve build files in an isolated draft release
+        key: boophan-payload-${{ github.sha }}
+    - name: Preserve matching build files in the draft release
       if: always()
       shell: bash
       env:
@@ -77,7 +74,7 @@ jobs:
     - name: Verify packaged EFI conversion and FAT directory integrity
       run: |
         sudo apt-get update -qq
-        sudo apt-get install -y dosfstools
+        sudo apt-get install -y dosfstools qemu-system-x86 ovmf gnu-efi mtools gdisk xorriso python3-pil
         python3 - <<'PY'
         from pathlib import Path
         import zipfile
@@ -90,6 +87,18 @@ jobs:
         PY
         python3 tests/verify_packaged_boot.py build/ventoy.disk.img.xz --output build/direct-efi.img
         fsck.fat -n build/direct-efi.img
+        python3 tests/uefi_normal_smoke.py --payload build/payload/booPhan-1.0.0-windows.zip --work build/normal-smoke
+
+    - name: Save synthetic boot evidence
+      if: always()
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: |
+        if test -d build/normal-smoke; then
+          find build/normal-smoke -maxdepth 1 -type f \( -name '*.png' -o -name '*.txt' -o -name '*.log' \) -print0 | while IFS= read -r -d '' file; do
+            gh release upload "$TEST_TAG" "$file" --clobber
+          done
+        fi
 
   windows-single-file:
     needs: [build, boot-image-validation]
@@ -97,6 +106,9 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: microsoft/setup-msbuild@v2
+    - name: Test actual Windows icon writer on temporary NTFS VHD
+      shell: pwsh
+      run: python tests/verify_windows_volume_icons.py
     - name: Download the matching boot payload
       shell: bash
       env:
@@ -120,21 +132,21 @@ jobs:
         Copy-Item -LiteralPath $app.Path -Destination (Join-Path $root.FullName 'booPhan.exe') -Force
         Remove-Item -LiteralPath (Join-Path $root.FullName 'Ventoy2Disk.exe') -Force -ErrorAction SilentlyContinue
         Remove-Item -LiteralPath (Join-Path $root.FullName 'altexe') -Recurse -Force -ErrorAction SilentlyContinue
-        # The 1.0.0 Windows payload removes tool/ during packing. Stage the
-        # reference assets explicitly; their presence does not certify volume UI.
+        # Runtime icon writer reads these two distinct trusted asset sets.
         $iconStage = Join-Path $root.FullName 'tool'
         New-Item -ItemType Directory -Force $iconStage | Out-Null
         Copy-Item ICON\VolumeRoot $iconStage -Recurse -Force
         Copy-Item ICON\BootVolumeRoot $iconStage -Recurse -Force
         if (-not (Test-Path (Join-Path $iconStage 'VolumeRoot\.VolumeIcon.icns'))) { throw 'Missing reference data-volume icon' }
-        @("booPhan $version", "Source: $source", "Workflow: $env:GITHUB_RUN_ID", "Normal test 1: 1.0.0 baseline; console handoff; GRUB/EFI boundary tracing", "Secure Boot: custom EFI binaries are unsigned in this CI build; firmware verification requires a trusted signature") | Set-Content (Join-Path $root.FullName 'BUILD-INFO.txt')
+        @("booPhan $version", "Source: $source", "Workflow: $env:GITHUB_RUN_ID", "Normal: EFI 1.x entry fix; native-sector I/O; bounded Apple EFI 1.x read-ahead; no WIMBOOT fallback", "Secure Boot: custom EFI binaries are unsigned in this CI build; firmware verification requires a trusted signature") | Set-Content (Join-Path $root.FullName 'BUILD-INFO.txt')
+        & ./tools/windows-ui-preview.ps1 -Stage $root.FullName -Output build/preview
         $env:BOOPHAN_STAGE = $root.FullName
         $env:BOOPHAN_ICON = (Resolve-Path ICON\VolumeRoot\booPhan.ico).Path
         choco install nsis --no-progress -y
         $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
         if (-not (Test-Path $makensis)) { throw 'Không tìm thấy NSIS để đóng gói tệp chạy đơn.' }
         New-Item -ItemType Directory -Force build\release | Out-Null
-        $env:BOOPHAN_OUTPUT = Join-Path (Resolve-Path build\release).Path "booPhan-$version-normal-test1-$short-Windows.exe"
+        $env:BOOPHAN_OUTPUT = Join-Path (Resolve-Path build\release).Path "booPhan-$version-Windows.exe"
         Push-Location build\release
         & $makensis "/DVERSION=$version" "/DSTAGE_PATH=$env:BOOPHAN_STAGE" "/DICON_PATH=$env:BOOPHAN_ICON" "/DOUTPUT_PATH=$env:BOOPHAN_OUTPUT" ..\..\Installer\Windows\booPhan.nsi
         if ($LASTEXITCODE -ne 0) { throw 'Đóng gói bộ cài Windows một tệp thất bại.' }
@@ -142,6 +154,7 @@ jobs:
         $exe = Get-ChildItem build\release -Filter 'booPhan-*-Windows.exe' | Select-Object -First 1
         if (-not $exe) { throw 'Không tạo được tệp cài đặt booPhan đơn.' }
         Copy-Item (Join-Path $root.FullName 'BUILD-INFO.txt') build\release\BUILD-INFO.txt
+        Copy-Item build\preview\* build\release\
         Get-FileHash -Algorithm SHA256 $exe.FullName | ForEach-Object { "$($_.Hash)  $($exe.Name)" } | Set-Content build\release\SHA256SUM.txt
     - name: Save installer and checksums for verification
       shell: pwsh
@@ -151,3 +164,35 @@ jobs:
         $assets = Get-ChildItem build/release -File | ForEach-Object { $_.FullName }
         gh release upload $env:TEST_TAG @assets --clobber
         if ($LASTEXITCODE -ne 0) { throw 'Could not preserve test installer' }
+
+  macos-diagnostics:
+    runs-on: macos-14
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build universal read-only collector
+      run: |
+        version=$(cat VERSION)
+        stage="build/Diagnostics-macOS"
+        sh tools/macos-diagnostics/build.sh "$stage"
+        cp tools/macos-diagnostics/Thu-log-booPhan.command "$stage/"
+        cp tools/macos-diagnostics/README.md "$stage/README.md"
+        cp DOC/DEPLOY.md "$stage/HUONG-DAN.md"
+        chmod +x "$stage/Thu-log-booPhan.command" "$stage/booPhan-audit"
+        printf 'booPhan %s\nSource: %s\nWorkflow: %s\n' "$version" "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$stage/BUILD-INFO.txt"
+        lipo -info "$stage/booPhan-audit"
+        codesign --verify --strict "$stage/booPhan-audit"
+        cd build
+        zip -r "booPhan-$version-Diagnostics-macOS.zip" Diagnostics-macOS
+        gh release upload "v$version" "booPhan-$version-Diagnostics-macOS.zip" --clobber
+
+  complete-kit:
+    needs: [build, boot-image-validation, windows-single-file, macos-diagnostics]
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Assemble deployable kit with executable macOS scripts
+      run: |
+        version=$(cat VERSION)
+        gh release download "v$version" --pattern "booPhan-$version-Windows.exe" --pattern "booPhan-$version-Diagnostics-macOS.zip" --dir build/download
+        python3 tools/package_release.py build/download build/release
+        gh release upload "v$version" "build/release/booPhan-$version.zip" "build/release/SHA256SUM.txt" --clobber

@@ -127,8 +127,7 @@ int fatfs_entry_lfn_invalid(struct fat_dir_entry *entry)
 {
     if ( (entry->Name[0]==FILE_HEADER_BLANK)  ||
          (entry->Name[0]==FILE_HEADER_DELETED)||
-         (entry->Attr==FILE_ATTR_VOLUME_ID) ||
-         (entry->Attr & FILE_ATTR_SYSHID) )
+         (entry->Attr==FILE_ATTR_VOLUME_ID) )
         return 1;
     else
         return 0;
@@ -144,7 +143,6 @@ int fatfs_entry_lfn_exists(struct lfn_cache *lfn, struct fat_dir_entry *entry)
          (entry->Name[0]!=FILE_HEADER_BLANK) &&
          (entry->Name[0]!=FILE_HEADER_DELETED) &&
          (entry->Attr!=FILE_ATTR_VOLUME_ID) &&
-         (!(entry->Attr&FILE_ATTR_SYSHID)) &&
          (lfn->no_of_strings) )
         return 1;
     else
@@ -159,13 +157,12 @@ int fatfs_entry_sfn_only(struct fat_dir_entry *entry)
     if ( (entry->Attr!=FILE_ATTR_LFN_TEXT) &&
          (entry->Name[0]!=FILE_HEADER_BLANK) &&
          (entry->Name[0]!=FILE_HEADER_DELETED) &&
-         (entry->Attr!=FILE_ATTR_VOLUME_ID) &&
-         (!(entry->Attr&FILE_ATTR_SYSHID)) )
+         (entry->Attr!=FILE_ATTR_VOLUME_ID) )
         return 1;
     else
         return 0;
 }
-// TODO: FILE_ATTR_SYSHID ?!?!??!
+// Hidden/System files remain addressable by name (volume icon maintenance).
 //-----------------------------------------------------------------------------
 // fatfs_entry_is_dir: Returns 1 if a directory
 //-----------------------------------------------------------------------------
@@ -288,11 +285,13 @@ int fatfs_lfn_create_sfn(char *sfn_output, char *filename)
     int dotPos = -1;
     char ext[3];
     int pos;
-    int len = (int)strlen(filename);
+    int len;
 
-    // Invalid to start with .
-    if (filename[0]=='.')
-        return 0;
+    /* Keep the full dotfile name in VFAT; build a valid, deterministic SFN.
+     * The caller must not receive an uninitialised short name for macOS icons. */
+    while (*filename == '.') filename++;
+    len = (int)strlen(filename);
+    if (len == 0) return 0;
 
     memset(sfn_output, ' ', FAT_SFN_SIZE_FULL);
     memset(ext, ' ', 3);

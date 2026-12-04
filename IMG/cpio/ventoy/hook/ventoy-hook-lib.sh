@@ -837,7 +837,9 @@ ventoy_extract_vtloopex() {
     $BUSYBOX_PATH/mkdir -p $VTOY_PATH/partmnt $VTOY_PATH/vtloopex
     $BUSYBOX_PATH/mount -o ro -t vfat $1  $VTOY_PATH/partmnt
     cd $VTOY_PATH/vtloopex
-    $CAT $VTOY_PATH/partmnt/ventoy/vtloopex.cpio | $BUSYBOX_PATH/cpio -idm >> $VTLOG 2>&1
+    vtLoopCpio=$VTOY_PATH/partmnt/booPhan/vtloopex.cpio
+    [ -f "$vtLoopCpio" ] || vtLoopCpio=$VTOY_PATH/partmnt/ventoy/vtloopex.cpio
+    $CAT "$vtLoopCpio" | $BUSYBOX_PATH/cpio -idm >> $VTLOG 2>&1
     $BUSYBOX_PATH/umount $VTOY_PATH/partmnt
     $BUSYBOX_PATH/rm -rf $VTOY_PATH/partmnt    
 

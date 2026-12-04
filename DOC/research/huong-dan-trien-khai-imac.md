@@ -1,3 +1,5 @@
+> Hồ sơ lịch sử trước lần hoàn thiện 1.0.0. Trạng thái hiện hành: [checklist](../CHECKLIST.md), [triển khai](../DEPLOY.md), [kết luận nghiên cứu](../RESEARCH.md). Các câu hoãn triển khai/treo Normal bên dưới chỉ mô tả thời điểm ghi nhận.
+
 # Triển khai bản sửa Normal iMac — core test 2
 
 Cập nhật 04/12/2026. Mục tiêu duy nhất: cùng USB/ISO Socola chạy Normal trên iMac như HP. Hình thức, icon và các mục checklist còn lại để sau; không thay theme/menu hoặc bộ nạp GRUB trong gói này.
