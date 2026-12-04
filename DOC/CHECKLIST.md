@@ -20,8 +20,8 @@ Yêu cầu hiện hành ngày 04/12/2026: hoàn thiện đồng loạt và build
 
 - [x] Unit/regression: entry, FAT/LFN/dotfiles/hidden, GPT, YES, native I/O/cache, collector/audit.
 - [x] Full build EDK2/GRUB/tools; ảnh FAT và direct-EFI qua fsck, hash/icon/metadata đúng; OVMF đi Normal tới ISO probe.
-- [ ] MSVC/NSIS thành công; chạy icon writer thật trên NTFS VHD tạm; kiểm tra icon EXE và ảnh giao diện từ gói.
-- [ ] Build bộ log universal; gói chung/guide/checksum được đối chiếu tải lại từ GitHub; v1.0.0 trỏ đúng commit.
+- [x] MSVC/NSIS thành công; chạy icon writer thật trên NTFS VHD tạm; kiểm tra icon EXE và ảnh giao diện từ gói.
+- [x] Build bộ log universal; gói chung/guide/checksum được đối chiếu tải lại từ GitHub; v1.0.0 trỏ đúng commit.
 
 ## Nghiệm thu trên máy thật sau phát hành
 
@@ -29,3 +29,11 @@ Yêu cầu hiện hành ngày 04/12/2026: hoàn thiện đồng loạt và build
 - [ ] HP Pro SFF 400 G9: đối chứng Normal, Install và Update giữ ISO.
 - [ ] Xem hai icon Finder/Explorer, Startup Manager, EXE nhỏ/lớn và DPI thực tế. Kiểm tra cache/chính sách OS nếu metadata đúng mà UI chưa hiện.
 - [ ] Các PC UEFI mới, USB-A/C, BIOS/CSM, T2/ARM cần ma trận thử riêng. Chuỗi CA 2011/2023, dbx/SBAT và ký tin cậy chưa được xác nhận; không quảng cáo hỗ trợ Secure Boot mọi máy chỉ dựa vào nút chọn.
+
+## Bằng chứng bản phát hành
+
+Pipeline [47352060695](https://github.com/phucduckhanh/booPhan/actions/runs/47352060695) qua đủ sáu job, source đóng gói `158575d864ef2897eff0e99e145ed9af62fdb5f5`. Lõi được biên dịch tại `d03922deb73445eeae9d819a7ad920dbf3107458`; mọi đầu vào lõi/GUI/WinPE được đối chiếu giữ nguyên, SHA-256 payload/native trùng, các cổng compile/native/FAT-OVMF của run gốc đã pass. Chỉ đóng gói/preview/diagnostics/tài liệu thay đổi.
+
+Đã tải lại và đối chiếu ba SHA trong gói; ZIP CRC đúng, có COPYING/hướng dẫn, script và binary macOS giữ quyền chạy, EXE trong kit trùng EXE tải riêng. Cả EXE NSIS và ứng dụng bên trong có bảy frame icon đúng byte nguồn. Ảnh UI thực tế có @phucduckhanh, hai dòng booPhan/Based và logo; mặc định GPT/NTFS. Bộ log universal được kiểm tra chữ ký, hai kiến trúc và đọc ảnh GPT/FAT không thay đổi hash.
+
+Các ô phần cứng ở trên vẫn để trống có chủ đích: chưa có lượt thử tốc độ/hiển thị cuối của người dùng với chính gói hoàn thiện này.

@@ -26,3 +26,11 @@ Không ghi log trong mỗi lượt đọc hoặc tại ExitBootServices: tránh 
 | Thu log v2 | f14e5aff436a08f42d3fa491ce2619f403fc9c41 | Fallback diskutil text khi plist thiếu Whole; đã đọc USB thật. |
 
 Các binary thử cũ có thể được dọn sau khi bản 1.0.0 mới được kiểm tra và phát hành; kết luận, source commits và kiểm thử được giữ. [Hồ sơ chi tiết](research/normal-imac-1.0.0-test.md), [checklist lịch sử](research/yeu-cau-ban-tiep-theo.md). Không coi một bản build/OVMF thành công là đã thử mọi máy/Windows ISO.
+
+## Bản 1.0.0 hoàn thiện
+
+Source đóng gói `158575d864ef2897eff0e99e145ed9af62fdb5f5`, core compile `d03922deb73445eeae9d819a7ad920dbf3107458`; pipeline 47352060695 qua sáu job. Các lần thử pipeline trước không đạt do công cụ kiểm tra/đóng gói (linker test library, VHD đã tháo, unzip hỏi ghi đè, cách đọc text control từ process khác, quyền đọc Actions), không được ghi thành lỗi boot phần cứng. Core compile/FAT/OVMF đã pass ở run 47347545733; đóng gói lại chỉ được phép sau đối chiếu toàn bộ đầu vào biên dịch và hash artifact.
+
+EXE phát hành SHA-256: `b85eb8493f3099dcadf2aec153062422636a7cd78d8a6972868e61583eafa880`. Test/evidence không chứa ISO hoặc báo cáo cá nhân. Tốc độ iMac thật còn cần đo theo DEPLOY.md; chưa coi cache mock hay OVMF là đã sửa xong mọi trường hợp chậm.
+
+Nguồn các nhánh thử cũ được giữ bằng tag `research/<tên-nhánh>`. Danh mục artifact cũ/hash/source và checkpoint ở [retired-builds.json](research/retired-builds.json); có thể bỏ release/tag phiên bản thử mà không mất nguồn đối chiếu.
