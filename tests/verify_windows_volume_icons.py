@@ -85,7 +85,11 @@ int main(int argc, char **argv) {
                 metadata.unlink()
             detach = work / "detach.txt"
             detach.write_text('select vdisk file="' + str(vhd) + '"\ndetach vdisk\nexit\n')
-            subprocess.run(["diskpart", "/s", str(detach)], check=True)
+            result = subprocess.run(["diskpart", "/s", str(detach)], capture_output=True, text=True)
+            # Windows can already detach the temporary VHD after its last handle
+            # closes. Accept that final state, but fail all other detach errors.
+            if result.returncode and "already detached" not in result.stdout.lower():
+                raise RuntimeError("Temporary VHD cleanup failed: " + result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
