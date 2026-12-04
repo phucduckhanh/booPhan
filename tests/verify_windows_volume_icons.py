@@ -50,7 +50,7 @@ int main(int argc, char **argv) {
         vs = subprocess.check_output([str(vswhere), "-latest", "-property", "installationPath"], text=True).strip()
         (work / "compile.cmd").write_text(
             '@echo off\ncall "' + vs + '\\Common7\\Tools\\VsDevCmd.bat" -host_arch=x64 -arch=x86 >nul\n'
-            'if errorlevel 1 exit /b 1\ncl /nologo /W4 /TC icons.c /Fe:icons.exe shell32.lib\n'
+            'if errorlevel 1 exit /b 1\ncl /nologo /W4 /TC icons.c /Fe:icons.exe /link shell32.lib\n'
             'if errorlevel 1 exit /b 1\n', encoding="utf-8")
         subprocess.run(["cmd", "/c", "compile.cmd"], cwd=work, check=True)
         attach = work / "attach.txt"
