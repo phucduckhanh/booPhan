@@ -74,7 +74,7 @@ jobs:
       if: steps.payload-cache.outputs.cache-hit != 'true'
       run: |
         gh release download "v$(cat VERSION)" --pattern 'Windows-boot-tools.zip' --dir build/tools
-        unzip -j build/tools/Windows-boot-tools.zip 'vtoyjump32.exe' 'vtoyjump64.exe' -d INSTALL/ventoy
+        unzip -oj build/tools/Windows-boot-tools.zip 'vtoyjump32.exe' 'vtoyjump64.exe' -d INSTALL/ventoy
     - name: Run docker compose up
       if: steps.payload-cache.outputs.cache-hit != 'true'
       run: |
