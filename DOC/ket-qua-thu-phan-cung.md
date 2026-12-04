@@ -2,6 +2,8 @@
 
 # Kết quả thử booPhan trên phần cứng
 
+> **04/12/2026, kết quả mới nhất:** core test 2 đã vào ISO theo báo cáo người dùng trên **iMac16,1, EFI Apple 1.10**. Log xác nhận Normal image-chain, đúng hash EFI mới, bàn giao EFI trong ISO sau khoảng một giây tính từ entry booPhan. Người dùng báo khởi động chậm hơn WIMBOOT; log chưa đo phần tải ISO/WinPE sau bàn giao nên chưa xác định nguyên nhân tốc độ. Không có tự chuyển Normal sang WIMBOOT. [Bằng chứng chi tiết](normal-imac-1.0.0-test.md#kết-quả-máy-thật-04122026--đã-vào-iso-normal-chậm).
+
 Tài liệu ghi nhận kết quả thực tế do người dùng báo lại. Một kết quả thành công chỉ áp dụng cho máy và lượt thử đó; không suy rộng thành hỗ trợ mọi máy cùng hãng hoặc mọi ISO.
 
 ## Kết quả mới nhất ngày 03/12/2026 — Normal test 1

@@ -1,5 +1,19 @@
 # Điều tra Windows Normal trên iMac — nền 1.0.0
 
+## Kết quả máy thật 04/12/2026 — đã vào ISO, Normal chậm
+
+Người dùng báo core test 2 đã vào được ISO trên iMac nhưng tốc độ chậm hơn WIMBOOT, hỏi có tự chuyển chế độ hay không. Báo cáo `Mac-20261204-113638` xác nhận:
+
+- Đúng EFI mới, SHA-256 `8903b6f5554e3191c673282ddb4364d6c02d73c61c4607fb6300eafa15db2d4a`, log `normal_test=2`.
+- Máy boot thực là **iMac16,1**, firmware Apple và UEFI revision đều `0x0001000A` (**EFI 1.10**); MacBook Air trong hardware.txt là máy đọc USB sau đó.
+- ISO Socola 1.029.810.176 byte, `loai_chain=Windows ma_chain=1`, **`che_do_image_chain`**, cài BlockIO và bàn giao `\EFI\BOOT\BOOTX64.EFI` trong ISO. Đây là Normal block-mapped, không phải WIMBOOT/memdisk; config không tự chuyển WIMBOOT khi Normal lỗi.
+- Log bắt đầu 04:30:30, bàn giao EFI trong ISO lúc 04:30:31. Khoảng một giây này chỉ tính từ lúc vào ứng dụng EFI booPhan tới bàn giao, không phải tổng thời gian từ chọn ISO đến WinPE.
+
+Điểm treo trước entry đã qua trong lượt máy thật này, phù hợp hướng sửa phụ thuộc SDK trước main trên EFI 1.10. Không suy rộng thành mọi iMac hoặc khẳng định đã tối ưu tốc độ. Đường Normal vẫn phục vụ đọc BlockIO sau khi StartImage chạy EFI của ISO; vì vậy chưa được quy phần chậm chỉ cho Windows/ISO. Log hiện tại chưa có số byte/lượt đọc, thời gian đọc, retry hoặc tổng thời gian nạp WinPE, nên chưa xác định nút thắt hiệu năng.
+
+Hướng tiếp theo chỉ tập trung hiệu năng đường đọc ISO/USB sau bàn giao; cần số liệu tổng hợp với chi phí thấp, tránh log/flush mỗi lần đọc làm chậm thêm. Không tự chuyển WIMBOOT, không build thêm chỉ để thay nhãn, không làm hình thức. Cập nhật này chỉ phân tích báo cáo và lưu bằng chứng, chưa thay thuật toán I/O.
+
+
 > **04/12/2026:** đã có gói sửa lõi `imac-core-test2-3f46034`. StdErr DebugLib của SDK gọi CreateEventEx trước main không kiểm tra hỗ trợ; bản này bỏ constructor đó riêng cho Normal x64, thêm entry trước constructors và đổi các mốc sang OutputString literal. Build, hash 20 tệp giữ nguyên, FAT/fsck, OVMF Normal synthetic và MSVC/NSIS đều qua. Chưa có kết quả trên iMac thật với gói mới; không coi giả thuyết là nguyên nhân đã xác nhận. [Tải, checksum và hướng dẫn triển khai](huong-dan-trien-khai-imac.md). Chỉ tập trung Normal; hình thức/checklist khác để sau.
 
 > **Kết quả mới nhất, 03/12/2026:** đã nhận ảnh test iMac. Icon Option và hình thức menu booPhan được người dùng duyệt; Normal vẫn treo tại G30 sau LoadImage thành công. ZIP thu log đầu tiên chưa đọc được USB; đã chuẩn bị bộ thu log v2 riêng, chưa sửa/build bộ cài hoặc EFI booPhan. Các yêu cầu logo EXE, giao diện, thông tin theme/menu, link `@phucduckhanh`, hai icon phân vùng tự áp dụng và hộp YES vẫn ở [checklist bản tiếp theo](yeu-cau-ban-tiep-theo.md). Giữ nguyên bố cục đã duyệt và bản 1.0.1.

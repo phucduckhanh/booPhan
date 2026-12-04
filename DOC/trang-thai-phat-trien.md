@@ -54,3 +54,7 @@ Người dùng yêu cầu chỉ giải quyết HP chạy Normal nhưng iMac treo
 Đã push và build release `imac-core-test2-3f46034`, nguồn `3f460344183b4531d429f8ff255fb63bb3cf0e67`. Thay riêng ứng dụng Normal x64: bỏ StdErr debug constructor trước main và thêm entry markers không cấp phát. 20 tệp bảo vệ trong ảnh boot giữ nguyên byte. Bốn ca entry, build GCC48, hai ảnh FAT/fsck, OVMF synthetic Normal và Windows MSVC/NSIS đều qua; EXE đã tải lại và đối chiếu digest GitHub. Hướng dẫn, checksum, bộ thu log v2 và toàn bộ bằng chứng có trên release.
 
 **Chưa xác nhận đã hết treo trên iMac thật.** Việc Root CreateEventEx có phải nguyên nhân trên đúng firmware đó cần kết quả triển khai gói này. Nếu vẫn treo, dùng mốc A00/A10/A11/A20/E01 và log normal_test=2 để khoanh vùng; không quay lại chỉnh giao diện hoặc lặp lại GPT/MBR/USB phụ. Xem [hướng dẫn triển khai](huong-dan-trien-khai-imac.md).
+
+## Kết quả triển khai core test 2 — 04/12/2026
+
+Đã có kết quả máy thật thay cho trạng thái chờ ở trên: người dùng báo vào được ISO trên iMac16,1/EFI 1.10. Báo cáo Mac-20261204-113638 xác nhận đúng EFI core test 2 và Normal image-chain, không tự đổi WIMBOOT. Điểm treo trước entry đã qua ở lượt này; tốc độ chậm hơn WIMBOOT còn chưa đạt, phải tập trung đo I/O sau bàn giao. Log entry → bàn giao khoảng một giây không đo tổng thời gian khởi động ISO/WinPE. Chưa thay I/O hoặc build gói mới chỉ từ suy đoán; hình thức/checklist khác vẫn hoãn.
