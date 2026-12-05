@@ -2268,6 +2268,13 @@ int ventoy_fill_data(grub_uint32_t buflen, char *buffer)
                         fmt3 ? fmt3 : fmtdata + 6);
     #pragma GCC diagnostic pop
 
+    /*
+     * booPhan: do not append the upstream corner label ("<version> <plat>  www.ventoy.net")
+     * to the theme. The booPhan theme already shows the version and the Ventoy credit.
+     * The generated text stays in the buffer but is not counted as part of the theme file.
+     */
+    len = 0;
+
     grub_memset(name, 0, sizeof(name));
     puint[0] = grub_swap_bytes32(0x76746f79);
     puint[2] = grub_swap_bytes32(0x656e7365);

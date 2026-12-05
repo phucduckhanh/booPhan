@@ -2,14 +2,14 @@
 
 ## Tải và triển khai
 
-Bản 1.0.2 hoàn thiện mang Edition **20261205-r2** trong BUILD-INFO và `booPhan-Build.txt` trên EFI. Không chỉ nhìn số 1.0.2 để phân biệt với lượt phát hành đầu. Lần đầu mở bản r2 dùng tiếng Anh; sau đó lựa chọn ngôn ngữ chủ động được lưu lại. Secure Boot Support bỏ chữ “(Auto)”, giữ mặc định OFF và cơ chế nạp đã kiểm tra.
+Bản 1.0.0 mang Edition **20261205-r1** trong BUILD-INFO và `booPhan-Build.txt` trên EFI. Lần đầu mở bộ cài dùng tiếng Anh; sau đó lựa chọn ngôn ngữ chủ động được lưu lại. Secure Boot Support bỏ chữ “(Auto)”, giữ mặc định OFF và cơ chế nạp đã kiểm tra.
 
-Tải **booPhan-1.0.2.zip** tại [bản phát hành 1.0.2](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.2), giải nén ra một thư mục. Gói gồm bộ cài Windows, bộ thu log macOS và hướng dẫn. Có thể tải riêng EXE hoặc ZIP Diagnostics-macOS nếu chỉ cần một phần.
+Tải **booPhan-1.0.0.zip** tại [bản phát hành 1.0.0](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.0), giải nén ra một thư mục. Gói gồm bộ cài Windows, bộ thu log macOS và hướng dẫn. Có thể tải riêng EXE hoặc ZIP Diagnostics-macOS nếu chỉ cần một phần.
 
-- Windows: chạy `booPhan-1.0.2-Windows.exe`. Chọn đúng USB theo model/dung lượng. **Install xóa dữ liệu**; sao lưu trước. Chỉ nhập YES một lần, nhận mọi kiểu hoa/thường, ô nhập bắt đầu trống và có sẵn con trỏ. Update giữ vùng ISO và không chuyển MBR/GPT.
-- Giữ mặc định GPT/NTFS, Secure Boot Support OFF để dùng đường GRUB trực tiếp. **ON** đọc trạng thái firmware: không có/tắt Secure Boot thì đi trực tiếp, bật thật thì dùng chuỗi Secure Boot. Nếu không đọc được trạng thái hoặc kiểm tra chữ ký thất bại, không tự coi là OFF. Máy treo trước khi bộ nạp phụ nhận quyền điều khiển thì chưa thể tự chọn; 1.0.1 từng báo lỗi ON trên iMac. 1.0.2 sửa khởi tạo bộ nạp phụ cho EFI cũ, vẫn cần thử ON trên iMac thật. Cần quay lại OFF chỉ bỏ chọn rồi Update, giữ ISO. Tùy chọn USB không tắt Secure Boot trong firmware; gói tự biên dịch chưa có chữ ký tin cậy cho mọi máy.
+- Windows: chạy `booPhan-1.0.0-Windows.exe`. Chọn đúng USB theo model/dung lượng. **Install xóa dữ liệu**; sao lưu trước. Chỉ nhập YES một lần, nhận mọi kiểu hoa/thường, ô nhập bắt đầu trống và có sẵn con trỏ. Update giữ vùng ISO và không chuyển MBR/GPT.
+- Giữ mặc định GPT/NTFS, Secure Boot Support OFF để dùng đường GRUB trực tiếp. **ON** đọc trạng thái firmware: không có/tắt Secure Boot thì đi trực tiếp, bật thật thì dùng chuỗi Secure Boot. Nếu không đọc được trạng thái hoặc kiểm tra chữ ký thất bại, không tự coi là OFF. Máy treo trước khi bộ nạp phụ nhận quyền điều khiển thì chưa thể tự chọn; Bộ nạp phụ đã được sửa để khởi tạo được trên EFI cũ, vẫn cần thử ON trên iMac thật. Cần quay lại OFF chỉ bỏ chọn rồi Update, giữ ISO. Tùy chọn USB không tắt Secure Boot trong firmware; gói tự biên dịch chưa có chữ ký tin cậy cho mọi máy.
 - Chép `Socola's Boot.ISO` vào thư mục gốc **ファン**; không chép vào EFI booPhan. NTFS có thể chỉ đọc trên macOS: chép ISO bằng Windows hoặc trình điều khiển NTFS đã có quyền ghi.
-- iMac Intel: cắm trực tiếp cổng USB tốt, giữ Option khi khởi động → chọn icon USB/EFI Boot → ISO → **Normal**. HP: chọn USB UEFI trong boot menu.
+- iMac Intel: cắm trực tiếp cổng USB tốt, giữ Option khi khởi động → chọn icon USB **booPhan** → ISO → **Normal**. HP: chọn USB UEFI trong boot menu.
 - Đo thời gian từ lúc chọn Normal đến khi thấy desktop WinPE. Ghi cùng USB/ISO, cổng, model máy, chế độ và thời gian; đối chiếu WIMBOOT chỉ khi cần. Normal không có cơ chế tự chuyển WIMBOOT.
 
 ## Icon và tệp ẩn
@@ -18,7 +18,7 @@ Trên macOS, mở **booPhan-macOS.command** ngay trong thư mục chính của k
 
 Hai phân vùng dùng hai bộ icon khác nhau. Các tệp icon, autorun và metadata được chép tự động, đặt Hidden/System. EFI là ESP không tự cấp ký tự ổ. Vùng ISO vẫn hiện để dùng bình thường. Khi bật xem tệp ẩn/protected files, bạn vẫn có thể thấy tệp hỗ trợ; không cần xóa chúng.
 
-Finder/Explorer có cache và chính sách icon riêng: tháo USB an toàn rồi cắm lại để xem. EFI chỉ hiện icon volume sau khi được chủ động gắn; icon Option là vị trí khác.
+Finder/Explorer có cache và chính sách icon riêng: tháo USB an toàn rồi cắm lại để xem. Trên macOS, `booPhan-macOS.command` áp icon cho cả ファン và EFI booPhan (EFI được gắn tạm rồi tháo ra để vẫn ẩn); icon EFI chỉ thấy khi chủ động gắn phân vùng đó. Icon trong menu Option là vị trí khác.
 
 Nếu ổ **ファン** chưa hiện icon trên macOS/Tuxera, bấm đúp **Diagnostics-macOS/Ap-dung-icon-macOS.command**. Công cụ áp dụng icon bằng API native của macOS qua driver hiện tại, giữ các trường FinderInfo khác và kiểm tra đọc lại. Chỉ nhận volume USB ngoài tên ファン/booPhan có sẵn hai tệp icon; không định dạng hoặc tự gắn EFI. Đây là thao tác ghi metadata riêng, **Thu-log-booPhan.command vẫn chỉ đọc**. Nếu driver NTFS từ chối ghi hoặc icon vẫn chưa hiện, gửi `Reports/Icons-*.txt` cùng báo cáo; chưa coi việc đọc lại metadata là đã nghiệm thu hiển thị Finder trên mọi driver.
 
@@ -26,7 +26,11 @@ Nếu ổ **ファン** chưa hiện icon trên macOS/Tuxera, bấm đúp **Diag
 
 Trong menu booPhan nhấn **F5 → booPhan - USB read-speed test**. Phép thử chỉ đọc 32 MiB trên phân vùng dữ liệu ba lần với cỡ đọc 32/128/512 KiB; không ghi USB và không cần USB phụ. Chụp kết quả trên hai máy, dùng cùng chiếc USB/cùng ISO và cổng tốt. Kết quả chỉ hiện trên màn hình, không tự lưu. Phép thử đo đường đọc firmware trước Windows; không đại diện toàn bộ tốc độ giải nén WIM hay desktop WinPE.
 
-Sau đó chọn cùng ISO → **Normal**, đo thời gian tới desktop và thu log. Log mới ghi CPU/RAM của **máy thực sự boot**, tách khỏi thông số MacBook dùng thu log. Chưa kết luận chip/RAM là nguyên nhân chỉ từ việc iMac chậm; cũng chưa khẳng định 1.0.2 tăng tốc sau handoff. Giữ đường Normal và chính sách đọc đã chạy được ở 1.0.0.
+Sau đó chọn cùng ISO → **Normal**, đo thời gian tới desktop và thu log. Log mới ghi CPU/RAM của **máy thực sự boot**, tách khỏi thông số MacBook dùng thu log. Chưa kết luận chip/RAM là nguyên nhân chỉ từ việc iMac chậm. Giữ đường Normal và chính sách đọc đã chạy được trên iMac.
+
+## Hiện mốc chẩn đoán trên màn hình
+
+Boot bình thường không in các mốc `BP-GRUB 00–03` và `BP-EFI E01–E99`/`B10–B41`. Khi cần khoanh vùng máy bị treo hoặc chậm, nhấn **Ctrl+D** ở menu booPhan để bật chế độ debug rồi chọn ISO → Normal; các mốc hiện lại và chụp màn hình như trước. Mốc `BP-ENTRY A00–A99` cũng chỉ hiện ở chế độ debug; `BP-SHIM` ghi vào `booPhan-SecureBootLog.txt`. `booPhan-BootLog.txt` vẫn được ghi ở cả hai chế độ.
 
 ## Lấy log trên macOS
 

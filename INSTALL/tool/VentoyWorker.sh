@@ -13,7 +13,7 @@ print_usage() {
     echo ''
     echo '  OPTION: (optional)'
     echo '   -r SIZE_MiB preserve some space (MiB) at the bottom of the disk (only for install)'
-    echo '   -s/-S       enable/disable secure boot support (default is enabled)'
+    echo '   -s/-S       enable/disable secure boot support (install default: disabled; update keeps the current setting)'
     echo '   -g          use GPT partition style (default; only for install)'
     echo '   -m          use MBR partition style for older BIOS/CSM devices (only for install)'
     echo '   -L          Nhãn phân vùng dữ liệu (mặc định là ファン)'
@@ -22,7 +22,7 @@ print_usage() {
 }
 
 
-SECUREBOOT="YES"
+SECUREBOOT=""
 VTGPT="YES"
 VTNEW_LABEL='ファン'
 RESERVE_SIZE_MB=0

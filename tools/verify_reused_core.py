@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 root=Path(__file__).resolve().parents[1]
-proof=json.loads((root/'DOC/research/validated-core.json').read_text())
+proof=json.loads((root/'tools/validated-core.json').read_text())
 source=os.environ.get('REUSE_SOURCE','')
 if not re.fullmatch('[0-9a-f]{40}',source) or source!=proof['source']:
     raise SystemExit('Reuse must name the fully validated core source')
@@ -16,7 +16,7 @@ subprocess.run(['git','fetch','--no-tags','origin',source],check=True)
 changed=subprocess.check_output(['git','diff','--name-only',source,'HEAD'],text=True).splitlines()
 allowed_prefix=('.github/','DOC/','tests/','tools/macos-diagnostics/')
 allowed_files={'README.md','CHANGELOG.md','.gitignore','tools/windows-ui-preview.ps1',
-               'tools/package_release.py','tools/package_evidence.py','tools/inspect_windows_icons.py','tools/verify_reused_core.py'}
+               'tools/package_release.py','tools/inspect_windows_icons.py','tools/verify_reused_core.py'}
 bad=[p for p in changed if p not in allowed_files and not p.startswith(allowed_prefix)]
 if bad:raise SystemExit('Compiled inputs changed; run a full build: '+', '.join(bad))
 run=json.loads(subprocess.check_output(['gh','run','view',str(proof['run']),

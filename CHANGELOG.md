@@ -1,16 +1,28 @@
 # Changelog
 
-## 1.0.0 — 2026-12-04
+## 1.0.0 — 2026-12-05 (Edition 20261205-r1)
 
-Bản sản phẩm đầu tiên, hợp nhất nguồn và công cụ kiểm tra từ quá trình thử iMac.
+Bản phát hành đầu tiên của booPhan, dựa trên Ventoy 1.1.19 (commit `ddea24e`, bản mới nhất của Ventoy tại thời điểm phát hành). Các bản thử trước đây chỉ còn trong lịch sử Git.
 
-- Sửa constructor trước entry Normal trên Apple EFI 1.x; giữ Normal image-chain và không tự chuyển WIMBOOT.
-- Đọc ISO theo sector/căn chỉnh native, chia lượt firmware tối đa 128 KiB, truyền lỗi I/O; cache đọc trước 64 KiB riêng Apple EFI 1.x.
-- Hai bộ icon phân vùng Windows/macOS khác nhau, metadata Finder và Hidden/System tự áp dụng; giữ icon tùy chỉnh hợp lệ khi Update.
-- EXE đa kích thước icon; footer/logo/liên hệ và theme thống nhất booPhan, @phucduckhanh, Based on Ventoy (longpanda), GPL v3+.
-- YES một lần, ô trống có focus, nhận mọi kiểu hoa/thường; lưu mặc định/lựa chọn trên Windows.
-- Bộ thu log macOS universal chỉ đọc USB, kiểm tra GPT/FAT/hash/boot log; gói triển khai chung và hướng dẫn.
+Nhận diện và bộ cài:
 
-iMac16,1 đã vào ISO Normal bằng bản sửa entry trước đó nhưng còn chậm. Tốc độ và icon hiển thị thực tế của gói hoàn thiện cần thử lại trên iMac/HP; kết quả giả lập và kiểm tra metadata không thay thế nghiệm thu phần cứng. EFI tự biên dịch chưa có chữ ký tin cậy cho Secure Boot firmware.
+- Tên, logo, theme, footer thống nhất booPhan, @phucduckhanh, Based on Ventoy (longpanda), GPL v3+. Menu không còn dòng "www.ventoy.net" ở góc trái dưới.
+- Mặc định cài mới: GPT, phân vùng dữ liệu NTFS `ファン`, phân vùng EFI FAT16 32 MiB `booPhan` ẩn, **Secure Boot Support OFF** ở mọi bộ cài (Windows, Linux CLI/GTK/Qt/WebUI). Update giữ dữ liệu, bảng phân vùng và thiết lập đang có.
+- Bộ cài Windows một tệp, mặc định tiếng Anh, nhớ lựa chọn ngôn ngữ; hộp YES nhập một lần, nhận mọi kiểu hoa/thường; EXE có icon nhiều kích thước.
+- Secure Boot Support ON tự chọn đường theo trạng thái firmware; không đọc được trạng thái thì dừng, không hạ xuống đường không bảo mật. EFI tự biên dịch chưa có chữ ký tin cậy.
 
-Các bản 1.0.0 thử/1.0.1 trước đây là mốc nghiên cứu, không thuộc chuỗi phiên bản sản phẩm mới. Nguồn, kết luận và kiểm thử được giữ trong lịch sử Git và DOC/research.
+Khởi động:
+
+- Sửa khởi tạo trước entry trên Apple EFI 1.x (iMac16,1 boot được ISO ở chế độ Normal); đọc ISO theo sector, chia lượt tối đa 128 KiB, cache đọc trước 64 KiB riêng Apple EFI 1.x.
+- Màn hình boot sạch: không in mốc chẩn đoán `BP-*`, xoá chữ APFS do firmware Apple in ra. Nhấn **Ctrl+D** ở menu để bật lại chế độ debug. `booPhan-BootLog.txt` và `booPhan-SecureBootLog.txt` (tự xoay vòng khi đầy 64 KiB) luôn được ghi.
+- Mac Startup Manager hiện tên **booPhan** thay cho "EFI Boot".
+- F5 có phép đo tốc độ đọc USB; F6 có menu dùng ngay khi chưa cấu hình menu riêng; phím F1–F6 đã rà bằng QEMU.
+- Theo Ventoy 1.1.19: hỗ trợ NixOS systemd initrd, sửa Plugson conf-replace, ZSTD 1.6.0 dựng từ nguồn, helper ARM64 đúng kiến trúc.
+
+Icon và macOS:
+
+- Hai bộ icon riêng cho `ファン` và EFI `booPhan` trên Windows và macOS; tệp hỗ trợ tự ẩn; Update giữ icon tùy chỉnh hợp lệ.
+- `booPhan-macOS.command` áp icon cho cả hai phân vùng bằng API của macOS (kể cả NTFS qua Tuxera; EFI được gắn tạm rồi tháo ra để vẫn ẩn).
+- Bộ thu log macOS universal, chỉ đọc USB, kiểm tra GPT/FAT/hash/boot log và ghi CPU/RAM của máy boot.
+
+Đã thử trên HP Pro SFF 400 G9 và iMac16,1 (Normal). Không suy rộng sang mọi ISO, firmware, máy bật Secure Boot, Mac có T2 hoặc Apple silicon.

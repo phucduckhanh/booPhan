@@ -697,6 +697,19 @@ STATIC VOID BooPhanRouteLog(EFI_HANDLE ImageHandle, CONST CHAR16 *Marker, EFI_ST
     {
         Status = File->SetPosition(File, MAX_UINT64);
         if (!EFI_ERROR(Status)) Status = File->GetPosition(File, &Position);
+        /* Start a fresh log instead of going silent once it is full (or damaged). */
+        if (!EFI_ERROR(Status) && (Position + sizeof(Line) + sizeof(Bom) > 65536 || (Position & 1) != 0))
+        {
+            File->Delete(File); /* Delete also closes the handle. */
+            File = NULL;
+            Position = 0;
+            Status = Root->Open(Root, &File, L"\\booPhan-SecureBootLog.txt",
+                               EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE | EFI_FILE_MODE_CREATE, 0);
+            if (EFI_ERROR(Status)) File = NULL;
+        }
+    }
+    if (File != NULL)
+    {
         if (!EFI_ERROR(Status) && Position < 65536 && (Position & 1) == 0)
         {
             if (Position == 0) { Bytes = sizeof(Bom); File->Write(File, &Bytes, &Bom); }

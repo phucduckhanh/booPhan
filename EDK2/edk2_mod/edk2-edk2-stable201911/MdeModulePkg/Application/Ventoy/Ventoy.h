@@ -227,6 +227,9 @@ typedef struct vtoy_block_data
 }vtoy_block_data;
 
 
+/* booPhan BP-EFI phase markers: shown only in debug mode (Ctrl+D in the GRUB menu). */
+#define bp_trace(...) do { if (gDebugPrint) Print(__VA_ARGS__); } while (0)
+
 #define debug(expr, ...) if (gDebugPrint) VtoyDebug("[VTOY] "expr"\r\n", ##__VA_ARGS__)
 #define trace(expr, ...) VtoyDebug("[VTOY] "expr"\r\n", ##__VA_ARGS__)
 #define sleep(sec) gBS->Stall(1000000 * (sec))

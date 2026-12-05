@@ -1610,8 +1610,35 @@ EFI_STATUS EFIAPI ventoy_boot(IN EFI_HANDLE ImageHandle)
 /* Literal phase output avoids UefiLib Print() pool allocation during startup. */
 STATIC VOID ventoy_phase(CONST CHAR16 *Text)
 {
-    if (gST != NULL && gST->ConOut != NULL && gST->ConOut->OutputString != NULL)
+    if (gDebugPrint && gST != NULL && gST->ConOut != NULL && gST->ConOut->OutputString != NULL)
         gST->ConOut->OutputString(gST->ConOut, (CHAR16 *)Text);
+}
+
+/* Debug mode must be known before the first phase marker, which runs before
+   ventoy_parse_cmdline(). Scan the raw load options without allocating. */
+STATIC VOID ventoy_detect_debug_early(IN EFI_HANDLE ImageHandle)
+{
+    EFI_LOADED_IMAGE_PROTOCOL *Image = NULL;
+    CONST CHAR16 *Options;
+    CONST CHAR16 Key[] = L"debug";
+    UINTN Count, Index, Pos;
+
+    if (gBS == NULL ||
+        EFI_ERROR(gBS->HandleProtocol(ImageHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&Image)) ||
+        Image == NULL || Image->LoadOptions == NULL)
+        return;
+    Options = (CONST CHAR16 *)Image->LoadOptions;
+    Count = Image->LoadOptionsSize / sizeof(CHAR16);
+    for (Index = 0; Index + 5 <= Count; Index++)
+    {
+        for (Pos = 0; Pos < 5 && Options[Index + Pos] == Key[Pos]; Pos++)
+            ;
+        if (Pos == 5)
+        {
+            gDebugPrint = TRUE;
+            return;
+        }
+    }
 }
 
 EFI_STATUS EFIAPI VentoyEfiMain
@@ -1640,7 +1667,14 @@ EFI_STATUS EFIAPI VentoyEfiMain
 #endif
 
     /* Visible markers precede filesystem logging: a failed logger must not
-       hide whether firmware actually entered this application. Test build. */
+       hide whether firmware actually entered this application. */
+    ventoy_detect_debug_early(ImageHandle);
+    if (!gDebugPrint && gST->ConOut != NULL)
+    {
+        /* Apple firmware prints its APFS driver log while loading this image.
+           Clear it so a normal boot does not show firmware text. */
+        gST->ConOut->ClearScreen(gST->ConOut);
+    }
     ventoy_phase(L"BP-EFI E01 application entry\r\n");
     ventoy_phase(L"BP-EFI E02 initial boot log begin\r\n");
     ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=2 boophan_version=" BOOPHAN_RELEASE_VERSION L" normal_core=2", EFI_SUCCESS);
@@ -1685,7 +1719,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
     ventoy_write_boot_log(ImageHandle, L"phan_tich_tham_so_chain_bat_dau", EFI_SUCCESS);
     ventoy_phase(L"BP-EFI E06 parse ISO chain begin\r\n");
     Status = ventoy_parse_cmdline(ImageHandle);
-    Print(L"BP-EFI E07 parse ISO chain returned: %r\r\n", Status);
+    bp_trace(L"BP-EFI E07 parse ISO chain returned: %r\r\n", Status);
     ventoy_write_boot_log(ImageHandle, L"phan_tich_tham_so_chain_ket_thuc", Status);
     if (EFI_ERROR(Status))
     {
@@ -1772,7 +1806,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
         ventoy_write_boot_log(ImageHandle, L"tim_dia_iso_bat_dau", EFI_SUCCESS);
         ventoy_phase(L"BP-EFI E08 find physical USB begin\r\n");
         Status = ventoy_find_iso_disk(ImageHandle);
-        Print(L"BP-EFI E09 find physical USB returned: %r\r\n", Status);
+        bp_trace(L"BP-EFI E09 find physical USB returned: %r\r\n", Status);
         ventoy_write_boot_log(ImageHandle, L"tim_dia_iso_ket_thuc", Status);
         if (!EFI_ERROR(Status))
         {
@@ -1786,7 +1820,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
 
             ventoy_phase(L"BP-EFI E10 connect ISO BlockIO begin\r\n");
             Status = ventoy_install_blockio(ImageHandle, g_chain->virt_img_size_in_bytes);
-            Print(L"BP-EFI E11 connect ISO BlockIO returned: %r\r\n", Status);
+            bp_trace(L"BP-EFI E11 connect ISO BlockIO returned: %r\r\n", Status);
             ventoy_write_boot_log(ImageHandle, L"iso_cai_dat_block_io", Status);
 
             ventoy_debug_pause();
@@ -1795,7 +1829,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
             {
                 ventoy_phase(L"BP-EFI E12 launch ISO EFI begin\r\n");
                 Status = ventoy_boot(ImageHandle);
-                Print(L"BP-EFI E13 ISO EFI returned: %r\r\n", Status);
+                bp_trace(L"BP-EFI E13 ISO EFI returned: %r\r\n", Status);
             }
         }
 
@@ -1813,7 +1847,12 @@ EFI_STATUS EFIAPI VentoyEfiMain
     }
 
     ventoy_write_boot_log(ImageHandle, L"ung_dung_efi_ket_thuc", Status);
-    Print(L"BP-EFI E99 application return: %r\r\n", Status);
+    bp_trace(L"BP-EFI E99 application return: %r\r\n", Status);
+    if (EFI_ERROR(Status) && !gDebugPrint && !(gDotEfiBoot && EFI_NOT_FOUND == Status))
+    {
+        /* Users still see why the ISO did not start; press Ctrl+D for full traces. */
+        Print(L"booPhan: ISO boot failed (%r). Ctrl+D in the menu enables debug details.\r\n", Status);
+    }
     ventoy_clear_input();
     /* Keep the final diagnostic visible when returning to GRUB. */
 
