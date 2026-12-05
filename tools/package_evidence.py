@@ -27,7 +27,7 @@ def package(source, output, rejected=None):
         raise ValueError('Runtime EFI log version differs from VERSION')
     if not (source/'RESULT.txt').read_text().startswith('PASS:'):
         raise ValueError('Normal smoke result did not pass')
-    allowed={'.txt','.log','.json','.png','.md'}
+    allowed={'.txt','.log','.json','.png','.bmp','.md'}
     files={}
     def gather(folder,prefix):
         for path in sorted(folder.iterdir()):

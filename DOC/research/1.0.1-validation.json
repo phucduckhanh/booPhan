@@ -519,5 +519,15 @@
     "source": "2fbed5a0d7cfec6035c52dc11f9df65f84dbc0c6",
     "ci": "success",
     "manual_check": "rejected hardcoded 1.0.0 EFI log identity; never published"
+  },
+  "restored_windows_preview": {
+    "run": 47469762533,
+    "source": "9974919be3552be1094aea9dcf46c182c1dc9417",
+    "conclusion": "success",
+    "compiled_artifacts_source": "213fcf2461c76954ae8e9299b2604e9aecd4bf16",
+    "png_size": [
+      454,
+      403
+    ]
   }
 }
