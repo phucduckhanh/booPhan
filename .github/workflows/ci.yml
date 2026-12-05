@@ -238,6 +238,8 @@ jobs:
         if (-not (Test-Path (Join-Path $iconStage 'VolumeRoot\.VolumeIcon.icns'))) { throw 'Missing reference data-volume icon' }
         @("booPhan $version", "Edition: $((Get-Content BUILD_EDITION -Raw).Trim())", "Upstream: Ventoy 1.1.19 ddea24e438671d4ce84e2223ae050ad9f5e0766c", "Source: $source", "Compiled core source: ${{ inputs.reuse_boot_source || github.sha }}", "Workflow: $env:GITHUB_RUN_ID", "Normal: EFI 1.x entry fix; native-sector I/O; bounded Apple EFI 1.x read-ahead; no WIMBOOT fallback", "Secure Boot: custom EFI binaries are unsigned in this CI build; firmware verification requires a trusted signature") | Set-Content (Join-Path $root.FullName 'BUILD-INFO.txt')
         Copy-Item COPYING (Join-Path $root.FullName 'COPYING')
+        Copy-Item License (Join-Path $root.FullName 'Licenses') -Recurse -Force
+        Copy-Item DOC/legal/ZSTD-1.6.0-LICENSE.txt (Join-Path $root.FullName 'Licenses/ZSTD-1.6.0-LICENSE.txt')
         & ./tools/windows-ui-preview.ps1 -Stage $root.FullName -Output build/preview
         $env:BOOPHAN_STAGE = $root.FullName
         $env:BOOPHAN_ICON = (Resolve-Path ICON\VolumeRoot\booPhan.ico).Path

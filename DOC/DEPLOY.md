@@ -2,7 +2,7 @@
 
 ## Tải và triển khai
 
-Bản 1.0.2 hoàn thiện mang Edition **20261205-r2** trong BUILD-INFO và `booPhan-Build.txt` trên EFI. Không chỉ nhìn số 1.0.2 để phân biệt với lượt phát hành đầu. Giao diện Windows mặc định tiếng Anh; lựa chọn ngôn ngữ do người dùng chủ động chọn được lưu lại. Secure Boot Support bỏ chữ “(Auto)”, giữ mặc định OFF và cơ chế nạp đã kiểm tra.
+Bản 1.0.2 hoàn thiện mang Edition **20261205-r2** trong BUILD-INFO và `booPhan-Build.txt` trên EFI. Không chỉ nhìn số 1.0.2 để phân biệt với lượt phát hành đầu. Lần đầu mở bản r2 dùng tiếng Anh; sau đó lựa chọn ngôn ngữ chủ động được lưu lại. Secure Boot Support bỏ chữ “(Auto)”, giữ mặc định OFF và cơ chế nạp đã kiểm tra.
 
 Tải **booPhan-1.0.2.zip** tại [bản phát hành 1.0.2](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.2), giải nén ra một thư mục. Gói gồm bộ cài Windows, bộ thu log macOS và hướng dẫn. Có thể tải riêng EXE hoặc ZIP Diagnostics-macOS nếu chỉ cần một phần.
 
@@ -20,7 +20,7 @@ Hai phân vùng dùng hai bộ icon khác nhau. Các tệp icon, autorun và met
 
 Finder/Explorer có cache và chính sách icon riêng: tháo USB an toàn rồi cắm lại để xem. EFI chỉ hiện icon volume sau khi được chủ động gắn; icon Option là vị trí khác.
 
-Nếu ổ **ファン** chưa hiện icon trên macOS/Tuxera, bấm đúp **Diagnostics-macOS/Ap-dung-icon-macOS.command**. Công cụ kích hoạt cờ icon bằng API của macOS, giữ các trường FinderInfo khác và kiểm tra đọc lại. Chỉ nhận volume USB ngoài tên ファン/booPhan có sẵn hai tệp icon; không định dạng hoặc tự gắn EFI. Đây là thao tác ghi metadata riêng, **Thu-log-booPhan.command vẫn chỉ đọc**. Nếu driver NTFS từ chối ghi hoặc icon vẫn chưa hiện, gửi `Reports/Icons-*.txt` cùng báo cáo; chưa coi việc đọc lại metadata là đã nghiệm thu hiển thị Finder trên mọi driver.
+Nếu ổ **ファン** chưa hiện icon trên macOS/Tuxera, bấm đúp **Diagnostics-macOS/Ap-dung-icon-macOS.command**. Công cụ áp dụng icon bằng API native của macOS qua driver hiện tại, giữ các trường FinderInfo khác và kiểm tra đọc lại. Chỉ nhận volume USB ngoài tên ファン/booPhan có sẵn hai tệp icon; không định dạng hoặc tự gắn EFI. Đây là thao tác ghi metadata riêng, **Thu-log-booPhan.command vẫn chỉ đọc**. Nếu driver NTFS từ chối ghi hoặc icon vẫn chưa hiện, gửi `Reports/Icons-*.txt` cùng báo cáo; chưa coi việc đọc lại metadata là đã nghiệm thu hiển thị Finder trên mọi driver.
 
 ## Đối chiếu tốc độ iMac và HP
 
