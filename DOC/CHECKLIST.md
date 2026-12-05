@@ -5,11 +5,13 @@
 - [x] F6 có menu mặc định, giữ ưu tiên cấu hình riêng; rà F1–F6 và tham chiếu menu con.
 - [x] Sửa hiển thị phần cứng và điều kiện firmware setup; phép đo tốc độ giữ helpers console.
 - [x] Collector full/filtered fallback, thử lại, xác minh identity và phân biệt USB-visible-no-block-disk; tiếp tục chỉ đọc.
-- [ ] Full compile, native Windows, FAT/Normal OFF, menu/ON Auto QEMU, macOS, checksum/UI/đóng gói.
+- [x] Full compile, native Windows, FAT/Normal OFF, menu/ON Auto QEMU, macOS, checksum/UI/đóng gói: run 47484603036 qua đủ bảy job, source 081874ff. Đã tải lại kiểm CRC/SHA/quyền chạy, đối chiếu EXE trong kit, bảy frame icon trên cả hai PE và ảnh giao diện. Bộ bằng chứng tải lại khớp cả 98 tệp trong manifest.
 - [ ] Nghiệm thu ON/OFF trên iMac và HP thật; không hứa tự cứu khi treo trước bộ nạp phụ hoặc vượt kiểm tra chữ ký firmware.
 - [ ] Tốc độ Normal sau Windows handoff và Finder/Tuxera vẫn cần đo/quan sát trên máy thật.
 
 [Nghiên cứu 1.0.2](research/1.0.2-follow-up.md). Các yêu cầu icon/ẩn tệp/YES/theme/liên hệ và bằng chứng 1.0.1 bên dưới tiếp tục là mốc đối chiếu.
+
+[Danh mục xác minh 1.0.2](research/1.0.2-validation.json). Bộ test, nghiên cứu, log/ảnh CI và các lượt kiểm tra chưa đạt được giữ trên GitHub; không đưa ISO, ảnh cá nhân hoặc báo cáo phần cứng gốc của người dùng vào bản phát hành.
 
 ---
 
