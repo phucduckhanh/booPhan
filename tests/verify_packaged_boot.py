@@ -91,6 +91,10 @@ int use_direct_efi(unsigned char *image) {
         for name in ("booPhan.ico", "booPhan.png", ".VolumeIcon.icns", "autorun.inf"):
             if read("/"+name) != (ROOT/"ICON/BootVolumeRoot"/name).read_bytes():
                 raise ValueError("Boot-volume asset mismatch: "+name)
+        # Apple Startup Manager shows this label instead of "EFI Boot".
+        for name in (".disk_label", ".disk_label_2x", ".contentDetails"):
+            if read("/EFI/BOOT/"+name) != (ROOT/"INSTALL/EFI/BOOT"/name).read_bytes():
+                raise ValueError("Startup Manager label mismatch: "+name)
         if read("/._.") != (ROOT/"ICON/BootVolumeRoot/FinderInfo.appledouble").read_bytes():
             raise ValueError("Missing root Finder custom-icon metadata")
         import sys

@@ -1669,6 +1669,12 @@ EFI_STATUS EFIAPI VentoyEfiMain
     /* Visible markers precede filesystem logging: a failed logger must not
        hide whether firmware actually entered this application. */
     ventoy_detect_debug_early(ImageHandle);
+    if (!gDebugPrint && gST->ConOut != NULL)
+    {
+        /* Apple firmware prints its APFS driver log while loading this image.
+           Clear it so a normal boot does not show firmware text. */
+        gST->ConOut->ClearScreen(gST->ConOut);
+    }
     ventoy_phase(L"BP-EFI E01 application entry\r\n");
     ventoy_phase(L"BP-EFI E02 initial boot log begin\r\n");
     ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=2 boophan_version=" BOOPHAN_RELEASE_VERSION L" normal_core=2", EFI_SUCCESS);

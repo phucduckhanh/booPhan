@@ -10,6 +10,9 @@ Bản chuẩn thay cho 1.0.2 r2. Giữ toàn bộ nội dung r2 và bổ sung:
 - Secure Boot Support mặc định OFF ở mọi bộ cài: Windows không còn hiện dấu tick và biểu tượng khóa khi chọn USB mới; bộ cài Linux (CLI, GTK, Qt, WebUI) trước đây mặc định ON nay đổi sang OFF. Update vẫn giữ thiết lập đang có trên USB.
 - `booPhan-macOS.command` áp dụng icon cho cả phân vùng EFI booPhan đang ẩn: gắn tạm (nobrowse), dùng bộ icon riêng của EFI, rồi tháo ra để phân vùng vẫn ẩn. Đã kiểm tra trên FAT16 thật của macOS 15: cờ icon còn sau khi gắn lại.
 - Logo trong cửa sổ bộ cài Windows dời lên để khoảng trống xuống mép dưới bằng khoảng trống sang mép phải.
+- Mac: Startup Manager (giữ Option khi bật máy) hiện tên `booPhan` thay cho `EFI Boot` (nhãn `.disk_label` tạo bằng `bless --label` của macOS, đặt cạnh `BOOTX64.EFI`).
+- Mac: xoá các dòng chữ APFS của firmware Apple còn sót trên nền đen khi chạy ISO; các dòng `BP-ENTRY`/`BP-SHIM` lúc vào EFI chỉ hiện ở chế độ debug (Ctrl+D). Bỏ nhãn thử "core test 2".
+- Menu GRUB không còn dòng chữ xanh "phiên bản UEFI www.ventoy.net" ở góc trái dưới (tên và ghi công Ventoy vẫn có ở đầu menu).
 - Thêm `tests/test_release_hygiene.py` để chặn lệch phiên bản và mã chẩn đoán lọt vào bản phát hành.
 - Dọn repo: bỏ hồ sơ nghiên cứu, bằng chứng thử và tài liệu lịch sử trong `DOC/research`, `DOC/CHECKLIST.md`, `DOC/RESEARCH.md`, `tools/package_evidence.py` (vẫn còn trong lịch sử Git).
 

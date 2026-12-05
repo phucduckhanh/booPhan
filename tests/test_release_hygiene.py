@@ -46,6 +46,25 @@ class ReleaseHygiene(unittest.TestCase):
         self.assertNotIn('Test build.', ventoy)
 
 
+    def test_menu_has_no_upstream_corner_label_and_cli_clears_firmware_text(self):
+        src = (ROOT / "GRUB2/MOD_SRC/grub-2.04/grub-core/ventoy/ventoy_cmd.c").read_text()
+        body = src.split("int ventoy_fill_data(", 1)[1].split("\n}\n", 1)[0]
+        self.assertRegex(body, r"(?s)#pragma GCC diagnostic pop\s*(/\*.*?\*/\s*)?len = 0;")
+        cfg = (ROOT / "INSTALL/grub/grub.cfg").read_text()
+        cli = cfg.split("function ventoy_cli_console {", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("clear", cli)
+        self.assertIn("vtdebug_flag", cli)
+
+    def test_startup_manager_label_is_booPhan(self):
+        boot = ROOT / "INSTALL/EFI/BOOT"
+        self.assertEqual((boot / ".contentDetails").read_bytes(), b"booPhan")
+        for name, scale in ((".disk_label", 1), (".disk_label_2x", 2)):
+            data = (boot / name).read_bytes()
+            width, height = int.from_bytes(data[1:3], "big"), int.from_bytes(data[3:5], "big")
+            self.assertEqual(data[0], 1)
+            self.assertEqual(height, 12 * scale)
+            self.assertEqual(len(data), 5 + width * height)
+
     def test_secure_boot_support_defaults_off_in_every_installer(self):
         win = (ROOT / 'Ventoy2Disk/Ventoy2Disk/WinDialog.c').read_bytes().decode('utf-16')
         self.assertIn('BOOL g_SecureBoot = FALSE;', win)

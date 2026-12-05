@@ -16,3 +16,6 @@
 
 [LibraryClasses]
   UefiBootServicesTableLib
+
+[Protocols]
+  gEfiLoadedImageProtocolGuid
