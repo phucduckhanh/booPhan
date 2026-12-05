@@ -15,6 +15,10 @@ on:
         description: Optional Normal test draft release tag for isolated QEMU smoke
         required: false
         default: ''
+      menu_auto:
+        description: Also preflight menu navigation and ON auto-route on the existing payload
+        type: boolean
+        default: false
 
 jobs:
   menu-config-syntax:
@@ -97,14 +101,24 @@ jobs:
         run: gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
       - name: Boot Normal through synthetic ISO in OVMF
         run: /usr/bin/python3 tests/uefi_normal_smoke.py --payload "build/payload/booPhan-$(cat VERSION)-windows.zip" --work build/normal-smoke
+      - name: Preflight full menu navigation and ON route without recompiling
+        if: inputs.menu_auto == true
+        run: |
+          sha256sum build/payload/*.zip
+          /usr/bin/python3 tests/uefi_normal_smoke.py --payload "build/payload/booPhan-$(cat VERSION)-windows.zip" --work build/menu-smoke --menu-checks
+          /usr/bin/python3 tests/uefi_normal_smoke.py --payload "build/payload/booPhan-$(cat VERSION)-windows.zip" --work build/auto-smoke --secure-support
       - name: Save evidence without Actions artifact storage
         if: always()
         run: |
-          if test -d build/normal-smoke; then
-            find build/normal-smoke -maxdepth 1 -type f \( -name '*.png' -o -name '*.txt' -o -name '*.log' \) -print0 | while IFS= read -r -d '' file; do
-              gh release upload "$TEST_TAG" "$file" --clobber
-            done
-          fi
+          mkdir -p build/probe-evidence
+          for variant in normal menu auto; do
+            if test -d "build/$variant-smoke"; then
+              find "build/$variant-smoke" -maxdepth 1 -type f -size +0c \( -name '*.png' -o -name '*.txt' -o -name '*.log' \) -print0 | while IFS= read -r -d '' file; do
+                cp "$file" "build/probe-evidence/probe-${GITHUB_SHA:0:8}-$variant-$(basename "$file")"
+              done
+            fi
+          done
+          if test -n "$(ls -A build/probe-evidence)"; then gh release upload "$TEST_TAG" build/probe-evidence/* --clobber; fi
 
   windows-preview:
     if: github.event_name == 'workflow_dispatch' && inputs.windows_preview == true

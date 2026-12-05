@@ -171,8 +171,12 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
                 press(key);wait_text(expected,offset);snapshot('menu-'+key)
                 results.append(key+': opened and returned');press('esc')
             offset=serial_path.stat().st_size
-            press('f3');wait_text('Test',offset);snapshot('menu-f3');press('f3')
-            results.append('f3: tree/list toggled')
+            press('f3');wait_text('Test',offset);snapshot('menu-f3')
+            # The nested tree context intentionally ignores another F3.
+            # Use its real Return to ListView entry before other hotkeys.
+            offset=serial_path.stat().st_size
+            press('home');press('ret');wait_text('normal-probe.iso',offset)
+            results.append('f3: tree opened; Return to ListView restored the list')
             offset=serial_path.stat().st_size
             press('f1');wait_text('F6',offset);snapshot('menu-f1');press('esc')
             results.append('f1: help opened and returned')
@@ -209,9 +213,10 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
         try:proc.wait(timeout=5)
         except subprocess.TimeoutExpired:proc.kill();proc.wait()
         output.close()
-    from PIL import Image
-    for ppm in work.glob('*.ppm'):
-        with Image.open(ppm) as im: im.save(ppm.with_suffix('.png'))
+        # Preserve failure screenshots too; an exception skips code below finally.
+        from PIL import Image
+        for ppm in work.glob('*.ppm'):
+            with Image.open(ppm) as im: im.save(ppm.with_suffix('.png'))
     # Read only after VM exit, never mount an image or access a host disk.
     subprocess.run(['mcopy','-i',str(disk)+f'@@{esp_first*512}',
                     '::/booPhan-BootLog.txt',str(work/'boot-log-utf16.txt')],check=False)
