@@ -75,10 +75,9 @@ sh build_aarch64.sh  >> $LOG 2>&1
 
 cd $VTOY_PATH/INSTALL
 
-if [ "$1" = "CI" ]; then
-    Ver=$(cat "$VTOY_PATH/VERSION")
-    sed "s/VENTOY_VERSION=.*/VENTOY_VERSION=\"$Ver\"/"  -i ./grub/grub.cfg
-fi
+# VERSION is the single source of truth for every build, not only CI.
+Ver=$(cat "$VTOY_PATH/VERSION")
+sed "s/VENTOY_VERSION=.*/VENTOY_VERSION=\"$Ver\"/"  -i ./grub/grub.cfg
 
 cilog "packing ventoy-$Ver ..."
 sh ventoy_pack.sh $1 >> $LOG 2>&1 || exit 1

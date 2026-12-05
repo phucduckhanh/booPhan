@@ -1,5 +1,30 @@
 # Changelog
 
+## Chưa phát hành
+
+- Ẩn các dòng chẩn đoán `BP-GRUB 00–03` và `BP-EFI E/B` khi boot bình thường; bật lại bằng chế độ debug (Ctrl+D ở menu). Khi ISO không khởi động được vẫn hiện một dòng lỗi ngắn.
+- Bỏ biến thử `BOOPHAN_TEST_BUILD` và chuỗi phiên bản ghi cứng trong `grub.cfg`; mọi bản build (không chỉ CI) lấy phiên bản từ `VERSION`.
+- `booPhan-SecureBootLog.txt` tạo log mới khi đầy 64 KiB thay vì ngừng ghi.
+- Thêm `tests/test_release_hygiene.py` để chặn lệch phiên bản và mã chẩn đoán lọt vào bản phát hành.
+
+## 1.0.2 — 2026-12-05
+
+Bản hoàn thiện 20261205-r2. [Chi tiết](DOC/research/1.0.2-refresh.md) · [Nghiên cứu và giới hạn](DOC/research/1.0.2-follow-up.md).
+
+- F6 có menu dùng ngay khi chưa cấu hình menu riêng; rà lại phím F1–F6 bằng QEMU; ẩn firmware setup khi không hỗ trợ.
+- Secure Boot Support ON tự chọn đường theo trạng thái firmware; OFF giữ đường GRUB trực tiếp. Không đọc được trạng thái thì dừng, không hạ xuống đường không bảo mật.
+- Đối chiếu Ventoy 1.1.19: NixOS systemd initrd, sửa Plugson conf-replace, ZSTD 1.6.0 dựng từ nguồn, helper ARM64 đúng kiến trúc.
+- Sửa tên ổ ファン bị lỗi font trong Explorer (bỏ `label=` UTF-8 khỏi autorun); icon macOS áp dụng bằng API NSWorkspace.
+- Bộ cài mặc định tiếng Anh, logo 72 px bên phải; đóng gói giấy phép các thành phần.
+
+## 1.0.1 — 2026-12-05
+
+[Chi tiết](DOC/research/1.0.1-follow-up.md).
+
+- Sửa hộp nhập YES: nút OK không bật lại sau khi gõ (thiếu xử lý `EN_CHANGE`).
+- Tiêu đề bộ cài và log EFI lấy phiên bản từ `VERSION`; boot log ghi thêm CPU và RAM của máy boot (không ghi serial).
+- Công cụ `Ap-dung-icon-macOS.command` bật icon tùy chỉnh trên volume NTFS qua xattr.
+
 ## 1.0.0 — 2026-12-04
 
 Bản sản phẩm đầu tiên, hợp nhất nguồn và công cụ kiểm tra từ quá trình thử iMac.

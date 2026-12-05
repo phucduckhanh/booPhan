@@ -35,6 +35,6 @@ USB không hiện ở một iMac trước đây đã được xác định do c�
 
 GPL-3.0-or-later; giữ thông báo của Ventoy/longpanda và giấy phép các thành phần đi kèm. Thư viện entry EDK2 dùng BSD-2-Clause-Patent. Nguồn của từng bộ cài được nhận diện bằng commit trong `BUILD-INFO.txt` và SHA-256 ở trang phát hành.
 
-## Thay đổi 1.0.2
+## Thay đổi
 
-F6 có menu dùng ngay khi chưa cấu hình menu riêng. Rà lại tham chiếu và phím F1–F6, kiểm tra thực bằng ảnh tổng hợp trong QEMU; ẩn firmware setup khi không hỗ trợ. Secure Boot Support ON tự chọn đường theo trạng thái firmware sau khi bộ nạp phụ chạy; OFF giữ đường trực tiếp. Sửa khởi tạo EFI cũ cho bộ nạp phụ, chặn suy luận OFF khi trạng thái lỗi và thêm dấu vết riêng. Bộ thu log đối chiếu danh sách đầy đủ/thử lại khi danh sách USB lọc rỗng. [Nghiên cứu và giới hạn 1.0.2](DOC/research/1.0.2-follow-up.md).
+Xem [CHANGELOG.md](CHANGELOG.md).

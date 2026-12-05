@@ -28,6 +28,10 @@ Trong menu booPhan nhấn **F5 → booPhan - USB read-speed test**. Phép thử 
 
 Sau đó chọn cùng ISO → **Normal**, đo thời gian tới desktop và thu log. Log mới ghi CPU/RAM của **máy thực sự boot**, tách khỏi thông số MacBook dùng thu log. Chưa kết luận chip/RAM là nguyên nhân chỉ từ việc iMac chậm; cũng chưa khẳng định 1.0.2 tăng tốc sau handoff. Giữ đường Normal và chính sách đọc đã chạy được ở 1.0.0.
 
+## Hiện mốc chẩn đoán trên màn hình
+
+Từ sau 1.0.2, boot bình thường không in các mốc `BP-GRUB 00–03` và `BP-EFI E01–E99`/`B10–B41`. Khi cần khoanh vùng máy bị treo hoặc chậm, nhấn **Ctrl+D** ở menu booPhan để bật chế độ debug rồi chọn ISO → Normal; các mốc hiện lại và chụp màn hình như trước. Mốc `BP-ENTRY A00–A99` và `BP-SHIM` không đổi. `booPhan-BootLog.txt` vẫn được ghi ở cả hai chế độ.
+
 ## Lấy log trên macOS
 
 **Thu log trước khi Update hoặc đổi ON/OFF**, vì Update có thể thay các log đang nằm trong EFI. Sau khi máy treo, trở lại macOS rồi chạy bộ thu; không cần tạo USB phụ.
