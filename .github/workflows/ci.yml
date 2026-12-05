@@ -34,7 +34,11 @@ jobs:
         tag="${REQUESTED_RELEASE:-v$(cat VERSION)}"
         [[ "$tag" =~ ^[A-Za-z0-9._/-]+$ ]]
         test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
-        test "$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+        # The draft may target a commit SHA or a branch (the web UI offers branches);
+        # either way it must resolve to exactly the commit being built.
+        target="$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)"
+        test -n "$target"
+        test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$target" --jq .sha)" = "$GITHUB_SHA"
         echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   windows-boot-tools:
@@ -50,7 +54,9 @@ jobs:
       run: |
         $version=(Get-Content VERSION -Raw).Trim()
         $target=gh release view $env:TEST_TAG --json targetCommitish --jq .targetCommitish
-        if ($LASTEXITCODE -ne 0 -or $target -ne $env:GITHUB_SHA) { throw 'Prepare a draft release targeting this exact source commit' }
+        if ($LASTEXITCODE -ne 0 -or -not $target) { throw 'Prepare a draft release targeting this exact source commit' }
+        $resolved=gh api "repos/$env:GITHUB_REPOSITORY/commits/$target" --jq .sha
+        if ($LASTEXITCODE -ne 0 -or $resolved -ne $env:GITHUB_SHA) { throw 'Prepare a draft release targeting this exact source commit' }
     - name: Verify unchanged validated native inputs
       if: inputs.reuse_boot_source != ''
       shell: pwsh
@@ -113,7 +119,9 @@ jobs:
         TEST_TAG: ${{ steps.build-id.outputs.release_tag }}
       run: |
         gh release view "$TEST_TAG" --json tagName,isDraft,targetCommitish
-        test "$(gh release view "$TEST_TAG" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+        target="$(gh release view "$TEST_TAG" --json targetCommitish --jq .targetCommitish)"
+        test -n "$target"
+        test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$target" --jq .sha)" = "$GITHUB_SHA"
     - name: Restore this exact commit's boot payload
       id: payload-cache
       uses: actions/cache/restore@v4
