@@ -160,10 +160,6 @@ if [ "$mbr_head" != "eb6390" ] || [ "$mbr_msg" != "VT" ]; then
     exit 1
 fi
 
-# Validate every shipped menu, including the built-in F6 fallback.
-for boophan_cfg in ./grub/*.cfg; do
-    "$GRUB_DIR/bin/grub-script-check" "$boophan_cfg" || exit 1
-done
 
 
 # Embed the agreed booPhan volume icons in the FAT boot partition image.
@@ -208,6 +204,11 @@ echo "}" >> menulang.cfg
 tar czf menu.tar.gz ./menu/
 rm -rf ./menu
 cd ../../
+
+# Check the actual shipped files after menulang.cfg has been generated.
+for boophan_cfg in "$tmpmnt"/grub/*.cfg; do
+    "$GRUB_DIR/bin/grub-script-check" "$boophan_cfg" || exit 1
+done
 
 
 

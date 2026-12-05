@@ -17,6 +17,17 @@ on:
         default: ''
 
 jobs:
+  menu-config-syntax:
+    if: inputs.normal_payload == '' && inputs.windows_preview != true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check generated language menu and all other cfg files before compiling
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y grub-common
+          python3 tools/check_boot_menus.py --checker grub-script-check
+
   partition-layout:
     if: inputs.normal_payload == '' && inputs.windows_preview != true
     runs-on: ubuntu-latest
