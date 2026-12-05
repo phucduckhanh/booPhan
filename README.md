@@ -1,12 +1,12 @@
-# booPhan 1.0.2
+# booPhan 1.0.0
 
 Tạo USB khởi động nhiều ISO, phát triển từ [Ventoy](https://github.com/ventoy/Ventoy) của longpanda. Liên hệ: [@phucduckhanh](https://t.me/phucduckhanh).
 
-Bản chuẩn **1.0.2 — Edition 20261205-r3**. [Tải bản phát hành](https://github.com/phucduckhanh/booPhan/releases) · [Cài đặt và lấy log](DOC/DEPLOY.md) · [Phát triển/kiểm thử](DOC/DEVELOPMENT.md) · [Thay đổi](CHANGELOG.md)
+Bản phát hành đầu tiên **1.0.0 — Edition 20261205-r1**, dựa trên Ventoy 1.1.19 (bản mới nhất của Ventoy). [Tải bản phát hành](https://github.com/phucduckhanh/booPhan/releases) · [Cài đặt và lấy log](DOC/DEPLOY.md) · [Phát triển/kiểm thử](DOC/DEVELOPMENT.md) · [Thay đổi](CHANGELOG.md)
 
 ## Sử dụng
 
-1. Trên Windows, mở `booPhan-1.0.2-Windows.exe`, chọn đúng USB theo model/dung lượng.
+1. Trên Windows, mở `booPhan-1.0.0-Windows.exe`, chọn đúng USB theo model/dung lượng.
 2. USB đã có booPhan: chọn **Update** để giữ vùng ISO. Cài mới: chọn **Install**, đọc cảnh báo xóa dữ liệu và nhập **YES** một lần.
 3. Chép ISO vào phân vùng **ファン**. Khởi động từ USB, chọn ISO → **Normal**.
 4. Trên macOS, chạy `booPhan-macOS.command` trong bộ kit một lần để hiện icon cho cả hai phân vùng.
