@@ -135,7 +135,7 @@ jobs:
     - name: Run docker compose up
       if: inputs.reuse_boot_source == '' && steps.payload-cache.outputs.cache-hit != 'true'
       run: |
-        if ! docker compose up --abort-on-container-exit --exit-code-from ventoy; then
+        if ! BOOPHAN_BUILD_SOURCE="$GITHUB_SHA" docker compose up --abort-on-container-exit --exit-code-from ventoy; then
           echo 'Compiler/build details:'
           tail -n 180 DOC/build.log || true
           exit 1

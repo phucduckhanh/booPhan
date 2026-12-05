@@ -1,5 +1,12 @@
 #!/bin/sh
 
+boophan_source=${BOOPHAN_BUILD_SOURCE:-}
+if [ -z "$boophan_source" ] && command -v git >/dev/null 2>&1; then
+    boophan_source=$(git rev-parse HEAD) || exit 1
+fi
+case "$boophan_source" in ''|*[!0-9a-f]*) echo 'Missing/invalid exact build source'; exit 1;; esac
+[ "${#boophan_source}" = 40 ] || exit 1
+
 if [ "$VENTOY_CERT_PASS" = "YES" ]; then
     read -s -p "Enter cert key passphrase: " KEY_PASS   
     echo
@@ -167,7 +174,7 @@ cp $OPT ../ICON/BootVolumeRoot/autorun.inf ../ICON/BootVolumeRoot/booPhan.ico \
     ../ICON/BootVolumeRoot/.VolumeIcon.icns ../ICON/BootVolumeRoot/booPhan.png $tmpmnt/
 cp $OPT ../ICON/BootVolumeRoot/FinderInfo.appledouble "$tmpmnt/._."
 printf 'booPhan %s\nEdition: %s\nSource: %s\nUpstream: Ventoy 1.1.19 ddea24e438671d4ce84e2223ae050ad9f5e0766c\n' \
-    "$curver" "$(cat ../BUILD_EDITION)" "$(git rev-parse HEAD)" > "$tmpmnt/booPhan-Build.txt" || exit 1
+    "$curver" "$(cat ../BUILD_EDITION)" "$boophan_source" > "$tmpmnt/booPhan-Build.txt" || exit 1
 
 mkdir -p $tmpmnt/grub
 
