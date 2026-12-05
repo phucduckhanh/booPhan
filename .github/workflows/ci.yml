@@ -300,6 +300,7 @@ jobs:
         cp tools/macos-diagnostics/Thu-log-booPhan.command "$stage/"
         cp tools/macos-diagnostics/Ap-dung-icon-macOS.command "$stage/"
         "$stage/booPhan-icons" --self-test ICON/VolumeRoot/.VolumeIcon.icns
+        python3 -m unittest -v tests.test_macos_icons tests.test_macos_efi_icon
         cp tools/macos-diagnostics/README.md "$stage/README.md"
         cp DOC/DEPLOY.md "$stage/HUONG-DAN.md"
         chmod +x "$stage/"*.command "$stage/booPhan-audit" "$stage/booPhan-icons"

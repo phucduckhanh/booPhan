@@ -18,7 +18,7 @@ Trên macOS, mở **booPhan-macOS.command** ngay trong thư mục chính của k
 
 Hai phân vùng dùng hai bộ icon khác nhau. Các tệp icon, autorun và metadata được chép tự động, đặt Hidden/System. EFI là ESP không tự cấp ký tự ổ. Vùng ISO vẫn hiện để dùng bình thường. Khi bật xem tệp ẩn/protected files, bạn vẫn có thể thấy tệp hỗ trợ; không cần xóa chúng.
 
-Finder/Explorer có cache và chính sách icon riêng: tháo USB an toàn rồi cắm lại để xem. EFI chỉ hiện icon volume sau khi được chủ động gắn; icon Option là vị trí khác.
+Finder/Explorer có cache và chính sách icon riêng: tháo USB an toàn rồi cắm lại để xem. Trên macOS, `booPhan-macOS.command` áp icon cho cả ファン và EFI booPhan (EFI được gắn tạm rồi tháo ra để vẫn ẩn); icon EFI chỉ thấy khi chủ động gắn phân vùng đó. Icon trong menu Option là vị trí khác.
 
 Nếu ổ **ファン** chưa hiện icon trên macOS/Tuxera, bấm đúp **Diagnostics-macOS/Ap-dung-icon-macOS.command**. Công cụ áp dụng icon bằng API native của macOS qua driver hiện tại, giữ các trường FinderInfo khác và kiểm tra đọc lại. Chỉ nhận volume USB ngoài tên ファン/booPhan có sẵn hai tệp icon; không định dạng hoặc tự gắn EFI. Đây là thao tác ghi metadata riêng, **Thu-log-booPhan.command vẫn chỉ đọc**. Nếu driver NTFS từ chối ghi hoặc icon vẫn chưa hiện, gửi `Reports/Icons-*.txt` cùng báo cáo; chưa coi việc đọc lại metadata là đã nghiệm thu hiển thị Finder trên mọi driver.
 

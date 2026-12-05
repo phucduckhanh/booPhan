@@ -14,4 +14,4 @@ V2 đã đọc đúng USB thật khi plist thiếu Whole và có dữ liệu ở
 
 ## Áp dụng icon Finder (tách khỏi thu log)
 
-Nếu NTFS/Tuxera chưa hiện icon, bấm đúp `Ap-dung-icon-macOS.command`. Công cụ ghi cờ custom-icon native lên USB booPhan đang gắn, giữ metadata khác và kiểm tra đọc lại; không gắn EFI/format/đổi ISO. Báo lỗi nếu driver chỉ đọc. Log `Reports/Icons-*.txt`; có thể tháo an toàn/cắm lại để Finder cập nhật. `Thu-log-booPhan.command` vẫn chỉ đọc và không tự chạy phần này.
+Nếu NTFS/Tuxera chưa hiện icon, bấm đúp `Ap-dung-icon-macOS.command`. Công cụ ghi cờ custom-icon native lên USB booPhan đang gắn, giữ metadata khác và kiểm tra đọc lại. Phân vùng EFI booPhan đang ẩn được gắn tạm (nobrowse) để áp bộ icon riêng của nó, rồi tháo ra ngay; không format, không đổi tệp boot hay ISO. Báo lỗi nếu driver chỉ đọc. Log `Reports/Icons-*.txt`; có thể tháo an toàn/cắm lại để Finder cập nhật. `Thu-log-booPhan.command` vẫn chỉ đọc và không tự chạy phần này.
