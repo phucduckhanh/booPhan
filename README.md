@@ -2,7 +2,7 @@
 
 Tạo USB khởi động nhiều ISO, phát triển từ [Ventoy](https://github.com/ventoy/Ventoy) của longpanda. Liên hệ: [@phucduckhanh](https://t.me/phucduckhanh).
 
-Bản phát hành đầu tiên **1.0.0 — Edition 20261205-r1**, dựa trên Ventoy 1.1.19 (bản mới nhất của Ventoy). [Tải bản phát hành](https://github.com/phucduckhanh/booPhan/releases) · [Cài đặt và lấy log](DOC/DEPLOY.md) · [Phát triển/kiểm thử](DOC/DEVELOPMENT.md) · [Thay đổi](CHANGELOG.md)
+Bản phát hành đầu tiên **1.0.0 — Edition 20261205-r1**, dựa trên Ventoy 1.1.19 (bản mới nhất của Ventoy). [Tải bản phát hành](https://github.com/phucduckhanh/booPhan/releases) · [Cài đặt và lấy log](DOC/DEPLOY.md) · [Phát triển/kiểm thử](DOC/DEVELOPMENT.md) · [Thay đổi](CHANGELOG.md) · [Việc cho bản sau](DOC/NEXT-VERSION.md)
 
 ## Sử dụng
 
