@@ -9,7 +9,7 @@
 - [x] Logo cửa sổ bộ cài 48 → 72 px theo DPI, nằm bên phải; mặc định tiếng Anh, giữ lựa chọn ngôn ngữ chủ động.
 - [x] Đối chiếu master/v1.1.19 ddea24e; bổ sung NixOS/Plugson/ZSTD còn thiếu, giữ các bản vá đã có và sửa iMac Normal.
 - [x] Ghi Edition/source lên EFI để phân biệt các lượt cùng số phiên bản; collector đọc lại từ EFI ẩn.
-- [ ] Kiểm tra gói cuối, full compile và các cổng native/menu/Normal/macOS/EXE/kit; tải lại đối chiếu.
+- [x] Full compile a94d3066 (run 47504482189) và gói cuối 61bee30c (run 47507355816) qua đủ 8 job; tải lại kiểm CRC/SHA, quyền chạy, marker EFI ẩn, EXE trong kit, tiếng Anh/logo và giấy phép. Bộ bằng chứng tải lại khớp cả 57 mục; giữ nguyên ZIP bằng chứng lượt đầu bên trong.
 - [ ] Nghiệm thu Finder/Tuxera, ON và tốc độ WinPE trên máy thật; không suy ra từ mock/CI.
 
 [Hồ sơ bản hoàn thiện](research/1.0.2-refresh.md). Các mục dưới đây ghi lại lượt 1.0.2 đầu.
