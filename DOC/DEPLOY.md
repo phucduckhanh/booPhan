@@ -26,6 +26,8 @@ Sau đó chọn cùng ISO → **Normal**, đo thời gian tới desktop và thu 
 
 ## Lấy log trên macOS
 
+**Thu log trước khi Update hoặc đổi ON/OFF**, vì Update có thể thay các log đang nằm trong EFI. Sau khi máy treo, trở lại macOS rồi chạy bộ thu; không cần tạo USB phụ.
+
 1. Sau lượt thử, khởi động lại vào macOS và cắm USB. Mở thư mục **Diagnostics-macOS** trong gói đã giải nén; **không tìm log trong thư mục gốc ファン**.
 2. Bấm đúp `Thu-log-booPhan.command`. Nếu macOS chặn: chọn **Done**, vào **System Settings → Privacy & Security → Open Anyway** đúng tệp vừa tải rồi mở lại. Không chọn Move to Trash, không tắt Gatekeeper toàn máy.
 3. Ở `Nhan may (A hoac B, Enter neu bo qua)`, nhập A/B để phân biệt máy, hoặc nhấn Enter. Nhập mật khẩu quản trị khi yêu cầu; Terminal không hiện ký tự mật khẩu là bình thường.
