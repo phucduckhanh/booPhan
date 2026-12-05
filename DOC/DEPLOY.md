@@ -5,7 +5,7 @@
 Tải **booPhan-1.0.1.zip** tại [bản phát hành 1.0.1](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.1), giải nén ra một thư mục. Gói gồm bộ cài Windows, bộ thu log macOS và hướng dẫn. Có thể tải riêng EXE hoặc ZIP Diagnostics-macOS nếu chỉ cần một phần.
 
 - Windows: chạy `booPhan-1.0.1-Windows.exe`. Chọn đúng USB theo model/dung lượng. **Install xóa dữ liệu**; sao lưu trước. Chỉ nhập YES một lần, nhận mọi kiểu hoa/thường, ô nhập bắt đầu trống và có sẵn con trỏ. Update giữ vùng ISO và không chuyển MBR/GPT.
-- Giữ mặc định GPT/NTFS, Secure Boot Support tắt cho gói tự biên dịch chưa ký này. Mục Secure Boot Support khác Secure Boot trong firmware. Không bật mục này để kỳ vọng vượt xác minh chữ ký.
+- Giữ mặc định GPT/NTFS, Secure Boot Support tắt cho gói tự biên dịch chưa ký này. Mục Secure Boot Support khác Secure Boot trong firmware. Không bật mục này để kỳ vọng vượt xác minh chữ ký. Người dùng đã báo iMac treo ngay khi chọn booPhan khi bật ON: với 1.0.1 hãy giữ OFF. Nếu đã bật, bỏ chọn rồi bấm **Update**, không cần cài lại hoặc xóa ISO.
 - Chép `Socola's Boot.ISO` vào thư mục gốc **ファン**; không chép vào EFI booPhan. NTFS có thể chỉ đọc trên macOS: chép ISO bằng Windows hoặc trình điều khiển NTFS đã có quyền ghi.
 - iMac Intel: cắm trực tiếp cổng USB tốt, giữ Option khi khởi động → chọn icon USB/EFI Boot → ISO → **Normal**. HP: chọn USB UEFI trong boot menu.
 - Đo thời gian từ lúc chọn Normal đến khi thấy desktop WinPE. Ghi cùng USB/ISO, cổng, model máy, chế độ và thời gian; đối chiếu WIMBOOT chỉ khi cần. Normal không có cơ chế tự chuyển WIMBOOT.

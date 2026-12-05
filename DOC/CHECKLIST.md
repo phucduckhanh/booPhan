@@ -51,3 +51,7 @@ Các ô phần cứng ở trên vẫn để trống có chủ đích: chưa có 
 ## Bằng chứng bản 1.0.1
 
 Full build [47467044794](https://github.com/phucduckhanh/booPhan/actions/runs/47467044794) qua đủ sáu job, nguồn `213fcf2461c76954ae8e9299b2604e9aecd4bf16`. Phiên bản trên binary/GRUB/log runtime đồng nhất 1.0.1. Đã tải lại và đối chiếu SHA/CRC/quyền chạy, hai PE có đủ bảy frame icon đúng nguồn. [Danh mục xác minh và giới hạn](research/1.0.1-validation.json). Tốc độ WinPE và hiển thị Finder/Tuxera trên máy thật vẫn để nghiệm thu, không đánh dấu hoàn tất chỉ từ CI.
+
+## Lỗi được báo sau phát hành
+
+- [ ] Secure Boot Support ON: người dùng báo iMac treo ngay khi chọn booPhan (05/12). Giữ OFF; dùng Update để đổi lại, giữ ISO. Khoanh vùng chuỗi nạp ON trước menu/Normal, cần log/hash và kiểm thử firmware riêng; chưa kết luận loader/hàm lỗi. [Hồ sơ](research/1.0.1-follow-up.md#báo-cáo-bổ-sung-0512-secure-boot-support-on-treo-sớm).
