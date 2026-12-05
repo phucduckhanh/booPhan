@@ -15,6 +15,14 @@ fi
 
 cd edk2-edk2-stable201911
 
+# Generate the EFI identity from the same version as the installer/package.
+BOOPHAN_RELEASE_VERSION=$(cat ../../VERSION)
+if ! printf '%s\n' "$BOOPHAN_RELEASE_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+    echo 'Invalid booPhan VERSION' >&2
+    exit 1
+fi
+printf '#define BOOPHAN_RELEASE_VERSION L"%s"\n' "$BOOPHAN_RELEASE_VERSION" > MdeModulePkg/Application/Ventoy/BooPhanVersion.h || exit 1
+
 rm -rf ./Conf/.cache
 rm -f ./Conf/.AutoGenIdFile.txt
 

@@ -38,6 +38,7 @@
 #include <Protocol/SimpleFileSystem.h>
 #include <Protocol/DriverBinding.h>
 #include <Ventoy.h>
+#include "BooPhanVersion.h"
 
 BOOLEAN gDebugPrint = FALSE;
 BOOLEAN gBootFallBack = FALSE;
@@ -1642,7 +1643,7 @@ EFI_STATUS EFIAPI VentoyEfiMain
        hide whether firmware actually entered this application. Test build. */
     ventoy_phase(L"BP-EFI E01 application entry\r\n");
     ventoy_phase(L"BP-EFI E02 initial boot log begin\r\n");
-    ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=2 boophan_version=1.0.0 normal_core=2", EFI_SUCCESS);
+    ventoy_write_boot_log(ImageHandle, L"bat_dau_phien_log format=2 boophan_version=" BOOPHAN_RELEASE_VERSION L" normal_core=2", EFI_SUCCESS);
     ventoy_write_boot_log(ImageHandle, L"ung_dung_efi_bat_dau", EFI_SUCCESS);
     UnicodeSPrint(LogMarker, sizeof(LogMarker), L"hang_firmware=%s phien_ban=0x%08x uefi_revision=0x%08x efi_arch=%s",
                   gST->FirmwareVendor != NULL ? gST->FirmwareVendor : L"unknown",
