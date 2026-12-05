@@ -12,7 +12,7 @@ import re
 import zipfile
 
 
-def package(source, output, rejected=None):
+def package(source, output, rejected=None, legacy=None):
     version=(Path(__file__).resolve().parents[1]/'VERSION').read_text().strip()
     if not source.is_dir() or source.is_symlink():
         raise ValueError('Expected a CI evidence directory')
@@ -49,6 +49,20 @@ def package(source, output, rejected=None):
         if not (rejected/'PREPUBLICATION-CHECK.json').is_file():
             raise ValueError('Rejected attempt must have a PREPUBLICATION-CHECK.json explanation')
         gather(rejected,'Rejected-Preflight/')
+    if legacy:
+        if not legacy.is_file() or legacy.is_symlink():raise ValueError('Expected an existing evidence ZIP')
+        with zipfile.ZipFile(legacy) as old:
+            if sum(i.file_size for i in old.infolist())>256*1024**2 or old.testzip():
+                raise ValueError('Legacy evidence limit/CRC failed')
+            previous=json.loads(old.read('MANIFEST.json'))
+            for name,entry in previous['files'].items():
+                data=old.read(name)
+                if len(data)!=entry['bytes'] or hashlib.sha256(data).hexdigest()!=entry['sha256']:
+                    raise ValueError('Legacy evidence hash mismatch: '+name)
+        data=legacy.read_bytes()
+        files['Legacy-Initial/Test-Evidence.zip']=data
+        files['Legacy-Initial/IDENTITY.json']=(json.dumps({'version':previous['version'],'source':previous['source'],
+            'sha256':hashlib.sha256(data).hexdigest(),'status':'Earlier published evidence retained intact before replacing the same version'},indent=2)+'\n').encode()
     if sum(map(len,files.values()))>256*1024**2:raise ValueError('Evidence exceeds archive limit')
     manifest={'version':version,'source':identity.group(1),
               'limits':'Synthetic OVMF probe, native dialog and NTFS VHD checks; not a physical iMac/WinPE performance test.',
@@ -66,4 +80,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source',type=Path);parser.add_argument('output',type=Path)
     parser.add_argument('--rejected',type=Path)
-    args=parser.parse_args();package(args.source,args.output,args.rejected)
+    parser.add_argument('--legacy-evidence',type=Path)
+    args=parser.parse_args();package(args.source,args.output,args.rejected,args.legacy_evidence)

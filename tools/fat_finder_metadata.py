@@ -64,7 +64,7 @@ def prepare(data):
     bps = struct.unpack_from("<H", image, 11)[0]
     root = (struct.unpack_from("<H", image, 14)[0] + image[16] * struct.unpack_from("<H", image, 22)[0]) * bps
     entries = struct.unpack_from("<H", image, 17)[0]
-    targets = {"autorun.inf", "boophan.ico", "boophan.png", ".volumeicon.icns", "._."}
+    targets = {"autorun.inf", "boophan.ico", "boophan.png", ".volumeicon.icns", "._.", "boophan-build.txt"}
     long_parts = []
     for i in range(entries):
         pos = root+i*32; row = image[pos:pos+32]

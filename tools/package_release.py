@@ -15,6 +15,10 @@ with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as kit:
     kit.write(exe,'booPhan-'+version+'/'+exe.name)
     kit.writestr('booPhan-'+version+'/HUONG-DAN.md',(root/'DOC/DEPLOY.md').read_bytes())
     kit.writestr('booPhan-'+version+'/COPYING',(root/'COPYING').read_bytes())
+    launcher=zipfile.ZipInfo('booPhan-'+version+'/booPhan-macOS.command')
+    launcher.create_system=3
+    launcher.external_attr=(0o100755 << 16)
+    kit.writestr(launcher,(root/'tools/macos-diagnostics/booPhan-macOS.command').read_bytes())
     with zipfile.ZipFile(logs) as diag:
         if diag.testzip(): raise ValueError('Diagnostics archive CRC failed')
         for member in diag.infolist():

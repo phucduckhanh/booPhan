@@ -166,6 +166,8 @@ fi
 cp $OPT ../ICON/BootVolumeRoot/autorun.inf ../ICON/BootVolumeRoot/booPhan.ico \
     ../ICON/BootVolumeRoot/.VolumeIcon.icns ../ICON/BootVolumeRoot/booPhan.png $tmpmnt/
 cp $OPT ../ICON/BootVolumeRoot/FinderInfo.appledouble "$tmpmnt/._."
+printf 'booPhan %s\nEdition: %s\nSource: %s\nUpstream: Ventoy 1.1.19 ddea24e438671d4ce84e2223ae050ad9f5e0766c\n' \
+    "$curver" "$(cat ../BUILD_EDITION)" "$(git rev-parse HEAD)" > "$tmpmnt/booPhan-Build.txt" || exit 1
 
 mkdir -p $tmpmnt/grub
 

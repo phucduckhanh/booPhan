@@ -21,6 +21,25 @@ on:
         default: false
 
 jobs:
+  upstream-helper-preflight:
+    if: inputs.normal_payload == '' && inputs.windows_preview != true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and exercise new upstream ZSTD before the full firmware build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y gcc-multilib
+          curl -fL --retry 3 https://github.com/meta/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz -o /tmp/boophan-zstd.tar.gz
+          tar xf /tmp/boophan-zstd.tar.gz -C /tmp
+          cd /tmp/zstd-1.6.0/build/single_file_libs
+          python3 combine.py -r ../../lib -x legacy/zstd_legacy.h -o zstddeclib.c zstddeclib-in.c
+          cp "$GITHUB_WORKSPACE/ZSTD/mini_zstdcat.c" examples/
+          cd examples
+          gcc -m32 -std=c99 -static -Os mini_zstdcat.c -o "$GITHUB_WORKSPACE/ZSTD/zstdcat"
+          gcc -std=c99 -static -Os mini_zstdcat.c -o "$GITHUB_WORKSPACE/ZSTD/zstdcat64"
+          python3 "$GITHUB_WORKSPACE/tools/check_linux_helpers.py" --native-only
+
   menu-config-syntax:
     if: inputs.normal_payload == '' && inputs.windows_preview != true
     runs-on: ubuntu-latest

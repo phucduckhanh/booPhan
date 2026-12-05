@@ -46,6 +46,9 @@ sh buildlib.sh >> $LOG 2>&1 || exit 1
 cd $VTOY_PATH/vtoycli
 sh build.sh >> $LOG 2>&1 || exit 1
 
+cd $VTOY_PATH/ZSTD
+sh build.sh >> $LOG 2>&1 || exit 1
+
 cd $VTOY_PATH/FUSEISO
 sh build.sh  >> $LOG 2>&1
 sh build_aarch64.sh  >> $LOG 2>&1

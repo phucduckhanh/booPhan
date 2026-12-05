@@ -108,6 +108,12 @@ int use_direct_efi(unsigned char *image) {
         if "BP-ENTRY A00 image entry".encode("utf-16-le") not in normal_efi:
             raise ValueError("Packaged Normal EFI lacks the new entry marker")
         version = (ROOT/'VERSION').read_text().strip()
+        build_identity=read('/booPhan-Build.txt').decode('ascii')
+        if 'booPhan '+version not in build_identity or 'Edition: '+(ROOT/'BUILD_EDITION').read_text().strip() not in build_identity:
+            raise ValueError('USB build marker differs from the release identity')
+        import re
+        if not re.search(r'^Source: [0-9a-f]{40}$',build_identity,re.M):
+            raise ValueError('USB build marker lacks full source identity')
         if ('boophan_version='+version).encode('utf-16-le') not in normal_efi:
             raise ValueError('Packaged EFI log identity differs from VERSION')
         if ('set VENTOY_VERSION="'+version+'"').encode() not in config:

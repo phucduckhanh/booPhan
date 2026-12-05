@@ -2,15 +2,19 @@
 
 ## Tải và triển khai
 
+Bản 1.0.2 hoàn thiện mang Edition **20261205-r2** trong BUILD-INFO và `booPhan-Build.txt` trên EFI. Không chỉ nhìn số 1.0.2 để phân biệt với lượt phát hành đầu. Giao diện Windows mặc định tiếng Anh; lựa chọn ngôn ngữ do người dùng chủ động chọn được lưu lại. Secure Boot Support bỏ chữ “(Auto)”, giữ mặc định OFF và cơ chế nạp đã kiểm tra.
+
 Tải **booPhan-1.0.2.zip** tại [bản phát hành 1.0.2](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.2), giải nén ra một thư mục. Gói gồm bộ cài Windows, bộ thu log macOS và hướng dẫn. Có thể tải riêng EXE hoặc ZIP Diagnostics-macOS nếu chỉ cần một phần.
 
 - Windows: chạy `booPhan-1.0.2-Windows.exe`. Chọn đúng USB theo model/dung lượng. **Install xóa dữ liệu**; sao lưu trước. Chỉ nhập YES một lần, nhận mọi kiểu hoa/thường, ô nhập bắt đầu trống và có sẵn con trỏ. Update giữ vùng ISO và không chuyển MBR/GPT.
-- Giữ mặc định GPT/NTFS, Secure Boot Support OFF để dùng đường GRUB trực tiếp. **ON (Auto)** đọc trạng thái firmware: không có/tắt Secure Boot thì đi trực tiếp, bật thật thì dùng chuỗi Secure Boot. Nếu không đọc được trạng thái hoặc kiểm tra chữ ký thất bại, không tự coi là OFF. Máy treo trước khi bộ nạp phụ nhận quyền điều khiển thì chưa thể tự chọn; 1.0.1 từng báo lỗi ON trên iMac. 1.0.2 sửa khởi tạo bộ nạp phụ cho EFI cũ, vẫn cần thử ON trên iMac thật. Cần quay lại OFF chỉ bỏ chọn rồi Update, giữ ISO. Tùy chọn USB không tắt Secure Boot trong firmware; gói tự biên dịch chưa có chữ ký tin cậy cho mọi máy.
+- Giữ mặc định GPT/NTFS, Secure Boot Support OFF để dùng đường GRUB trực tiếp. **ON** đọc trạng thái firmware: không có/tắt Secure Boot thì đi trực tiếp, bật thật thì dùng chuỗi Secure Boot. Nếu không đọc được trạng thái hoặc kiểm tra chữ ký thất bại, không tự coi là OFF. Máy treo trước khi bộ nạp phụ nhận quyền điều khiển thì chưa thể tự chọn; 1.0.1 từng báo lỗi ON trên iMac. 1.0.2 sửa khởi tạo bộ nạp phụ cho EFI cũ, vẫn cần thử ON trên iMac thật. Cần quay lại OFF chỉ bỏ chọn rồi Update, giữ ISO. Tùy chọn USB không tắt Secure Boot trong firmware; gói tự biên dịch chưa có chữ ký tin cậy cho mọi máy.
 - Chép `Socola's Boot.ISO` vào thư mục gốc **ファン**; không chép vào EFI booPhan. NTFS có thể chỉ đọc trên macOS: chép ISO bằng Windows hoặc trình điều khiển NTFS đã có quyền ghi.
 - iMac Intel: cắm trực tiếp cổng USB tốt, giữ Option khi khởi động → chọn icon USB/EFI Boot → ISO → **Normal**. HP: chọn USB UEFI trong boot menu.
 - Đo thời gian từ lúc chọn Normal đến khi thấy desktop WinPE. Ghi cùng USB/ISO, cổng, model máy, chế độ và thời gian; đối chiếu WIMBOOT chỉ khi cần. Normal không có cơ chế tự chuyển WIMBOOT.
 
 ## Icon và tệp ẩn
+
+Trên macOS, mở **booPhan-macOS.command** ngay trong thư mục chính của kit để áp dụng icon qua API của macOS. Driver NTFS cần cho phép ghi metadata. Đây là chức năng của phần mềm, không cần tự nhập lệnh; macOS không tự chạy công cụ chỉ vì cắm USB. Bộ thu log riêng vẫn chỉ đọc. Tên ổ Windows lấy từ nhãn filesystem Unicode; autorun mới chỉ đặt icon, không ghi đè tên bằng chuỗi UTF-8.
 
 Hai phân vùng dùng hai bộ icon khác nhau. Các tệp icon, autorun và metadata được chép tự động, đặt Hidden/System. EFI là ESP không tự cấp ký tự ổ. Vùng ISO vẫn hiện để dùng bình thường. Khi bật xem tệp ẩn/protected files, bạn vẫn có thể thấy tệp hỗ trợ; không cần xóa chúng.
 

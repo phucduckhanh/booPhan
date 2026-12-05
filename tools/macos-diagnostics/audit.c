@@ -100,7 +100,7 @@ static void boot_file(const char *path)
             } else printf("finding=INVALID_PE_HEADER %s\n",path);
         } else printf("finding=NOT_A_PE_IMAGE %s\n",path);
     }
-    if (!strcmp(path,"/booPhan-SecureBootLog.txt") || !strcmp(path,"/booPhan-BootLog.txt") || !strcmp(path,"/EFI/BOOT/refind.log")) {
+    if (!strcmp(path,"/booPhan-Build.txt") || !strcmp(path,"/booPhan-SecureBootLog.txt") || !strcmp(path,"/booPhan-BootLog.txt") || !strcmp(path,"/EFI/BOOT/refind.log")) {
         size_t i; int utf16; long offset=0;
         fl_fseek(file,0,SEEK_SET); n=fl_fread(bytes,1,2,file);
         utf16=n==2 && bytes[0]==255 && bytes[1]==254;
@@ -162,6 +162,7 @@ static void audit_fat(uint64_t start, uint64_t size, unsigned index)
     boot_file("/ventoy/ventoy_x64.efi");
     boot_file("/.VolumeIcon.icns");
     boot_file("/._.");
+    boot_file("/booPhan-Build.txt");
     boot_file("/booPhan-BootLog.txt");
     boot_file("/booPhan-SecureBootLog.txt");
     boot_file("/EFI/BOOT/refind.log");
