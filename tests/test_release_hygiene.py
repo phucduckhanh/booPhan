@@ -46,5 +46,35 @@ class ReleaseHygiene(unittest.TestCase):
         self.assertNotIn('Test build.', ventoy)
 
 
+    def test_secure_boot_support_defaults_off_in_every_installer(self):
+        win = (ROOT / 'Ventoy2Disk/Ventoy2Disk/WinDialog.c').read_bytes().decode('utf-16')
+        self.assertIn('BOOL g_SecureBoot = FALSE;', win)
+        new_disk = win[win.index('Not a booPhan disk'):][:600]
+        self.assertIn('g_SecureBoot = FALSE;', new_disk)
+        self.assertIn('ShowWindow(g_LocalIconSecureHwnd, SW_HIDE);', new_disk)
+        self.assertIn('MF_UNCHECKED', new_disk)
+        self.assertNotIn('MF_CHECKED)', new_disk)
+
+        worker = (ROOT / 'INSTALL/tool/VentoyWorker.sh').read_text()
+        self.assertIn('SECUREBOOT=""\n', worker)
+        self.assertIn('if [ -z "$SECUREBOOT" ]; then', worker)  # update keeps the disk's setting
+
+        gtk = (ROOT / 'LinuxGUI/Ventoy2Disk/GTK/ventoy_gtk.c').read_text()
+        self.assertIn('int g_secure_boot_support = 0;', gtk)
+        self.assertNotIn('if (!g_secure_boot_support)', gtk)
+        glade = (ROOT / 'INSTALL/tool/VentoyGTK.glade').read_text()
+        item = glade[glade.index('id="menu_item_secure"'):][:400]
+        self.assertIn('<property name="active">False</property>', item)
+
+        qt = (ROOT / 'LinuxGUI/Ventoy2Disk/QT/ventoy2diskwindow.cpp').read_text()
+        self.assertNotIn('if (!(ui->actionSecure_Boot_Support->isChecked()))', qt)
+        ui = (ROOT / 'LinuxGUI/Ventoy2Disk/QT/ventoy2diskwindow.ui').read_text()
+        action = ui[ui.index('<action name="actionSecure_Boot_Support">'):][:400]
+        self.assertNotIn('<property name="checked">', action)
+
+        web = (ROOT / 'LinuxGUI/WebUI/index.html').read_text()
+        self.assertNotIn('secure_boot_check(1);', web)
+
+
 if __name__ == '__main__':
     unittest.main()
