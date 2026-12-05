@@ -16,6 +16,11 @@ class ReleaseHygiene(unittest.TestCase):
         nsi = (ROOT / 'Installer/Windows/booPhan.nsi').read_text()
         self.assertIn(f'!define VERSION "{VERSION}"', nsi)
         self.assertIn(f'## {VERSION} ', (ROOT / 'CHANGELOG.md').read_text())
+        theme = (ROOT / 'INSTALL/grub/themes/boophan/theme.txt').read_text()
+        self.assertIn(f'text = "booPhan {VERSION}"', theme)
+        collector = (ROOT / 'tools/macos-diagnostics/Thu-log-booPhan.command').read_text()
+        self.assertIn(f'booPhan-{VERSION}-readonly', collector)
+        self.assertRegex((ROOT / 'BUILD_EDITION').read_text().strip(), r'^\d{8}-r\d+$')
 
     def test_no_hardcoded_version_or_test_flags_in_grub(self):
         self.assertNotIn('BOOPHAN_TEST_BUILD', GRUB)

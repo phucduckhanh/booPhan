@@ -1,7 +1,7 @@
 Unicode true
 Name "booPhan"
 !ifndef VERSION
-  !define VERSION "1.0.2"
+  !define VERSION "1.0.3"
 !endif
 !ifndef STAGE_PATH
   !error "STAGE_PATH must point to the prepared booPhan payload"

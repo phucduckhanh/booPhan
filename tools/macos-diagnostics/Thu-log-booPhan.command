@@ -37,7 +37,7 @@ mkdir -p "$task_report" || exit 1
 {
     echo "collector.version=2"
     echo "machine.label=$task_label"
-    echo "collector.build=booPhan-1.0.2-readonly-v2"
+    echo "collector.build=booPhan-1.0.3-readonly-v2"
     date '+collected.local=%Y-%m-%dT%H:%M:%S%z'
     /usr/bin/sw_vers
     /usr/bin/uname -m

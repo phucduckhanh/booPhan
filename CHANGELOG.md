@@ -1,6 +1,6 @@
 # Changelog
 
-## Chưa phát hành
+## 1.0.3 — chưa phát hành
 
 - Ẩn các dòng chẩn đoán `BP-GRUB 00–03` và `BP-EFI E/B` khi boot bình thường; bật lại bằng chế độ debug (Ctrl+D ở menu). Khi ISO không khởi động được vẫn hiện một dòng lỗi ngắn.
 - Bỏ biến thử `BOOPHAN_TEST_BUILD` và chuỗi phiên bản ghi cứng trong `grub.cfg`; mọi bản build (không chỉ CI) lấy phiên bản từ `VERSION`.
