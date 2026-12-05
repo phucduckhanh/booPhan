@@ -152,7 +152,7 @@ jobs:
       - name: Verify immutable compiled inputs and capture the restored Windows UI
         shell: pwsh
         run: |
-          $proof=Get-Content DOC/research/validated-core.json -Raw | ConvertFrom-Json
+          $proof=Get-Content tools/validated-core.json -Raw | ConvertFrom-Json
           $env:REUSE_SOURCE=$proof.source
           python tools/verify_reused_core.py native build/preview-native
           if ($LASTEXITCODE -ne 0) { throw 'Native artifact verification failed' }
@@ -168,7 +168,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $proof=Get-Content DOC/research/validated-core.json -Raw | ConvertFrom-Json
+          $proof=Get-Content tools/validated-core.json -Raw | ConvertFrom-Json
           if (Test-Path build/preview) {
             $files=Get-ChildItem build/preview -File | ForEach-Object {$_.FullName}
             if ($files) { gh release upload $proof.release @files --clobber }

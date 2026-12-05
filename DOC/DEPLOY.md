@@ -2,7 +2,7 @@
 
 ## Tải và triển khai
 
-Bản 1.0.2 hoàn thiện mang Edition **20261205-r2** trong BUILD-INFO và `booPhan-Build.txt` trên EFI. Không chỉ nhìn số 1.0.2 để phân biệt với lượt phát hành đầu. Lần đầu mở bản r2 dùng tiếng Anh; sau đó lựa chọn ngôn ngữ chủ động được lưu lại. Secure Boot Support bỏ chữ “(Auto)”, giữ mặc định OFF và cơ chế nạp đã kiểm tra.
+Bản chuẩn 1.0.2 mang Edition **20261205-r3** trong BUILD-INFO và `booPhan-Build.txt` trên EFI; dùng Edition để phân biệt với các lượt 1.0.2 trước. Lần đầu mở bộ cài dùng tiếng Anh; sau đó lựa chọn ngôn ngữ chủ động được lưu lại. Secure Boot Support bỏ chữ “(Auto)”, giữ mặc định OFF và cơ chế nạp đã kiểm tra.
 
 Tải **booPhan-1.0.2.zip** tại [bản phát hành 1.0.2](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.2), giải nén ra một thư mục. Gói gồm bộ cài Windows, bộ thu log macOS và hướng dẫn. Có thể tải riêng EXE hoặc ZIP Diagnostics-macOS nếu chỉ cần một phần.
 
@@ -30,7 +30,7 @@ Sau đó chọn cùng ISO → **Normal**, đo thời gian tới desktop và thu 
 
 ## Hiện mốc chẩn đoán trên màn hình
 
-Từ sau 1.0.2, boot bình thường không in các mốc `BP-GRUB 00–03` và `BP-EFI E01–E99`/`B10–B41`. Khi cần khoanh vùng máy bị treo hoặc chậm, nhấn **Ctrl+D** ở menu booPhan để bật chế độ debug rồi chọn ISO → Normal; các mốc hiện lại và chụp màn hình như trước. Mốc `BP-ENTRY A00–A99` và `BP-SHIM` không đổi. `booPhan-BootLog.txt` vẫn được ghi ở cả hai chế độ.
+Từ bản chuẩn 1.0.2 (r3), boot bình thường không in các mốc `BP-GRUB 00–03` và `BP-EFI E01–E99`/`B10–B41`. Khi cần khoanh vùng máy bị treo hoặc chậm, nhấn **Ctrl+D** ở menu booPhan để bật chế độ debug rồi chọn ISO → Normal; các mốc hiện lại và chụp màn hình như trước. Mốc `BP-ENTRY A00–A99` và `BP-SHIM` không đổi. `booPhan-BootLog.txt` vẫn được ghi ở cả hai chế độ.
 
 ## Lấy log trên macOS
 
