@@ -138,6 +138,11 @@ if [ "$mbr_head" != "eb6390" ] || [ "$mbr_msg" != "VT" ]; then
     exit 1
 fi
 
+# Validate every shipped menu, including the built-in F6 fallback.
+for boophan_cfg in ./grub/*.cfg; do
+    "$GRUB_DIR/bin/grub-script-check" "$boophan_cfg" || exit 1
+done
+
 curver=$(get_ventoy_version_from_cfg ./grub/grub.cfg)
 
 tmpmnt=./booPhan-${curver}-mnt

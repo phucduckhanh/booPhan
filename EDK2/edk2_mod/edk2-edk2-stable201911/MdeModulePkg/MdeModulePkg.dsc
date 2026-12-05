@@ -212,7 +212,12 @@
       DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
   }
   MdeModulePkg/Application/VtoyUtil/VtoyUtil.inf
-  MdeModulePkg/Application/VtoyShim/VtoyShim.inf
+  MdeModulePkg/Application/VtoyShim/VtoyShim.inf {
+    <LibraryClasses>
+      # The auto-route decision must be reached on EFI 1.x as well.
+      UefiApplicationEntryPoint|MdeModulePkg/Library/BooPhanShimEntryPoint/BooPhanShimEntryPoint.inf
+      DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+  }
   MdeModulePkg/Application/VDiskChain/VDiskChain.inf
   MdeModulePkg/Application/HelloWorld/HelloWorld.inf
   MdeModulePkg/Application/DumpDynPcd/DumpDynPcd.inf

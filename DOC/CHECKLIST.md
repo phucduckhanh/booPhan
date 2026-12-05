@@ -1,3 +1,18 @@
+# Checklist booPhan 1.0.2
+
+- [x] Giữ OFF trực tiếp; ON chọn theo SecureBoot 0/absent/1, trạng thái lỗi không tự coi là OFF; không tắt firmware Secure Boot.
+- [x] Bộ nạp phụ có entry/DebugLib cho EFI cũ, marker và log riêng; first-stage shim được giữ.
+- [x] F6 có menu mặc định, giữ ưu tiên cấu hình riêng; rà F1–F6 và tham chiếu menu con.
+- [x] Sửa hiển thị phần cứng và điều kiện firmware setup; phép đo tốc độ giữ helpers console.
+- [x] Collector full/filtered fallback, thử lại, xác minh identity và phân biệt USB-visible-no-block-disk; tiếp tục chỉ đọc.
+- [ ] Full compile, native Windows, FAT/Normal OFF, menu/ON Auto QEMU, macOS, checksum/UI/đóng gói.
+- [ ] Nghiệm thu ON/OFF trên iMac và HP thật; không hứa tự cứu khi treo trước bộ nạp phụ hoặc vượt kiểm tra chữ ký firmware.
+- [ ] Tốc độ Normal sau Windows handoff và Finder/Tuxera vẫn cần đo/quan sát trên máy thật.
+
+[Nghiên cứu 1.0.2](research/1.0.2-follow-up.md). Các yêu cầu icon/ẩn tệp/YES/theme/liên hệ và bằng chứng 1.0.1 bên dưới tiếp tục là mốc đối chiếu.
+
+---
+
 # Checklist booPhan 1.0.1
 
 Yêu cầu hiện hành 05/12/2026: rà soát, hoàn thiện và build 1.0.1. Giữ 1.0.0 làm mốc đối chiếu. [Nghiên cứu và bằng chứng mới](research/1.0.1-follow-up.md).

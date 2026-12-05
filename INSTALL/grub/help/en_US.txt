@@ -4,7 +4,7 @@ F2 - Browse and boot files in the local disk
 F3 - Switch menu mode between Treeview <-> ListView
 F4 - Boot Windows/Linux on the local disk
 F5 - Utilities
-F6 - Load Custom Grub2 Menu
+F6 - Custom menu or built-in booPhan tools
 F7 - Switch between GUI Mode <-> TEXT Mode
 
 m/Ctrl+m - Checksum image files (md5/sha1/sha256/sha512)

@@ -37,7 +37,7 @@ mkdir -p "$task_report" || exit 1
 {
     echo "collector.version=2"
     echo "machine.label=$task_label"
-    echo "collector.build=booPhan-1.0.1-readonly-v2"
+    echo "collector.build=booPhan-1.0.2-readonly-v2"
     date '+collected.local=%Y-%m-%dT%H:%M:%S%z'
     /usr/bin/sw_vers
     /usr/bin/uname -m
@@ -53,35 +53,45 @@ mkdir -p "$task_report" || exit 1
     /usr/bin/shasum -a 256 "$task_here/booPhan-audit" | /usr/bin/awk '{print "audit.sha256=" $1}'
 } > "$task_report/collector-build.txt"
 /usr/sbin/ioreg -p IOUSB -w0 > "$task_report/usb-topology.txt" 2>&1 || true
-# Ask diskutil itself for external physical candidates. Keep an independent
-# text fallback: a missing/invalid plist must not silently produce zero USBs.
-/usr/sbin/diskutil list -plist external physical > "$task_temp/disks.plist" 2> "$task_report/diskutil-errors.txt" || true
-/usr/sbin/diskutil list external physical > "$task_temp/disks.txt" 2>> "$task_report/diskutil-errors.txt" || true
-: > "$task_temp/candidates.txt"
-task_i=0
-while [ "$task_i" -lt 1024 ]; do
-    task_disk=$(get_key "$task_temp/disks.plist" "AllDisksAndPartitions:$task_i:DeviceIdentifier")
-    [ -n "$task_disk" ] || break
-    task_i=$((task_i+1))
-    printf '%s\n' "$task_disk" >> "$task_temp/candidates.txt"
-done
-/usr/bin/awk '/^\/dev\/disk[0-9]+[ \t]/ {name=$1; sub(/^\/dev\//,"",name); print name}' "$task_temp/disks.txt" >> "$task_temp/candidates.txt"
-/usr/bin/awk '/^disk[0-9]+$/' "$task_temp/candidates.txt" | /usr/bin/sort -u > "$task_temp/selected.txt"
-{
-    echo "selection.source=diskutil_external_physical_plist_and_text"
-    if /usr/bin/plutil -lint -s "$task_temp/disks.plist" >/dev/null 2>&1; then
-        echo "list.plist.valid=YES"
-    else
-        echo "list.plist.valid=NO"
-    fi
-} > "$task_report/device-enumeration.txt"
+# Combine filtered and full inventories, then validate each candidate independently.
+# Some macOS/USB-driver states omit a connected device from the filtered list.
+echo "selection.source=diskutil_external_physical_and_all_plist_and_text" > "$task_report/device-enumeration.txt"
 task_count=0
 task_admin=0
+task_round=0
+while [ "$task_round" -lt 2 ]; do
+    task_round=$((task_round+1))
+    /usr/sbin/diskutil list -plist external physical > "$task_temp/disks.plist" 2>> "$task_report/diskutil-errors.txt" || true
+    /usr/sbin/diskutil list external physical > "$task_temp/disks.txt" 2>> "$task_report/diskutil-errors.txt" || true
+    /usr/sbin/diskutil list -plist > "$task_temp/all-disks.plist" 2>> "$task_report/diskutil-errors.txt" || true
+    /usr/sbin/diskutil list > "$task_temp/all-disks.txt" 2>> "$task_report/diskutil-errors.txt" || true
+    : > "$task_temp/candidates.txt"
+    for task_list in "$task_temp/disks.plist" "$task_temp/all-disks.plist"; do
+        task_i=0
+        while [ "$task_i" -lt 1024 ]; do
+            task_disk=$(get_key "$task_list" "AllDisksAndPartitions:$task_i:DeviceIdentifier")
+            [ -n "$task_disk" ] || break
+            task_i=$((task_i+1))
+            printf '%s\n' "$task_disk" >> "$task_temp/candidates.txt"
+        done
+    done
+    /usr/bin/awk '/^\/dev\/disk[0-9]+[ \t]/ {name=$1; sub(/^\/dev\//,"",name); print name}' "$task_temp/disks.txt" "$task_temp/all-disks.txt" >> "$task_temp/candidates.txt"
+    /usr/bin/awk '/^disk[0-9]+$/' "$task_temp/candidates.txt" | /usr/bin/sort -u > "$task_temp/selected.txt"
+    {
+        echo "enumeration.round=$task_round"
+        if /usr/bin/plutil -lint -s "$task_temp/disks.plist" >/dev/null 2>&1; then echo "list.plist.valid=YES"; else echo "list.plist.valid=NO"; fi
+    } >> "$task_report/device-enumeration.txt"
 while IFS= read -r task_disk; do
     task_info="$task_temp/$task_disk.plist"
     task_text="$task_temp/$task_disk.txt"
     /usr/sbin/diskutil info -plist "$task_disk" > "$task_info" 2>> "$task_report/diskutil-errors.txt" || true
     /usr/sbin/diskutil info "$task_disk" > "$task_text" 2>> "$task_report/diskutil-errors.txt" || true
+    task_identity=$(get_key "$task_info" DeviceIdentifier)
+    [ -n "$task_identity" ] || task_identity=$(text_key "$task_text" 'Device Identifier')
+    if [ "$task_identity" != "$task_disk" ]; then
+        printf 'skipped=%s reason=DEVICE_IDENTITY_NOT_CONFIRMED\n' "$task_disk" >> "$task_report/device-enumeration.txt"
+        continue
+    fi
     task_whole=$(get_key "$task_info" Whole)
     task_internal=$(get_key "$task_info" Internal)
     task_bus=$(get_key "$task_info" BusProtocol)
@@ -164,6 +174,12 @@ while IFS= read -r task_disk; do
         } > "$task_report/$task_part-volume.txt"
     done
 done < "$task_temp/selected.txt"
+    [ "$task_count" -eq 0 ] || break
+    [ "$task_round" -ge 2 ] || /bin/sleep 2
+done
+if [ "$task_count" -eq 0 ] && /usr/bin/grep -q 'IOUSBHostDevice' "$task_report/usb-topology.txt"; then
+    echo "finding=USB_VISIBLE_NO_VERIFIED_BLOCK_DISK" >> "$task_report/device-enumeration.txt"
+fi
 {
     echo "BAO CAO booPhan - may $task_label"
     echo "So USB vat ly ben ngoai da doc: $task_count"
@@ -171,6 +187,10 @@ done < "$task_temp/selected.txt"
     echo "Cac muc can xem:"
     /usr/bin/grep -h '^finding=' "$task_report"/*audit.txt 2>/dev/null || true
     [ "$task_count" != 0 ] || echo "CHUA DOC DUOC USB: xem device-enumeration.txt va diskutil-errors.txt de biet ly do. Khong ket luan USB chua cam."
+    if [ "$task_count" -eq 0 ]; then
+        echo "Da thu lai va doi chieu ca danh sach day du. Neu may ao Windows dang giu USB, chuyen USB ve macOS roi chay lai."
+        /usr/bin/grep '^finding=' "$task_report/device-enumeration.txt" || true
+    fi
     echo "Khong co finding khong dong nghia firmware se hien USB trong Option."
     echo "Bao cao co the doc USB sau khi thu Normal tren iMac; khong bat buoc tao USB phu."
     echo "Serial may/Hardware UUID khong duoc thu thap; USB topology va ten volume van nam trong bao cao."

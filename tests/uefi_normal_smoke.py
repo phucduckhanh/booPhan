@@ -6,6 +6,8 @@ This does not emulate Apple firmware or validate WinPE/WIM patching.
 """
 import argparse
 import json
+import lzma
+import re
 from pathlib import Path
 import shutil
 import socket
@@ -22,7 +24,7 @@ def run(*args):
     subprocess.run([str(a) for a in args], check=True, stdout=subprocess.DEVNULL)
 
 
-def main(payload, work):
+def main(payload, work, secure_support=False, menu_checks=False):
     work.mkdir(parents=True, exist_ok=False)
     work = work.resolve()
     with zipfile.ZipFile(payload) as z:
@@ -32,6 +34,21 @@ def main(payload, work):
         mbr = z.read(boot)
         (work/'esp.img.xz').write_bytes(z.read(esp))
     verify(work/'esp.img.xz', work/'esp.img')
+    if secure_support:
+        (work/'esp.img').write_bytes(lzma.decompress((work/'esp.img.xz').read_bytes()))
+    if menu_checks:
+        # Instrument only this regular synthetic image; keep the shipped menu logic.
+        run('mcopy','-i',work/'esp.img','::/grub/grub.cfg',work/'menu-test-grub.cfg')
+        config=(work/'menu-test-grub.cfg').read_text()
+        serial_setup = """serial --unit=0 --speed=115200
+terminal_output --append serial
+function ventoy_cli_console { terminal_output console serial; }
+function ventoy_gui_console { terminal_output gfxterm serial; }
+"""
+        config=config.replace('#Main menu',serial_setup+'\n#Main menu',1)
+        (work/'menu-test-grub.cfg').write_text(config)
+        run('mcopy','-o','-i',work/'esp.img',work/'menu-test-grub.cfg','::/grub/grub.cfg')
+
 
     # A tiny x64 EFI deliberately returns EFI_ABORTED after proving the ISO
     # handoff. It uses a QEMU-only debug port, without console-library dependencies.
@@ -81,10 +98,11 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
     data = work/'data.img'
     with data.open('wb') as f: f.truncate((esp_first-2048)*512)
     run('mkfs.fat','-F','16','-n','BP_DATA',data)
-    run('mcopy','-i',data,work/'normal-probe.iso','::/normal-probe.iso')
+    run('mmd','-i',data,'::/Test')
+    run('mcopy','-i',data,work/'normal-probe.iso','::/Test/normal-probe.iso')
     run('mmd','-i',data,'::/ventoy')
     (work/'ventoy.json').write_text(json.dumps({'control':[
-        {'VTOY_MENU_TIMEOUT':'-1'}, {'VTOY_DEFAULT_IMAGE':'/normal-probe.iso'}]}))
+        {'VTOY_MENU_TIMEOUT':'-1'}, {'VTOY_DEFAULT_IMAGE':'/Test/normal-probe.iso'}]}))
     run('mcopy','-i',data,work/'ventoy.json','::/ventoy/ventoy.json')
     with disk.open('r+b') as f:
         f.write(mbr[:440]); f.seek(0x180); f.write(uuid.UUID(int=4).bytes_le)
@@ -102,6 +120,7 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
     debug=work/'qemu-debug.log'
     output=(work/'qemu-stderr.log').open('wb')
     proc=subprocess.Popen(['qemu-system-x86_64','-machine','q35', '-accel','tcg',
+        '-serial',f'file:{work/"menu-serial.log"}',
         '-m','512','-display','none','-no-reboot','-net','none',
         '-drive',f'if=pflash,format=raw,readonly=on,file={code}',
         '-drive',f'if=pflash,format=raw,file={work/"vars.fd"}',
@@ -127,7 +146,48 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
                 if 'return' in reply:return reply['return']
                 if 'error' in reply:raise RuntimeError(str(reply))
         command('qmp_capabilities')
-        actions={15:('snapshot','menu'),20:('enter',''),30:('enter',''),40:('snapshot','normal'),45:('enter',''),60:('enter','')}
+        if menu_checks:
+            serial_path=work/'menu-serial.log'
+            def serial_text(offset=0):
+                raw=serial_path.read_bytes()[offset:] if serial_path.exists() else b''
+                value=raw.decode('utf-8',errors='replace')
+                return re.sub(r'\x1b(?:\[[0-?]*[ -/]*[@-~]|[()][A-Z0-9])','',value)
+            def wait_text(value,offset=0,limit=15):
+                deadline=time.monotonic()+limit
+                while time.monotonic()<deadline:
+                    if value.lower() in serial_text(offset).lower():return
+                    time.sleep(.2)
+                command('screendump',{'filename':str(work/'menu-failure.ppm')})
+                raise RuntimeError('Menu did not display expected text: '+value)
+            def press(key):
+                command('human-monitor-command',{'command-line':'sendkey '+key})
+                time.sleep(1.0)
+            def snapshot(name):command('screendump',{'filename':str(work/(name+'.ppm'))})
+            wait_text('normal-probe.iso',limit=50)
+            snapshot('menu')
+            results=[]
+            for key,expected in [('f6','booPhan - Tools'),('f4','BOOTX64.EFI'),('f2','BP_DATA')]:
+                offset=serial_path.stat().st_size
+                press(key);wait_text(expected,offset);snapshot('menu-'+key)
+                results.append(key+': opened and returned');press('esc')
+            offset=serial_path.stat().st_size
+            press('f3');wait_text('Test',offset);snapshot('menu-f3');press('f3')
+            results.append('f3: tree/list toggled')
+            offset=serial_path.stat().st_size
+            press('f1');wait_text('F6',offset);snapshot('menu-f1');press('esc')
+            results.append('f1: help opened and returned')
+            press('f5');press('end');press('up')
+            snapshot('menu-f5')
+            offset=serial_path.stat().st_size
+            press('ret');wait_text('Read size 512 KiB',offset,limit=30)
+            wait_text('Press Enter to return.',offset,limit=30)
+            snapshot('usb-speed-result');press('ret');press('esc')
+            results.append('f5: actual 32/128/512 KiB read-speed test completed')
+            (work/'MENU-RESULT.txt').write_text('PASS\n'+'\n'.join(results)+'\n')
+            start=time.monotonic()
+
+        actions=({2:('enter',''),7:('enter',''),20:('snapshot','normal')} if menu_checks else
+                 {15:('snapshot','menu'),20:('enter',''),30:('enter',''),40:('snapshot','normal'),45:('enter',''),60:('enter','')})
         done=set()
         while time.monotonic()-start<85:
             now=time.monotonic()-start
@@ -155,6 +215,13 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
     # Read only after VM exit, never mount an image or access a host disk.
     subprocess.run(['mcopy','-i',str(disk)+f'@@{esp_first*512}',
                     '::/booPhan-BootLog.txt',str(work/'boot-log-utf16.txt')],check=False)
+    if secure_support:
+        subprocess.run(['mcopy','-i',str(disk)+f'@@{esp_first*512}',
+                        '::/booPhan-SecureBootLog.txt',str(work/'secure-route-utf16.txt')],check=True)
+        route=(work/'secure-route-utf16.txt').read_bytes().decode('utf-16')
+        (work/'secure-route.txt').write_text(route)
+        if 'route=direct' not in route or 'route=secure' in route:
+            raise RuntimeError('ON must select direct route on the non-Secure-Boot OVMF fixture')
     log=work/'boot-log-utf16.txt'
     if log.exists():
         (work/'boot-log.txt').write_text(log.read_bytes().decode('utf-16',errors='replace'))
@@ -171,4 +238,5 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--payload',type=Path,required=True);p.add_argument('--work',type=Path,required=True)
-    a=p.parse_args();main(a.payload,a.work)
+    p.add_argument('--secure-support',action='store_true');p.add_argument('--menu-checks',action='store_true')
+    a=p.parse_args();main(a.payload,a.work,a.secure_support,a.menu_checks)

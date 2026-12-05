@@ -40,3 +40,7 @@ Kết quả CI được lưu độc lập thời hạn giữ log ở [1.0.0-vali
 ## Kết quả 05/12 và bản 1.0.1
 
 1.0.0 đã vào desktop bằng Normal trên iMac; còn chậm. ICNS data trùng nguồn nhưng Tuxera chưa cung cấp FinderInfo root. Hộp YES thiếu xử lý sự kiện nên OK bị khóa; test validator cũ không đủ. Chi tiết, giới hạn và cách đo tiếp được lưu ở [hồ sơ 1.0.1](research/1.0.1-follow-up.md).
+
+## Bản 1.0.2
+
+[Nghiên cứu menu và Secure Boot Auto](research/1.0.2-follow-up.md) ghi ảnh F6 thiếu cấu hình, báo cáo IORegistry thấy USB nhưng danh sách filtered rỗng, sửa entry/DebugLib riêng VtoyShim, policy trạng thái firmware và kiểm tra menu. Kết quả 1.0.1 vẫn là mốc đối chiếu, không suy ra tính năng ON mới đã được thử trên iMac thật.

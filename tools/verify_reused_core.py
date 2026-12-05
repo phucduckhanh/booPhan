@@ -23,7 +23,7 @@ run=json.loads(subprocess.check_output(['gh','run','view',str(proof['run']),
     '--json','headSha,jobs'],text=True))
 if run['headSha']!=source:raise SystemExit('Wrong original build source')
 passed={j['name'] for j in run['jobs'] if j['conclusion']=='success'}
-if not {'build','windows-boot-tools','boot-image-validation'}<=passed:
+if not {'build','windows-boot-tools','boot-image-validation','boot-menu-and-auto'}<=passed:
     raise SystemExit('Original compile/FAT/OVMF/native gates did not all pass')
 kind=sys.argv[1]
 if kind not in ('native','payload'):raise SystemExit('Choose native or payload')

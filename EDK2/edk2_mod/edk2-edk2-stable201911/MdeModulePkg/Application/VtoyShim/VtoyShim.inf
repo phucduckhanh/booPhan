@@ -30,6 +30,7 @@
 
 [Sources]
   VtoyShim.h
+  BooPhanBootRoute.h
   VtoyShim.c
   sha256.c
   
