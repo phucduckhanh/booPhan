@@ -1,12 +1,12 @@
-# booPhan 1.0.0
+# booPhan 1.0.1
 
 Tạo USB khởi động nhiều ISO, phát triển từ [Ventoy](https://github.com/ventoy/Ventoy) của longpanda. Liên hệ: [@phucduckhanh](https://t.me/phucduckhanh).
 
-[Tải bản 1.0.0](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.0) · [Cài đặt và lấy log](DOC/DEPLOY.md) · [Checklist](DOC/CHECKLIST.md) · [Phát triển/kiểm thử](DOC/DEVELOPMENT.md)
+[Tải bản 1.0.1](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.1) · [Cài đặt và lấy log](DOC/DEPLOY.md) · [Checklist](DOC/CHECKLIST.md) · [Phát triển/kiểm thử](DOC/DEVELOPMENT.md)
 
 ## Sử dụng
 
-1. Trên Windows, mở `booPhan-1.0.0-Windows.exe`, chọn đúng USB theo model/dung lượng.
+1. Trên Windows, mở `booPhan-1.0.1-Windows.exe`, chọn đúng USB theo model/dung lượng.
 2. USB đã có booPhan: chọn **Update** để giữ vùng ISO. Cài mới: chọn **Install**, đọc cảnh báo xóa dữ liệu và nhập **YES** một lần.
 3. Chép ISO vào phân vùng **ファン**. Khởi động từ USB, chọn ISO → **Normal**.
 
@@ -23,7 +23,7 @@ Bộ cài tự chép icon Windows/macOS, metadata Finder và ẩn các tệp h�
 
 ## iMac và giới hạn xác nhận
 
-Cùng Socola’s Boot.ISO đã chạy Normal trên HP Pro SFF 400 G9. Người dùng xác nhận bản sửa entry EFI đã vào được ISO bằng Normal trên iMac16,1 Late 2015/EFI 1.10, nhưng chậm. Bản hoàn thiện giữ sửa lỗi này, thêm đọc theo sector/căn chỉnh thực tế, truyền lỗi I/O và read-ahead 64 KiB chỉ cho Apple EFI 1.x. **Không tự chuyển Normal sang WIMBOOT.** Cần đo lại tốc độ của gói 1.0.0 mới trên iMac thật; mô phỏng không thay thế thử phần cứng.
+Cùng Socola’s Boot.ISO đã chạy Normal trên HP Pro SFF 400 G9. Người dùng xác nhận bản sửa entry EFI đã vào được ISO bằng Normal trên iMac16,1 Late 2015/EFI 1.10, nhưng chậm. Bản hoàn thiện giữ sửa lỗi này, thêm đọc theo sector/căn chỉnh thực tế, truyền lỗi I/O và read-ahead 64 KiB chỉ cho Apple EFI 1.x. **Không tự chuyển Normal sang WIMBOOT.** Cần đo lại tốc độ của gói 1.0.1 mới trên iMac thật; mô phỏng không thay thế thử phần cứng.
 
 USB không hiện ở một iMac trước đây đã được xác định do cổng USB hỏng. Không suy rộng kết quả sang mọi ISO, firmware, PC Secure Boot, Mac có T2 hoặc Apple silicon. Công cụ thu log chạy được trên macOS Intel/Apple silicon; điều đó không có nghĩa USB boot x64 chạy được trên Apple silicon.
 

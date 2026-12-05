@@ -2,9 +2,9 @@
 
 ## Tải và triển khai
 
-Tải **booPhan-1.0.0.zip** tại [bản phát hành 1.0.0](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.0), giải nén ra một thư mục. Gói gồm bộ cài Windows, bộ thu log macOS và hướng dẫn. Có thể tải riêng EXE hoặc ZIP Diagnostics-macOS nếu chỉ cần một phần.
+Tải **booPhan-1.0.1.zip** tại [bản phát hành 1.0.1](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.1), giải nén ra một thư mục. Gói gồm bộ cài Windows, bộ thu log macOS và hướng dẫn. Có thể tải riêng EXE hoặc ZIP Diagnostics-macOS nếu chỉ cần một phần.
 
-- Windows: chạy `booPhan-1.0.0-Windows.exe`. Chọn đúng USB theo model/dung lượng. **Install xóa dữ liệu**; sao lưu trước. Chỉ nhập YES một lần, nhận mọi kiểu hoa/thường, ô nhập bắt đầu trống và có sẵn con trỏ. Update giữ vùng ISO và không chuyển MBR/GPT.
+- Windows: chạy `booPhan-1.0.1-Windows.exe`. Chọn đúng USB theo model/dung lượng. **Install xóa dữ liệu**; sao lưu trước. Chỉ nhập YES một lần, nhận mọi kiểu hoa/thường, ô nhập bắt đầu trống và có sẵn con trỏ. Update giữ vùng ISO và không chuyển MBR/GPT.
 - Giữ mặc định GPT/NTFS, Secure Boot Support tắt cho gói tự biên dịch chưa ký này. Mục Secure Boot Support khác Secure Boot trong firmware. Không bật mục này để kỳ vọng vượt xác minh chữ ký.
 - Chép `Socola's Boot.ISO` vào thư mục gốc **ファン**; không chép vào EFI booPhan. NTFS có thể chỉ đọc trên macOS: chép ISO bằng Windows hoặc trình điều khiển NTFS đã có quyền ghi.
 - iMac Intel: cắm trực tiếp cổng USB tốt, giữ Option khi khởi động → chọn icon USB/EFI Boot → ISO → **Normal**. HP: chọn USB UEFI trong boot menu.
@@ -14,7 +14,15 @@ Tải **booPhan-1.0.0.zip** tại [bản phát hành 1.0.0](https://github.com/p
 
 Hai phân vùng dùng hai bộ icon khác nhau. Các tệp icon, autorun và metadata được chép tự động, đặt Hidden/System. EFI là ESP không tự cấp ký tự ổ. Vùng ISO vẫn hiện để dùng bình thường. Khi bật xem tệp ẩn/protected files, bạn vẫn có thể thấy tệp hỗ trợ; không cần xóa chúng.
 
-Finder/Explorer có cache và chính sách icon riêng: tháo USB an toàn rồi cắm lại để xem. EFI chỉ hiện icon volume sau khi được chủ động gắn; icon Option là vị trí khác. Nếu thiếu icon, lấy InstallerLog và bộ log bên dưới; không áp dụng lại bằng Terminal sau mỗi lần cài.
+Finder/Explorer có cache và chính sách icon riêng: tháo USB an toàn rồi cắm lại để xem. EFI chỉ hiện icon volume sau khi được chủ động gắn; icon Option là vị trí khác.
+
+Nếu ổ **ファン** chưa hiện icon trên macOS/Tuxera, bấm đúp **Diagnostics-macOS/Ap-dung-icon-macOS.command**. Công cụ kích hoạt cờ icon bằng API của macOS, giữ các trường FinderInfo khác và kiểm tra đọc lại. Chỉ nhận volume USB ngoài tên ファン/booPhan có sẵn hai tệp icon; không định dạng hoặc tự gắn EFI. Đây là thao tác ghi metadata riêng, **Thu-log-booPhan.command vẫn chỉ đọc**. Nếu driver NTFS từ chối ghi hoặc icon vẫn chưa hiện, gửi `Reports/Icons-*.txt` cùng báo cáo; chưa coi việc đọc lại metadata là đã nghiệm thu hiển thị Finder trên mọi driver.
+
+## Đối chiếu tốc độ iMac và HP
+
+Trong menu booPhan nhấn **F5 → booPhan - USB read-speed test**. Phép thử chỉ đọc 32 MiB trên phân vùng dữ liệu ba lần với cỡ đọc 32/128/512 KiB; không ghi USB và không cần USB phụ. Chụp kết quả trên hai máy, dùng cùng chiếc USB/cùng ISO và cổng tốt. Kết quả chỉ hiện trên màn hình, không tự lưu. Phép thử đo đường đọc firmware trước Windows; không đại diện toàn bộ tốc độ giải nén WIM hay desktop WinPE.
+
+Sau đó chọn cùng ISO → **Normal**, đo thời gian tới desktop và thu log. Log mới ghi CPU/RAM của **máy thực sự boot**, tách khỏi thông số MacBook dùng thu log. Chưa kết luận chip/RAM là nguyên nhân chỉ từ việc iMac chậm; cũng chưa khẳng định 1.0.1 tăng tốc sau handoff. Giữ đường Normal và chính sách đọc đã chạy được ở 1.0.0.
 
 ## Lấy log trên macOS
 

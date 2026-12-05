@@ -43,6 +43,19 @@ jobs:
           msbuild VtoyJump\vtoyjump.sln /m /t:Build /p:Configuration=Release "/p:Platform=$platform" /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0
           if ($LASTEXITCODE -ne 0) { throw "WinPE helper build failed: $platform" }
         }
+    - name: Test production YES modal dialog and resource (no disk access)
+      if: inputs.reuse_boot_source == ''
+      shell: pwsh
+      run: python tests/verify_windows_yes_dialog.py
+    - name: Preserve YES dialog evidence even on failure
+      if: always()
+      shell: pwsh
+      run: |
+        $version=(Get-Content VERSION -Raw).Trim()
+        if (Test-Path build/preview) {
+          $files=Get-ChildItem build/preview -File | ForEach-Object {$_.FullName}
+          if ($files) { gh release upload "v$version" @files --clobber }
+        }
     - name: Test actual Windows icon writer on temporary NTFS VHD
       if: inputs.reuse_boot_source == ''
       shell: pwsh
@@ -148,7 +161,7 @@ jobs:
         PY
         python3 tests/verify_packaged_boot.py build/ventoy.disk.img.xz --output build/direct-efi.img
         fsck.fat -n build/direct-efi.img
-        python3 tests/uefi_normal_smoke.py --payload build/payload/booPhan-1.0.0-windows.zip --work build/normal-smoke
+        python3 tests/uefi_normal_smoke.py --payload "build/payload/booPhan-$(cat VERSION)-windows.zip" --work build/normal-smoke
 
     - name: Save synthetic boot evidence
       if: always()
@@ -246,12 +259,15 @@ jobs:
         stage="build/Diagnostics-macOS"
         sh tools/macos-diagnostics/build.sh "$stage"
         cp tools/macos-diagnostics/Thu-log-booPhan.command "$stage/"
+        cp tools/macos-diagnostics/Ap-dung-icon-macOS.command "$stage/"
+        "$stage/booPhan-icons" --self-test ICON/VolumeRoot/.VolumeIcon.icns
         cp tools/macos-diagnostics/README.md "$stage/README.md"
         cp DOC/DEPLOY.md "$stage/HUONG-DAN.md"
-        chmod +x "$stage/Thu-log-booPhan.command" "$stage/booPhan-audit"
+        chmod +x "$stage/"*.command "$stage/booPhan-audit" "$stage/booPhan-icons"
         printf 'booPhan %s\nSource: %s\nWorkflow: %s\n' "$version" "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$stage/BUILD-INFO.txt"
         lipo -info "$stage/booPhan-audit"
         codesign --verify --strict "$stage/booPhan-audit"
+        codesign --verify --strict "$stage/booPhan-icons"
         cd build
         zip -r "booPhan-$version-Diagnostics-macOS.zip" Diagnostics-macOS
         gh release upload "v$version" "booPhan-$version-Diagnostics-macOS.zip" --clobber

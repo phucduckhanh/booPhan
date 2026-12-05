@@ -38,6 +38,10 @@ try {
     return $true
   }
   [void][BooPhanPreview]::EnumChildWindows($window,$callback,[IntPtr]::Zero)
+  $caption = [System.Text.StringBuilder]::new(256)
+  [void][BooPhanPreview]::GetWindowText($window,$caption,256)
+  $expected = 'booPhan ver ' + (Get-Content (Join-Path $Stage 'ventoy/version') -Raw).Trim()
+  if ($caption.ToString() -ne $expected) { throw "Wrong installer title: $caption; expected $expected" }
   $texts | Set-Content (Join-Path $Output 'Windows-UI-text.txt')
   $rect = [BooPhanPreview+RECT]::new()
   if (-not [BooPhanPreview]::GetWindowRect($window,[ref]$rect)) { throw 'Window bounds unavailable' }

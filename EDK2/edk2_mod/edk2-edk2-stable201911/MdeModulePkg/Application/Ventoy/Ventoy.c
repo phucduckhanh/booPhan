@@ -203,6 +203,48 @@ STATIC VOID ventoy_log_platform_information(IN EFI_HANDLE ImageHandle)
     UnicodeSPrint(LogMarker, sizeof(LogMarker), L"nha_san_xuat=%a model=%a phien_ban_may=%a",
                   Manufacturer, ProductName, ProductVersion);
     ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
+
+    /* These are the boot machine's specifications, not the later log collector. */
+    SmbiosHandle = SMBIOS_HANDLE_PI_RESERVED;
+    SmbiosType = EFI_SMBIOS_TYPE_PROCESSOR_INFORMATION;
+    Status = Smbios->GetNext(Smbios, &SmbiosHandle, &SmbiosType, &Record, NULL);
+    if (!EFI_ERROR(Status) && Record != NULL &&
+        Record->Length >= OFFSET_OF(SMBIOS_TABLE_TYPE4, CurrentSpeed) + sizeof(UINT16))
+    {
+        SMBIOS_TABLE_TYPE4 *Cpu = (SMBIOS_TABLE_TYPE4 *)Record;
+        UnicodeSPrint(LogMarker, sizeof(LogMarker), L"boot_cpu=%a current_mhz=%u max_mhz=%u",
+                      ventoy_smbios_string(Record, Cpu->ProcessorVersion), Cpu->CurrentSpeed, Cpu->MaxSpeed);
+        ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
+    }
+    {
+        UINT64 TotalKiB = 0;
+        UINTN Count = 0, Unknown = 0, Iteration;
+        SmbiosHandle = SMBIOS_HANDLE_PI_RESERVED;
+        for (Iteration = 0; Iteration < 256; Iteration++)
+        {
+            SMBIOS_TABLE_TYPE17 *Memory;
+            SmbiosType = EFI_SMBIOS_TYPE_MEMORY_DEVICE;
+            Status = Smbios->GetNext(Smbios, &SmbiosHandle, &SmbiosType, &Record, NULL);
+            if (EFI_ERROR(Status) || Record == NULL) break;
+            if (Record->Length < OFFSET_OF(SMBIOS_TABLE_TYPE17, Size) + sizeof(UINT16))
+            { Unknown++; continue; }
+            Memory = (SMBIOS_TABLE_TYPE17 *)Record;
+            if (Memory->Size == 0) continue;
+            if (Memory->Size == 0xFFFF) { Unknown++; continue; }
+            if (Memory->Size == 0x7FFF)
+            {
+                if (Record->Length < OFFSET_OF(SMBIOS_TABLE_TYPE17, ExtendedSize) + sizeof(UINT32))
+                { Unknown++; continue; }
+                TotalKiB += (UINT64)(Memory->ExtendedSize & 0x7FFFFFFF) * 1024;
+            }
+            else if (Memory->Size & 0x8000) TotalKiB += Memory->Size & 0x7FFF;
+            else TotalKiB += (UINT64)Memory->Size * 1024;
+            Count++;
+        }
+        UnicodeSPrint(LogMarker, sizeof(LogMarker), L"boot_ram_known_mib=%Lu populated_modules=%u unknown_modules=%u",
+                      TotalKiB / 1024, (UINT32)Count, (UINT32)Unknown);
+        ventoy_write_boot_log(ImageHandle, LogMarker, EFI_SUCCESS);
+    }
 }
 
 STATIC VOID ventoy_utf8_to_unicode(IN CONST CHAR8 *Source, IN UINTN SourceBytes,

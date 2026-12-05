@@ -36,3 +36,7 @@ EXE phát hành SHA-256: `b85eb8493f3099dcadf2aec153062422636a7cd78d8a6972868e61
 Nguồn các nhánh thử cũ được giữ bằng tag `research/<tên-nhánh>`. Danh mục artifact cũ/hash/source và checkpoint ở [retired-builds.json](research/retired-builds.json); có thể bỏ release/tag phiên bản thử mà không mất nguồn đối chiếu.
 
 Kết quả CI được lưu độc lập thời hạn giữ log ở [1.0.0-validation.json](research/1.0.0-validation.json). Bộ test/log cũ (kể cả nguồn/license Probe và log build 00474bc) đã được đối chiếu SHA và chuyển nguyên vẹn vào Test-Evidence/Legacy-Research trước khi xóa release cũ. Chỉ còn release sản phẩm v1.0.0 và nhánh master; tám checkpoint research giữ nguồn thử.
+
+## Kết quả 05/12 và bản 1.0.1
+
+1.0.0 đã vào desktop bằng Normal trên iMac; còn chậm. ICNS data trùng nguồn nhưng Tuxera chưa cung cấp FinderInfo root. Hộp YES thiếu xử lý sự kiện nên OK bị khóa; test validator cũ không đủ. Chi tiết, giới hạn và cách đo tiếp được lưu ở [hồ sơ 1.0.1](research/1.0.1-follow-up.md).
