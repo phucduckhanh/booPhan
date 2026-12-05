@@ -1,5 +1,19 @@
 # Checklist booPhan 1.0.2
 
+## Bản hoàn thiện 20261205-r2
+
+- [x] Giữ 1.0.0 và 1.0.1; hoàn thiện tiếp 1.0.2, không đổi thành 1.0.1.
+- [x] Bỏ chữ “(Auto)”, không thay cơ chế Secure Boot đã có; mặc định OFF.
+- [x] Bỏ label UTF-8 khỏi autorun để Windows dùng nhãn Unicode thực; giữ hai bộ icon riêng và các tệp hỗ trợ ẩn.
+- [x] Icon macOS qua NSWorkspace setIcon và kiểm FinderInfo; lối mở ở thư mục chính kit; bộ log riêng chỉ đọc.
+- [x] Logo cửa sổ bộ cài 48 → 72 px theo DPI, nằm bên phải; mặc định tiếng Anh, giữ lựa chọn ngôn ngữ chủ động.
+- [x] Đối chiếu master/v1.1.19 ddea24e; bổ sung NixOS/Plugson/ZSTD còn thiếu, giữ các bản vá đã có và sửa iMac Normal.
+- [x] Ghi Edition/source lên EFI để phân biệt các lượt cùng số phiên bản; collector đọc lại từ EFI ẩn.
+- [x] Full compile a94d3066 (run 47504482189) và gói cuối 61bee30c (run 47507355816) qua đủ 8 job; tải lại kiểm CRC/SHA, quyền chạy, marker EFI ẩn, EXE trong kit, tiếng Anh/logo và giấy phép. Bộ bằng chứng tải lại khớp cả 57 mục; giữ nguyên ZIP bằng chứng lượt đầu bên trong.
+- [ ] Nghiệm thu Finder/Tuxera, ON và tốc độ WinPE trên máy thật; không suy ra từ mock/CI.
+
+[Hồ sơ bản hoàn thiện](research/1.0.2-refresh.md). Các mục dưới đây ghi lại lượt 1.0.2 đầu.
+
 - [x] Giữ OFF trực tiếp; ON chọn theo SecureBoot 0/absent/1, trạng thái lỗi không tự coi là OFF; không tắt firmware Secure Boot.
 - [x] Bộ nạp phụ có entry/DebugLib cho EFI cũ, marker và log riêng; first-stage shim được giữ.
 - [x] F6 có menu mặc định, giữ ưu tiên cấu hình riêng; rà F1–F6 và tham chiếu menu con.

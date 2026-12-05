@@ -1,5 +1,7 @@
 # booPhan 1.0.2
 
+Bản hoàn thiện **20261205-r2**: đối chiếu Ventoy 1.1.19/master, sửa tên ổ Windows, dùng API icon native trên macOS, logo bộ cài lớn hơn ở bên phải và mặc định tiếng Anh. Giữ các bản 1.0.0/1.0.1 để đối chiếu. [Chi tiết bản hoàn thiện](DOC/research/1.0.2-refresh.md).
+
 Tạo USB khởi động nhiều ISO, phát triển từ [Ventoy](https://github.com/ventoy/Ventoy) của longpanda. Liên hệ: [@phucduckhanh](https://t.me/phucduckhanh).
 
 [Tải bản 1.0.2](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.2) · [Cài đặt và lấy log](DOC/DEPLOY.md) · [Checklist](DOC/CHECKLIST.md) · [Phát triển/kiểm thử](DOC/DEVELOPMENT.md)

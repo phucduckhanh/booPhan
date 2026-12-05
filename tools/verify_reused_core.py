@@ -28,7 +28,16 @@ if not {'build','windows-boot-tools','boot-image-validation','boot-menu-and-auto
 kind=sys.argv[1]
 if kind not in ('native','payload'):raise SystemExit('Choose native or payload')
 out=Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True)
-subprocess.run(['gh','release','download',proof['release'],'--pattern',proof[kind],
+artifact_tag=proof['release']
+if proof.get('release_id'):
+    # Draft promotion may rename the tag; the release object and artifact hashes
+    # stay fixed. This changes location only, never the four required CI gates.
+    release_id=int(proof['release_id'])
+    if release_id<=0:raise SystemExit('Invalid artifact release identity')
+    repository=subprocess.check_output(['gh','repo','view','--json','nameWithOwner','--jq','.nameWithOwner'],text=True).strip()
+    release=json.loads(subprocess.check_output(['gh','api','repos/'+repository+'/releases/'+str(release_id)],text=True))
+    artifact_tag=release['tag_name']
+subprocess.run(['gh','release','download',artifact_tag,'--pattern',proof[kind],
                 '--dir',str(out),'--clobber'],check=True)
 path=out/proof[kind]
 if hashlib.sha256(path.read_bytes()).hexdigest()!=proof[kind+'_sha256']:

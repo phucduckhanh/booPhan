@@ -59,7 +59,20 @@ int main(int argc, char **argv) {
         disk = Path(letter + ":\\")
         metadata = Path("\\\\?\\" + letter + ":\\._.")
         try:
+            # Reproduce the user's case: a valid Unicode NTFS label with an old
+            # UTF-8 autorun override that Explorer can decode as an ANSI label.
+            set_label=ctypes.windll.kernel32.SetVolumeLabelW
+            set_label.argtypes=[ctypes.c_wchar_p,ctypes.c_wchar_p]
+            assert set_label(str(disk), '\u30d5\u30a1\u30f3')
+            (disk/'autorun.inf').write_bytes(b'[autorun]\nlabel='+ '\u30d5\u30a1\u30f3'.encode('utf-8')+b'\n')
             subprocess.run([str(work / "icons.exe"), letter], cwd=work, check=True)
+            assert (disk/'autorun.inf').read_bytes().isascii()
+            assert b'label=' not in (disk/'autorun.inf').read_bytes().lower()
+            label=ctypes.create_unicode_buffer(260)
+            get_info=ctypes.windll.kernel32.GetVolumeInformationW
+            get_info.argtypes=[ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_uint32,ctypes.c_void_p,ctypes.c_void_p,ctypes.c_void_p,ctypes.c_void_p,ctypes.c_uint32]
+            assert get_info(str(disk),label,260,None,None,None,None,0)
+            assert label.value=='\u30d5\u30a1\u30f3'
             for name in ("booPhan.ico", ".VolumeIcon.icns", "booPhan.png", "autorun.inf"):
                 assert (disk / name).read_bytes() == (ROOT / "ICON/VolumeRoot" / name).read_bytes(), name
                 attr = ctypes.windll.kernel32.GetFileAttributesW(str(disk / name))

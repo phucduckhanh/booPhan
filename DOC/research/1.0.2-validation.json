@@ -1,588 +1,97 @@
 {
   "version": "1.0.2",
-  "package_source": "081874ff9b30c81e748edd966951a7143c4b1b4f",
-  "compiled_core_source": "081874ff9b30c81e748edd966951a7143c4b1b4f",
-  "ci": {
-    "conclusion": "success",
-    "databaseId": 47484603036,
-    "headSha": "081874ff9b30c81e748edd966951a7143c4b1b4f",
-    "jobs": [
-      {
-        "completedAt": "2026-12-05T05:35:39Z",
-        "conclusion": "success",
-        "databaseId": 145563214533,
-        "name": "macos-diagnostics",
-        "startedAt": "2026-12-05T05:35:27Z",
-        "status": "completed",
-        "steps": [
-          {
-            "completedAt": "2026-12-05T05:35:27Z",
-            "conclusion": "success",
-            "name": "Set up job",
-            "number": 1,
-            "startedAt": "2026-12-05T05:35:27Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:35:32Z",
-            "conclusion": "success",
-            "name": "Run actions/checkout@v4",
-            "number": 2,
-            "startedAt": "2026-12-05T05:35:27Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:35:37Z",
-            "conclusion": "success",
-            "name": "Build universal read-only collector",
-            "number": 3,
-            "startedAt": "2026-12-05T05:35:32Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:35:37Z",
-            "conclusion": "success",
-            "name": "Post Run actions/checkout@v4",
-            "number": 6,
-            "startedAt": "2026-12-05T05:35:37Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:35:37Z",
-            "conclusion": "success",
-            "name": "Complete job",
-            "number": 7,
-            "startedAt": "2026-12-05T05:35:37Z",
-            "status": "completed"
-          }
-        ],
-        "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47484603036/job/145563214533"
-      },
-      {
-        "completedAt": "2026-12-05T05:36:35Z",
-        "conclusion": "success",
-        "databaseId": 145563214764,
-        "name": "windows-boot-tools",
-        "startedAt": "2026-12-05T05:35:27Z",
-        "status": "completed",
-        "steps": [
-          {
-            "completedAt": "2026-12-05T05:35:28Z",
-            "conclusion": "success",
-            "name": "Set up job",
-            "number": 1,
-            "startedAt": "2026-12-05T05:35:27Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:35:35Z",
-            "conclusion": "success",
-            "name": "Run actions/checkout@v4",
-            "number": 2,
-            "startedAt": "2026-12-05T05:35:28Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:35:35Z",
-            "conclusion": "success",
-            "name": "Run microsoft/setup-msbuild@v2",
-            "number": 3,
-            "startedAt": "2026-12-05T05:35:35Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:35:40Z",
-            "conclusion": "success",
-            "name": "Require the exact prepared release target",
-            "number": 4,
-            "startedAt": "2026-12-05T05:35:35Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:35:40Z",
-            "conclusion": "skipped",
-            "name": "Verify unchanged validated native inputs",
-            "number": 5,
-            "startedAt": "2026-12-05T05:35:40Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:15Z",
-            "conclusion": "success",
-            "name": "Compile Windows GUI and both WinPE helpers from this source",
-            "number": 6,
-            "startedAt": "2026-12-05T05:35:40Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:24Z",
-            "conclusion": "success",
-            "name": "Test production YES modal dialog and resource (no disk access)",
-            "number": 7,
-            "startedAt": "2026-12-05T05:36:15Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:26Z",
-            "conclusion": "success",
-            "name": "Preserve YES dialog evidence even on failure",
-            "number": 8,
-            "startedAt": "2026-12-05T05:36:24Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:30Z",
-            "conclusion": "success",
-            "name": "Test actual Windows icon writer on temporary NTFS VHD",
-            "number": 9,
-            "startedAt": "2026-12-05T05:36:26Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:32Z",
-            "conclusion": "success",
-            "name": "Preserve matching native tools for the full payload build",
-            "number": 10,
-            "startedAt": "2026-12-05T05:36:30Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:34Z",
-            "conclusion": "success",
-            "name": "Post Run actions/checkout@v4",
-            "number": 20,
-            "startedAt": "2026-12-05T05:36:32Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:34Z",
-            "conclusion": "success",
-            "name": "Complete job",
-            "number": 21,
-            "startedAt": "2026-12-05T05:36:34Z",
-            "status": "completed"
-          }
-        ],
-        "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47484603036/job/145563214764"
-      },
-      {
-        "completedAt": "2026-12-05T05:56:55Z",
-        "conclusion": "success",
-        "databaseId": 145563530110,
-        "name": "build",
-        "startedAt": "2026-12-05T05:36:38Z",
-        "status": "completed",
-        "steps": [
-          {
-            "completedAt": "2026-12-05T05:36:40Z",
-            "conclusion": "success",
-            "name": "Set up job",
-            "number": 1,
-            "startedAt": "2026-12-05T05:36:39Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:45Z",
-            "conclusion": "success",
-            "name": "Run actions/checkout@v4",
-            "number": 2,
-            "startedAt": "2026-12-05T05:36:40Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:45Z",
-            "conclusion": "success",
-            "name": "Identify versioned release build",
-            "number": 3,
-            "startedAt": "2026-12-05T05:36:45Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:46Z",
-            "conclusion": "success",
-            "name": "Require a prepared destination before compiling",
-            "number": 4,
-            "startedAt": "2026-12-05T05:36:45Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:47Z",
-            "conclusion": "success",
-            "name": "Restore this exact commit's boot payload",
-            "number": 5,
-            "startedAt": "2026-12-05T05:36:46Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:51Z",
-            "conclusion": "success",
-            "name": "Test Normal handoff and disk regressions",
-            "number": 6,
-            "startedAt": "2026-12-05T05:36:47Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:52Z",
-            "conclusion": "success",
-            "name": "Install matching rebuilt Windows boot tools",
-            "number": 7,
-            "startedAt": "2026-12-05T05:36:51Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:36:52Z",
-            "conclusion": "skipped",
-            "name": "Reuse only byte-verified payload with unchanged compiled inputs",
-            "number": 8,
-            "startedAt": "2026-12-05T05:36:52Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:56:45Z",
-            "conclusion": "success",
-            "name": "Run docker compose up",
-            "number": 9,
-            "startedAt": "2026-12-05T05:36:52Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:56:47Z",
-            "conclusion": "success",
-            "name": "Cache completed payload before external transfer",
-            "number": 10,
-            "startedAt": "2026-12-05T05:56:45Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:56:52Z",
-            "conclusion": "success",
-            "name": "Preserve matching build files in the draft release",
-            "number": 11,
-            "startedAt": "2026-12-05T05:56:47Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:56:52Z",
-            "conclusion": "success",
-            "name": "Post Run actions/checkout@v4",
-            "number": 22,
-            "startedAt": "2026-12-05T05:56:52Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:56:52Z",
-            "conclusion": "success",
-            "name": "Complete job",
-            "number": 23,
-            "startedAt": "2026-12-05T05:56:52Z",
-            "status": "completed"
-          }
-        ],
-        "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47484603036/job/145563530110"
-      },
-      {
-        "completedAt": "2026-12-05T05:58:37Z",
-        "conclusion": "success",
-        "databaseId": 145568880111,
-        "name": "boot-image-validation",
-        "startedAt": "2026-12-05T05:56:58Z",
-        "status": "completed",
-        "steps": [
-          {
-            "completedAt": "2026-12-05T05:56:59Z",
-            "conclusion": "success",
-            "name": "Set up job",
-            "number": 1,
-            "startedAt": "2026-12-05T05:56:58Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:57:03Z",
-            "conclusion": "success",
-            "name": "Run actions/checkout@v4",
-            "number": 2,
-            "startedAt": "2026-12-05T05:56:59Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:57:06Z",
-            "conclusion": "success",
-            "name": "Download the matching boot payload",
-            "number": 3,
-            "startedAt": "2026-12-05T05:57:03Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:58:22Z",
-            "conclusion": "success",
-            "name": "Verify packaged EFI conversion and FAT directory integrity",
-            "number": 4,
-            "startedAt": "2026-12-05T05:57:06Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:58:35Z",
-            "conclusion": "success",
-            "name": "Save synthetic boot evidence",
-            "number": 5,
-            "startedAt": "2026-12-05T05:58:22Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:58:35Z",
-            "conclusion": "success",
-            "name": "Post Run actions/checkout@v4",
-            "number": 10,
-            "startedAt": "2026-12-05T05:58:35Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:58:35Z",
-            "conclusion": "success",
-            "name": "Complete job",
-            "number": 11,
-            "startedAt": "2026-12-05T05:58:35Z",
-            "status": "completed"
-          }
-        ],
-        "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47484603036/job/145568880111"
-      },
-      {
-        "completedAt": "2026-12-05T06:00:44Z",
-        "conclusion": "success",
-        "databaseId": 145569307624,
-        "name": "boot-menu-and-auto",
-        "startedAt": "2026-12-05T05:58:40Z",
-        "status": "completed",
-        "steps": [
-          {
-            "completedAt": "2026-12-05T05:58:41Z",
-            "conclusion": "success",
-            "name": "Set up job",
-            "number": 1,
-            "startedAt": "2026-12-05T05:58:41Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:58:45Z",
-            "conclusion": "success",
-            "name": "Run actions/checkout@v4",
-            "number": 2,
-            "startedAt": "2026-12-05T05:58:41Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T05:59:03Z",
-            "conclusion": "success",
-            "name": "Install isolated boot-test tools and matching payload",
-            "number": 3,
-            "startedAt": "2026-12-05T05:58:45Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:00:38Z",
-            "conclusion": "success",
-            "name": "Exercise F1-F6, actual USB speed test, and ON auto-direct handoff",
-            "number": 4,
-            "startedAt": "2026-12-05T05:59:03Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:00:42Z",
-            "conclusion": "success",
-            "name": "Preserve menu and auto-route evidence",
-            "number": 5,
-            "startedAt": "2026-12-05T06:00:38Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:00:42Z",
-            "conclusion": "success",
-            "name": "Post Run actions/checkout@v4",
-            "number": 10,
-            "startedAt": "2026-12-05T06:00:42Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:00:42Z",
-            "conclusion": "success",
-            "name": "Complete job",
-            "number": 11,
-            "startedAt": "2026-12-05T06:00:42Z",
-            "status": "completed"
-          }
-        ],
-        "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47484603036/job/145569307624"
-      },
-      {
-        "completedAt": "2026-12-05T06:01:35Z",
-        "conclusion": "success",
-        "databaseId": 145569865861,
-        "name": "windows-single-file",
-        "startedAt": "2026-12-05T06:00:47Z",
-        "status": "completed",
-        "steps": [
-          {
-            "completedAt": "2026-12-05T06:00:48Z",
-            "conclusion": "success",
-            "name": "Set up job",
-            "number": 1,
-            "startedAt": "2026-12-05T06:00:48Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:00:56Z",
-            "conclusion": "success",
-            "name": "Run actions/checkout@v4",
-            "number": 2,
-            "startedAt": "2026-12-05T06:00:48Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:00:56Z",
-            "conclusion": "success",
-            "name": "Run microsoft/setup-msbuild@v2",
-            "number": 3,
-            "startedAt": "2026-12-05T06:00:56Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:01:01Z",
-            "conclusion": "success",
-            "name": "Download the matching boot payload",
-            "number": 4,
-            "startedAt": "2026-12-05T06:00:56Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:01:27Z",
-            "conclusion": "success",
-            "name": "Build the branded Windows interface",
-            "number": 5,
-            "startedAt": "2026-12-05T06:01:01Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:01:30Z",
-            "conclusion": "success",
-            "name": "Save installer and checksums for verification",
-            "number": 6,
-            "startedAt": "2026-12-05T06:01:27Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:01:32Z",
-            "conclusion": "success",
-            "name": "Preserve preview even when its assertions fail",
-            "number": 7,
-            "startedAt": "2026-12-05T06:01:30Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:01:34Z",
-            "conclusion": "success",
-            "name": "Post Run actions/checkout@v4",
-            "number": 14,
-            "startedAt": "2026-12-05T06:01:32Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:01:34Z",
-            "conclusion": "success",
-            "name": "Complete job",
-            "number": 15,
-            "startedAt": "2026-12-05T06:01:34Z",
-            "status": "completed"
-          }
-        ],
-        "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47484603036/job/145569865861"
-      },
-      {
-        "completedAt": "2026-12-05T06:01:51Z",
-        "conclusion": "success",
-        "databaseId": 145570114080,
-        "name": "complete-kit",
-        "startedAt": "2026-12-05T06:01:38Z",
-        "status": "completed",
-        "steps": [
-          {
-            "completedAt": "2026-12-05T06:01:39Z",
-            "conclusion": "success",
-            "name": "Set up job",
-            "number": 1,
-            "startedAt": "2026-12-05T06:01:39Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:01:43Z",
-            "conclusion": "success",
-            "name": "Run actions/checkout@v4",
-            "number": 2,
-            "startedAt": "2026-12-05T06:01:39Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:01:49Z",
-            "conclusion": "success",
-            "name": "Assemble deployable kit with executable macOS scripts",
-            "number": 3,
-            "startedAt": "2026-12-05T06:01:43Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:01:49Z",
-            "conclusion": "success",
-            "name": "Post Run actions/checkout@v4",
-            "number": 6,
-            "startedAt": "2026-12-05T06:01:49Z",
-            "status": "completed"
-          },
-          {
-            "completedAt": "2026-12-05T06:01:49Z",
-            "conclusion": "success",
-            "name": "Complete job",
-            "number": 7,
-            "startedAt": "2026-12-05T06:01:49Z",
-            "status": "completed"
-          }
-        ],
-        "url": "https://github.com/phucduckhanh/booPhan/actions/runs/47484603036/job/145570114080"
-      }
-    ],
-    "status": "completed"
+  "edition": "20261205-r2",
+  "package_source": "61bee30cfd88f759cf960a6eb9db50822335fe42",
+  "compiled_core_source": "a94d3066c5b498ac2caf03b1c10d3b31be6da27f",
+  "release_ci": 47507355816,
+  "product_sha256": {
+    "booPhan-1.0.2-Windows.exe": "d6146c5c5cf44f6a31f4882c7d801039214ea3be8a8ef215a02470faa67456ae",
+    "booPhan-1.0.2-Diagnostics-macOS.zip": "60513c91e5bbe3bba0009682c737e36dcd82641f7fd15a76983156f539e6cbc1",
+    "booPhan-1.0.2.zip": "b76f3b92f4a791313198ecefcfa9d4316206d4f212b8b7d86602f33a4de4cf7d"
   },
-  "local_package_checks": {
-    "source": "081874ff9b30c81e748edd966951a7143c4b1b4f",
-    "run": 47484603036,
-    "product_sha256": {
-      "booPhan-1.0.2-Windows.exe": "3971c2c0fd04ebb89c435420bb23e5addc3ac369aa7e8fa2ff32fa37dd3013f2",
-      "booPhan-1.0.2-Diagnostics-macOS.zip": "16f45e2fc9b0e0d957b66e2234eab0cfcb1ccea5cd92dbcfa938bd7734ea4526",
-      "booPhan-1.0.2.zip": "fe5924b486c43b2bf63454da9e708e6ac6ce46d27eeff083c0485017925fe09c",
-      "booPhan-1.0.2-Test-Evidence.zip": "1b447ff19168f11a7945c3ef15b5d0bdf28a4bd16e1a3bcc296c6296122296e1"
+  "core_artifact_sha256": {
+    "Windows-boot-tools.zip": "cd9f9865a9ef81c79b7e8d82e4198517248b7786a4ddf06bc233e49db81842ac",
+    "booPhan-1.0.2-windows.zip": "d9c2ea0d089536cdcaeb9f8d8414b5a33a4780ed63fae7447646b2ab4085124e"
+  },
+  "macos": {
+    "booPhan-audit": {
+      "sha256": "c9e4010d8a63ce5ea634738b9950e27ebc73e6da3b6af168fe9c9dda7843c196",
+      "architectures": [
+        "x86_64",
+        "arm64"
+      ],
+      "codesign": "valid ad-hoc"
     },
-    "kit_crc_ok": true,
-    "kit_exe_matches_download": true,
-    "guide_and_license_match_source": true,
-    "macos_executable_modes": true,
-    "ui": "Restored full window, title booPhan ver 1.0.2, footer and contact visually checked",
-    "menus": "F1-F6 snapshots checked; serial contains three actual 32 MiB read-speed results",
-    "limits": "No physical iMac, real WinPE performance, SecureBoot=1 trust, or Finder/Tuxera display acceptance"
+    "booPhan-icons": {
+      "sha256": "8784a28367bdf992c86262a350764be4c18d7b0ab99466e606ab9f76a06aad05",
+      "architectures": [
+        "x86_64",
+        "arm64"
+      ],
+      "codesign": "valid ad-hoc"
+    }
   },
-  "preflight": {
-    "run": 47484289393,
-    "test_source": "081874ff9b30c81e748edd966951a7143c4b1b4f",
-    "payload_source": "9c475cabf4f5eec45d894fb1a0ac0c61f059b632",
-    "status": "supplementary only; final release independently passed all seven gates"
+  "kit_crc": true,
+  "embedded_exe_identity": true,
+  "macos_executable_modes": true,
+  "usb_source_marker_hidden": true,
+  "english_ui": true,
+  "no_auto_suffix_format": true,
+  "license_and_guide_match": true,
+  "limits": [
+    "Physical iMac ON and firmware trust remain unverified",
+    "WinPE timing after handoff not measured",
+    "Temporary APFS icon check does not certify actual Finder/Tuxera display",
+    "Linux hooks compiled and reviewed; not every real Linux ISO tested"
+  ],
+  "ci": {
+    "run": 47507355816,
+    "source": "61bee30cfd88f759cf960a6eb9db50822335fe42",
+    "conclusion": "success",
+    "jobs": {
+      "release-context": "success",
+      "macos-diagnostics": "success",
+      "windows-boot-tools": "success",
+      "build": "success",
+      "boot-image-validation": "success",
+      "boot-menu-and-auto": "success",
+      "windows-single-file": "success",
+      "complete-kit": "success"
+    }
+  },
+  "compiled_core_ci": {
+    "run": 47504482189,
+    "source": "a94d3066c5b498ac2caf03b1c10d3b31be6da27f",
+    "conclusion": "success",
+    "jobs": {
+      "release-context": "success",
+      "macos-diagnostics": "success",
+      "windows-boot-tools": "success",
+      "build": "success",
+      "boot-image-validation": "success",
+      "boot-menu-and-auto": "success",
+      "windows-single-file": "success",
+      "complete-kit": "success"
+    }
   },
   "evidence_archive": {
     "name": "booPhan-1.0.2-Test-Evidence.zip",
-    "sha256": "1b447ff19168f11a7945c3ef15b5d0bdf28a4bd16e1a3bcc296c6296122296e1",
-    "verified": "Downloaded again; CRC and every manifest hash match"
+    "sha256": "c8aec890c7f3cb832226d5d4b2b6499ea2768a933707aa74f2cfcff307d7b45b",
+    "roundtrip": "Downloaded again; CRC and all 57 manifest entries passed",
+    "previous_evidence_sha256": "1b447ff19168f11a7945c3ef15b5d0bdf28a4bd16e1a3bcc296c6296122296e1",
+    "previous_evidence": "Legacy-Initial/Test-Evidence.zip retained intact, original 98 entries verified"
   },
-  "hardware_pending": [
-    "ON on physical iMac; first-stage shim can fail before helper execution",
-    "Secure Boot enabled trust/signing/dbx/SBAT combinations",
-    "WinPE performance after handoff on iMac and HP",
-    "Finder/Tuxera volume icon display"
-  ]
+  "retained_releases": [
+    "v1.0.0",
+    "v1.0.1"
+  ],
+  "release_id": 470184215,
+  "release_tag": "v1.0.2",
+  "synthetic_checks": {
+    "normal": "Windows-dispatch image chain to EFI probe; no WIMBOOT fallback",
+    "menu": "F1-F6 opened and returned; actual 32/128/512 KiB read tests",
+    "on_route": "Non-Secure-Boot OVMF selected direct route; not a firmware trust test",
+    "windows": "Actual production YES dialog, NTFS VHD Unicode label/icon writer, compiled English UI screenshot",
+    "macos": "Shipped universal binaries, strict ad-hoc signature and executable bits, native icon API on temporary APFS, read-only audit image hash unchanged"
+  }
 }

@@ -1,5 +1,13 @@
 # Phát triển và kiểm thử
 
+## Build bản thay thế cùng số phiên bản
+
+Giữ các release đang dùng trong lúc kiểm tra. Tạo draft candidate riêng trỏ đúng SHA của nhánh, rồi chạy `ci.yml` với input `release_tag` là tag candidate. Cổng `release-context` yêu cầu draft và target đúng GITHUB_SHA, nên không thể vô tình ghi vào release đã công bố. Ví dụ: `gh workflow run ci.yml --ref release-1.0.2-refresh -f release_tag=candidate-1.0.2-20261205-r2`.
+
+Docker cần nguồn nhận diện đầy đủ: `BOOPHAN_BUILD_SOURCE="$(git rev-parse HEAD)" docker compose up --abort-on-container-exit --exit-code-from ventoy`. Không phụ thuộc Git được cài trong container. Bản r2 ghi VERSION/BUILD_EDITION/source trên EFI; bộ thu đọc lại kể cả EFI đang ẩn.
+
+Chỉ dùng `reuse_boot_source` sau khi bốn job cố định của đúng nguồn lõi đã thành công, toàn bộ đầu vào biên dịch giữ nguyên và cả hai hash artifact khớp validated-core.json. Khi chỉ đóng gói/tài liệu thay đổi, ghi riêng package source và compiled core source; không đổi nhãn binary cũ thành một lõi mới. Giấy phép ZSTD và các thành phần được kèm trong EXE/kit. Bằng chứng của lượt 1.0.2 đầu được giữ nguyên ZIP/manifest trước khi thay release.
+
 Nguồn sản phẩm ở master, phiên bản trong VERSION. Bộ cài phát hành có BUILD-INFO.txt chứa commit/workflow; SHA256SUM.txt xác định đúng tệp. Không ghi đè artifact của commit khác vào cùng một lần phát hành. Lịch sử Git giữ các mốc nghiên cứu cũ.
 
 ## Kiểm tra cục bộ

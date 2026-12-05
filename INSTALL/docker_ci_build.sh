@@ -1,6 +1,10 @@
 #!/bin/sh
 
 VTOY_PATH=$PWD/..
+case "$BOOPHAN_BUILD_SOURCE" in
+    ''|*[!0-9a-f]*) echo 'Set BOOPHAN_BUILD_SOURCE to the exact source commit before building.'; exit 1;;
+esac
+[ "${#BOOPHAN_BUILD_SOURCE}" = 40 ] || exit 1
 
 date +"%Y/%m/%d %H:%M:%S"
 echo downloading environment ...

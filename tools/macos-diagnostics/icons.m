@@ -10,6 +10,12 @@ static BOOL Apply(NSString *root, NSString *icon) {
     ssize_t size = getxattr(root.fileSystemRepresentation,"com.apple.FinderInfo",info,sizeof(info),0,0);
     if (size < 0 && errno != ENOATTR) { perror("FinderInfo read"); return NO; }
     if (size >= 0 && size != sizeof(info)) { fprintf(stderr,"Unexpected FinderInfo size; preserved\n"); return NO; }
+    /* Ask macOS to create its native icon/resource metadata through the active
+       filesystem driver; Windows ADS alone is not exposed by every NTFS driver. */
+    if (![NSWorkspace.sharedWorkspace setIcon:image forFile:root options:0]) {
+        fprintf(stderr,"Native icon API failed (volume or NTFS driver may be read only)\n");
+        return NO;
+    }
     /* Preserve all Finder fields and enable kHasCustomIcon (big endian 0x0400). */
     info[8] |= 4;
     if (setxattr(root.fileSystemRepresentation,"com.apple.FinderInfo",info,sizeof(info),0,0)) {
@@ -19,6 +25,7 @@ static BOOL Apply(NSString *root, NSString *icon) {
     if (getxattr(root.fileSystemRepresentation,"com.apple.FinderInfo",check,sizeof(check),0,0)!=32 ||
         memcmp(check,info,32)) { fprintf(stderr,"FinderInfo readback failed\n"); return NO; }
     [[NSWorkspace sharedWorkspace] noteFileSystemChanged:root];
+    printf("native_icon_api=SUCCESS\n");
     printf("FinderInfo.custom_icon=YES volume=%s\n",root.lastPathComponent.UTF8String);
     return YES;
 }

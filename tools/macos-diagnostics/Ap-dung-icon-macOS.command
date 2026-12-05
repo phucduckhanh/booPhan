@@ -4,8 +4,8 @@ set -u
 task_here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 mkdir -p "$task_here/Reports" || exit 1
 task_log="$task_here/Reports/Icons-$(date '+%Y%m%d-%H%M%S').txt"
-echo 'booPhan - ap dung icon cho USB dang gan tren macOS'
-echo 'Chi cap nhat co icon Finder; khong format, khong mount EFI, khong sua ISO.'
+echo 'booPhan - apply icons to the mounted USB on macOS'
+echo 'Applies USB icons and Finder metadata. No formatting, EFI mounting, or ISO changes.'
 "$task_here/booPhan-icons" 2>&1 | tee "$task_log"
 task_status=${PIPESTATUS[0]}
 echo "Ket qua: $task_status. Log: $task_log"
