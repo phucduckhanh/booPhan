@@ -9,6 +9,8 @@ public class BooPhanPreview {
   [StructLayout(LayoutKind.Sequential)] public struct RECT {public int Left,Top,Right,Bottom;}
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+  [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int command);
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
   public delegate bool EnumProc(IntPtr h,IntPtr p);
   [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr h,EnumProc f,IntPtr p);
   [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
@@ -18,7 +20,7 @@ public class BooPhanPreview {
 $Stage = (Resolve-Path $Stage).Path
 New-Item -ItemType Directory -Force $Output | Out-Null
 $Output = (Resolve-Path $Output).Path
-$app = Start-Process -FilePath (Join-Path $Stage 'booPhan.exe') -WorkingDirectory $Stage -PassThru
+$app = Start-Process -FilePath (Join-Path $Stage 'booPhan.exe') -WorkingDirectory $Stage -WindowStyle Normal -PassThru
 try {
   for ($attempt=0; $attempt -lt 30; $attempt++) {
     Start-Sleep -Milliseconds 500
@@ -28,7 +30,9 @@ try {
   }
   $window = $app.MainWindowHandle
   if ($window -eq 0) { throw 'No installer UI window' }
+  [void][BooPhanPreview]::ShowWindowAsync($window,9)
   Start-Sleep -Seconds 2
+  if ([BooPhanPreview]::IsIconic($window)) { throw 'Installer preview remained minimized' }
   $texts = [System.Collections.Generic.List[string]]::new()
   $callback = [BooPhanPreview+EnumProc]{ param($handle,$parameter)
     $text = [System.Text.StringBuilder]::new(1024)
@@ -45,6 +49,7 @@ try {
   $texts | Set-Content (Join-Path $Output 'Windows-UI-text.txt')
   $rect = [BooPhanPreview+RECT]::new()
   if (-not [BooPhanPreview]::GetWindowRect($window,[ref]$rect)) { throw 'Window bounds unavailable' }
+  if ($rect.Right-$rect.Left -lt 300 -or $rect.Bottom-$rect.Top -lt 250) { throw 'Preview must contain the restored installer window' }
   $bitmap = [System.Drawing.Bitmap]::new($rect.Right-$rect.Left,$rect.Bottom-$rect.Top)
   $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
   $dc = $graphics.GetHdc()

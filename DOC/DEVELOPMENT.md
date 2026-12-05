@@ -11,7 +11,7 @@ sh -n INSTALL/tool/ventoy_lib.sh
 sh tools/macos-diagnostics/build.sh /tmp/boophan-audit-build
 ```
 
-Test chỉ dùng RAM/ảnh tệp thường. `tests/verify_windows_volume_icons.py` chạy Windows/MSVC trên NTFS VHD tạm, không chọn ổ vật lý. `verify_packaged_boot.py` chạy hàm chuyển direct-EFI thật trong bộ nhớ, xác minh icon/metadata/FAT. `uefi_normal_smoke.py` tạo ISO EFI probe, boot QEMU/OVMF, giữ ảnh và log; không thay thử Apple/WinPE thật.
+Test chỉ dùng RAM/ảnh tệp thường. `tests/verify_windows_yes_dialog.py` chạy modal/resource Windows thật (8 dạng YES, focus, clear/invalid/cancel), không liên kết API đĩa; lưu ảnh OK bật. `tests/verify_windows_volume_icons.py` chạy Windows/MSVC trên NTFS VHD tạm, không chọn ổ vật lý. `verify_packaged_boot.py` chạy hàm chuyển direct-EFI thật trong bộ nhớ, xác minh icon/metadata/FAT. `uefi_normal_smoke.py` tạo ISO EFI probe, boot QEMU/OVMF, giữ ảnh và log; không thay thử Apple/WinPE thật.
 
 ## Build/phát hành
 
@@ -28,3 +28,7 @@ Ghi model/firmware/USB/cổng, commit, ISO hash, Normal/WIMBOOT, mốc cuối, t
 ## Đóng gói lại mà không biên dịch lại lõi
 
 Input `reuse_boot_source` chỉ nhận SHA đã ghi trong `DOC/research/validated-core.json`. Công cụ so sánh toàn bộ Git diff: mọi đầu vào biên dịch lõi/GUI/WinPE/icon/VERSION phải giữ nguyên; chỉ tài liệu, test, công cụ đóng gói/preview và diagnostics độc lập được thay đổi. Đối chiếu ba job gốc compile/native/FAT-OVMF đã pass và SHA-256 của cả payload/native ZIP trước khi dùng lại. Thay mã lõi phải bỏ input này để full build. BUILD-INFO ghi cả source đóng gói và source lõi đã biên dịch.
+
+EFI lấy phiên bản qua header sinh từ VERSION trong EDK2/build.sh. Chốt gói đối chiếu chuỗi nhận diện trong binary, GRUB và log runtime OVMF, kiểm tra có đủ module F5 testspeed. Công cụ icon macOS ghi metadata tách khỏi collector chỉ đọc, có self-test trên thư mục tạm; chạy `booPhan-icons --self-test ICON/VolumeRoot/.VolumeIcon.icns` sau build.
+
+Sau khi tải bằng chứng từ CI, dùng `python3 tools/package_evidence.py CI_DIR booPhan-<VERSION>-Test-Evidence.zip`. Công cụ xác minh nhận diện build/log Normal, tạo manifest SHA-256 và kiểm tra CRC; chỉ đóng log/ảnh/JSON, loại disk image và binary. `--rejected DIR` chỉ nhận hồ sơ có PREPUBLICATION-CHECK.json để giữ rõ lượt bị loại, không lẫn gói chưa phát hành với gói đạt.

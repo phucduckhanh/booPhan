@@ -18,10 +18,10 @@ Yêu cầu hiện hành 05/12/2026: rà soát, hoàn thiện và build 1.0.1. Gi
 
 ## Cổng kiểm tra trước phát hành 1.0.1
 
-- [ ] Unit/regression: entry, FAT/LFN/dotfiles/hidden, GPT, YES, native I/O/cache, collector/audit.
-- [ ] Full build EDK2/GRUB/tools; ảnh FAT và direct-EFI qua fsck, hash/icon/metadata đúng; OVMF đi Normal tới ISO probe.
-- [ ] MSVC/NSIS thành công; chạy icon writer thật trên NTFS VHD tạm; kiểm tra icon EXE và ảnh giao diện từ gói.
-- [ ] Build bộ log universal; gói chung/guide/checksum được đối chiếu tải lại từ GitHub; v1.0.0 trỏ đúng commit.
+- [x] Unit/regression: entry, FAT/LFN/dotfiles/hidden, GPT, YES, native I/O/cache, collector/audit.
+- [x] Full build EDK2/GRUB/tools; ảnh FAT và direct-EFI qua fsck, hash/icon/metadata đúng; OVMF đi Normal tới ISO probe.
+- [x] MSVC/NSIS thành công; chạy icon writer thật trên NTFS VHD tạm; kiểm tra icon EXE và ảnh giao diện từ gói.
+- [x] Build bộ log universal; gói chung/guide/checksum được đối chiếu tải lại từ GitHub; v1.0.1 trỏ đúng commit.
 
 ## Nghiệm thu trên máy thật sau phát hành
 
@@ -46,4 +46,8 @@ Các ô phần cứng ở trên vẫn để trống có chủ đích: chưa có 
 - [x] Tiêu đề booPhan ver x.x.x; resource EXE đồng nhất VERSION.
 - [x] F5 đo đường đọc USB, log CPU/RAM máy boot; không fallback WIMBOOT.
 - [x] Icon native macOS riêng có đọc lại, collector tiếp tục chỉ đọc; log Windows không che lỗi truy vấn filesystem.
-- [ ] Chốt bằng chứng từ gói build, cập nhật release/checksum và tải lại đối chiếu.
+- [x] Chốt bằng chứng từ gói build, cập nhật release/checksum và tải lại đối chiếu.
+
+## Bằng chứng bản 1.0.1
+
+Full build [47467044794](https://github.com/phucduckhanh/booPhan/actions/runs/47467044794) qua đủ sáu job, nguồn `213fcf2461c76954ae8e9299b2604e9aecd4bf16`. Phiên bản trên binary/GRUB/log runtime đồng nhất 1.0.1. Đã tải lại và đối chiếu SHA/CRC/quyền chạy, hai PE có đủ bảy frame icon đúng nguồn. [Danh mục xác minh và giới hạn](research/1.0.1-validation.json). Tốc độ WinPE và hiển thị Finder/Tuxera trên máy thật vẫn để nghiệm thu, không đánh dấu hoàn tất chỉ từ CI.
