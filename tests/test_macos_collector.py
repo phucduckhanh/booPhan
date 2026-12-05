@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @unittest.skipUnless(sys.platform == "darwin", "Uses native macOS plist readers")
 class CollectorEnumeration(unittest.TestCase):
-    def collect(self, info=None, text=None, broken_list=False, broken_info=False):
+    def collect(self, info=None, text=None, broken_list=False, broken_info=False, filtered_empty=False, all_empty=False, usb_visible=False):
         with tempfile.TemporaryDirectory(prefix="boophan-collector-test-") as tmp:
             folder = Path(tmp)
             config = {
@@ -26,7 +26,7 @@ class CollectorEnumeration(unittest.TestCase):
                     "   Protocol: USB\n   Device Location: External\n"
                     "   Disk / Partition UUID: PRIVATE_SENTINEL\n"
                 ),
-                "broken_list": broken_list, "broken_info": broken_info,
+                "broken_list": broken_list, "broken_info": broken_info, "filtered_empty": filtered_empty, "all_empty": all_empty,
             }
             (folder / "config.json").write_text(json.dumps(config))
             diskutil = folder / "diskutil-mock"
@@ -39,9 +39,9 @@ if a[0]=='list':
     if '-plist' in a:
         if 'external' in a and c['broken_list']:
             print('unparseable plist');sys.exit(1)
-        p={'AllDisksAndPartitions':[{'DeviceIdentifier':'disk4','Partitions':[]}]}
+        p={'AllDisksAndPartitions':[] if (c['all_empty'] or ('external' in a and c['filtered_empty'])) else [{'DeviceIdentifier':'disk4','Partitions':[]}]}
         sys.stdout.buffer.write(plistlib.dumps(p))
-    else: print('/dev/disk4 (external, physical):')
+    else: print('' if (c['all_empty'] or ('external' in a and c['filtered_empty'])) else '/dev/disk4 (external, physical):')
 elif a[0]=='info':
     if '-plist' in a:
         if c['broken_info']: print('unparseable info');sys.exit(1)
@@ -59,12 +59,16 @@ else: sys.exit(2)
             noop = folder / "empty-command"
             noop.write_text("#!/bin/bash\nexit 0\n")
             noop.chmod(0o755)
+            usb = folder / "ioreg-mock"
+            usb.write_text("#!/bin/bash\n" + ("echo 'Memorette <class IOUSBHostDevice>'\n" if usb_visible else "exit 0\n"))
+            usb.chmod(0o755)
             script = (ROOT / "tools/macos-diagnostics/Thu-log-booPhan.command").read_text()
             for original, replacement in {
                 "/usr/sbin/diskutil": diskutil,
                 "/usr/bin/sudo": sudo,
                 "/usr/sbin/system_profiler": noop,
-                "/usr/sbin/ioreg": noop,
+                "/usr/sbin/ioreg": usb,
+                "/bin/sleep": noop,
             }.items():
                 script = script.replace(original, shlex.quote(str(replacement)))
             command = folder / "Thu-log-booPhan.command"
@@ -98,6 +102,22 @@ else: sys.exit(2)
         self.assertIn("audited=/dev/disk4", report["disk4-audit.txt"])
         self.assertNotIn("Could not extract", report["device-enumeration.txt"])
 
+    def test_full_inventory_recovers_usb_omitted_from_filtered_list(self):
+        report=self.collect(filtered_empty=True)
+        self.assertIn("audited=/dev/disk4",report["disk4-audit.txt"])
+        self.assertIn("accepted=disk4",report["device-enumeration.txt"])
+
+    def test_wrong_device_identity_is_never_audited(self):
+        report=self.collect(info={"DeviceIdentifier":"disk0","Whole":True,"Internal":False,"BusProtocol":"USB"})
+        self.assertNotIn("disk4-audit.txt",report)
+        self.assertIn("DEVICE_IDENTITY_NOT_CONFIRMED",report["device-enumeration.txt"])
+
+    def test_usb_visible_but_no_block_disk_is_reported_without_guessing_unplugged(self):
+        report=self.collect(filtered_empty=True,all_empty=True,usb_visible=True)
+        self.assertNotIn("disk4-audit.txt",report)
+        self.assertIn("USB_VISIBLE_NO_VERIFIED_BLOCK_DISK",report["TONG-KET.txt"])
+        self.assertIn("enumeration.round=2",report["device-enumeration.txt"])
+
     def test_internal_virtual_non_usb_or_unverified_never_audited(self):
         for override, reason in [
             ({"Internal": True}, "NOT_CONFIRMED_EXTERNAL"),
@@ -114,7 +134,7 @@ else: sys.exit(2)
                 self.assertNotIn("USB chua cam", report["TONG-KET.txt"].split("Khong ket luan")[0])
         report = self.collect(info={}, text="Unable to get disk info")
         self.assertNotIn("disk4-audit.txt", report)
-        self.assertIn("NOT_CONFIRMED_WHOLE_DISK", report["device-enumeration.txt"])
+        self.assertIn("DEVICE_IDENTITY_NOT_CONFIRMED", report["device-enumeration.txt"])
 
 
 if __name__ == "__main__":

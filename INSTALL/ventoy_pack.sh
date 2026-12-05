@@ -108,12 +108,17 @@ sh pack.sh
 cd -
 
 
-LOOP=$(losetup -f)
-
 rm -f img.bin
 dd if=/dev/zero of=img.bin bs=1M count=256 status=none
+# Allocate the loop atomically; this build never targets a physical disk.
+LOOP=$(losetup -f --show -P img.bin) || exit 1
+boophan_pack_mounted=0
+boophan_pack_cleanup() {
+    if [ "$boophan_pack_mounted" = 1 ]; then umount "$tmpmnt" 2>/dev/null || true; fi
+    if [ -n "$LOOP" ]; then losetup -d "$LOOP" 2>/dev/null || true; fi
+}
+trap boophan_pack_cleanup EXIT
 
-losetup -P $LOOP img.bin 
 
 while ! grep -q 524288 /sys/block/${LOOP#/dev/}/size 2>/dev/null; do
     echo "wait $LOOP ..."
@@ -127,7 +132,24 @@ if ! [ -f ./grub/i386-pc/core.img ]; then
     exit 1
 fi
 
-$GRUB_DIR/sbin/grub-bios-setup  --skip-fs-probe  --directory="./grub/i386-pc"  $LOOP || exit 1
+curver=$(get_ventoy_version_from_cfg ./grub/grub.cfg)
+tmpmnt=./booPhan-${curver}-mnt
+tmpdir=./booPhan-${curver}
+rm -rf "$tmpmnt"
+mkdir -p "$tmpmnt"
+mount "${LOOP}p2" "$tmpmnt" || exit 1
+boophan_pack_mounted=1
+
+# grub-bios-setup probes the filesystem containing core.img even with
+# --skip-fs-probe. A container overlay can name a nonexistent host cow-root.
+# Stage its two input files on our own mounted FAT partition instead.
+boophan_bios_stage="$tmpmnt/.boophan-bios-stage"
+mkdir -p "$boophan_bios_stage"
+cp ./grub/i386-pc/boot.img ./grub/i386-pc/core.img "$boophan_bios_stage/" || exit 1
+sync
+"$GRUB_DIR/sbin/grub-bios-setup" --skip-fs-probe --directory="$boophan_bios_stage" "$LOOP" || exit 1
+rm -rf "$boophan_bios_stage"
+
 
 # GRUB's device check (ventoy_cmd.c, g_check_mbr_data) expects the GRUB boot
 # code in the MBR: jump "eb 63 90" and the "VT" message at offset 0x190.
@@ -138,15 +160,7 @@ if [ "$mbr_head" != "eb6390" ] || [ "$mbr_msg" != "VT" ]; then
     exit 1
 fi
 
-curver=$(get_ventoy_version_from_cfg ./grub/grub.cfg)
 
-tmpmnt=./booPhan-${curver}-mnt
-tmpdir=./booPhan-${curver}
-
-rm -rf $tmpmnt
-mkdir -p $tmpmnt
-
-mount ${LOOP}p2  $tmpmnt 
 
 # Embed the agreed booPhan volume icons in the FAT boot partition image.
 cp $OPT ../ICON/BootVolumeRoot/autorun.inf ../ICON/BootVolumeRoot/booPhan.ico \
@@ -190,6 +204,11 @@ echo "}" >> menulang.cfg
 tar czf menu.tar.gz ./menu/
 rm -rf ./menu
 cd ../../
+
+# Check the actual shipped files after menulang.cfg has been generated.
+for boophan_cfg in "$tmpmnt"/grub/*.cfg; do
+    "$GRUB_DIR/bin/grub-script-check" "$boophan_cfg" || exit 1
+done
 
 
 
@@ -251,7 +270,9 @@ sign_efi $tmpmnt/EFI/BOOT/fbx64.efi
 
 mv "$tmpmnt/ventoy" "$tmpmnt/booPhan" || exit 1
 
-umount $tmpmnt && rm -rf $tmpmnt
+umount "$tmpmnt" || exit 1
+boophan_pack_mounted=0
+rm -rf "$tmpmnt"
 
 
 rm -rf $tmpdir
@@ -315,7 +336,9 @@ xz --check=crc32 $tmpdir/ventoy/ventoy.disk.img
 
 
 
-losetup -d $LOOP && rm -f img.bin
+losetup -d "$LOOP" || exit 1
+LOOP=
+rm -f img.bin
 
 rm -f booPhan-${curver}-linux.tar.gz
 

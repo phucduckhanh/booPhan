@@ -440,40 +440,6 @@ STATIC EFI_STATUS EFIAPI InstallVtoyShimProtocol(VOID)
     return Status;
 }
 
-STATIC BOOLEAN EFIAPI IsSecureBootEnabled(VOID)
-{
-    UINT8 SecureBoot = 0;
-	UINTN DataSize;
-	EFI_STATUS Status;
-
-	DataSize = sizeof(SecureBoot);
-	Status = gST->RuntimeServices->GetVariable(L"SecureBoot", &gEfiGlobalVariableGuid, NULL,
-				     &DataSize, &SecureBoot);
-	if (EFI_ERROR(Status))
-    {
-        return FALSE;
-    }
-
-	return SecureBoot ? TRUE : FALSE;
-}
-
-STATIC BOOLEAN EFIAPI IsSetupMode(VOID)
-{
-    UINT8 SetupMode = 0;
-	UINTN DataSize;
-	EFI_STATUS Status;
-
-	DataSize = sizeof(SetupMode);
-	Status = gST->RuntimeServices->GetVariable(L"SetupMode", &gEfiGlobalVariableGuid, NULL,
-				     &DataSize, &SetupMode);
-	if (EFI_ERROR(Status))
-    {
-        return FALSE;
-    }
-
-	return SetupMode ? TRUE : FALSE;
-}
-
 STATIC EFI_STATUS EFIAPI ShimEfiMain
 (
     IN EFI_HANDLE         ImageHandle,
@@ -707,33 +673,59 @@ STATIC VOID EFIAPI HookSystemService(VOID)
     Hdr->CRC32 = uiNewCRC;
 }
 
+/* Bounded, best-effort diagnostics on the boot volume; never write NVRAM. */
+STATIC VOID BooPhanRouteLog(EFI_HANDLE ImageHandle, CONST CHAR16 *Marker, EFI_STATUS Result)
+{
+    EFI_LOADED_IMAGE_PROTOCOL *Loaded = NULL;
+    EFI_SIMPLE_FILE_SYSTEM_PROTOCOL *Fs = NULL;
+    EFI_FILE_PROTOCOL *Root = NULL, *File = NULL;
+    EFI_STATUS Status;
+    EFI_TIME Time = {0};
+    UINT64 Position = 0;
+    UINTN Bytes;
+    CHAR16 Line[384];
+    CHAR16 Bom = 0xFEFF;
+    if (gBS == NULL || gST == NULL) return;
+    VtoyLog(L"BP-SHIM %s status=%r\r\n", Marker, Result);
+    Status = gBS->HandleProtocol(ImageHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&Loaded);
+    if (EFI_ERROR(Status) || Loaded == NULL) return;
+    Status = gBS->HandleProtocol(Loaded->DeviceHandle, &gEfiSimpleFileSystemProtocolGuid, (VOID **)&Fs);
+    if (EFI_ERROR(Status) || Fs == NULL || EFI_ERROR(Fs->OpenVolume(Fs, &Root))) return;
+    Status = Root->Open(Root, &File, L"\\booPhan-SecureBootLog.txt",
+                       EFI_FILE_MODE_READ | EFI_FILE_MODE_WRITE | EFI_FILE_MODE_CREATE, 0);
+    if (!EFI_ERROR(Status) && File != NULL)
+    {
+        Status = File->SetPosition(File, MAX_UINT64);
+        if (!EFI_ERROR(Status)) Status = File->GetPosition(File, &Position);
+        if (!EFI_ERROR(Status) && Position < 65536 && (Position & 1) == 0)
+        {
+            if (Position == 0) { Bytes = sizeof(Bom); File->Write(File, &Bytes, &Bom); }
+            if (gST->RuntimeServices != NULL && gST->RuntimeServices->GetTime != NULL)
+                gST->RuntimeServices->GetTime(&Time, NULL);
+            UnicodeSPrint(Line, sizeof(Line), L"%04u-%02u-%02uT%02u:%02u:%02u route_schema=1 efi_revision=0x%08x status=%r %s\r\n",
+                          Time.Year, Time.Month, Time.Day, Time.Hour, Time.Minute, Time.Second,
+                          gST->Hdr.Revision, Result, Marker);
+            Bytes = StrLen(Line) * sizeof(CHAR16);
+            if (Position + Bytes + sizeof(Bom) <= 65536) { File->Write(File, &Bytes, Line); File->Flush(File); }
+        }
+        File->Close(File);
+    }
+    Root->Close(Root);
+    /* A read-only/full boot volume must never prevent the boot route itself. */
+}
+
+#include "BooPhanBootRoute.h"
+
 EFI_STATUS EFIAPI VtoyShimEfiMain
 (
     IN EFI_HANDLE         ImageHandle,
     IN EFI_SYSTEM_TABLE  *SystemTable
 )
 {
-    BOOLEAN IsSetup = FALSE;
-    BOOLEAN IsSecureBoot = FALSE;
     EFI_STATUS Status;
-
-    IsSetup = IsSetupMode();
-    IsSecureBoot = IsSecureBootEnabled();
-
-    if (!IsSecureBoot || IsSetup)
-    {
-        /* If secure boot is not enabled or in SetupMode, nothing needed, just launch Ventoy grub */
-        Status = LaunchRealGrub(ImageHandle, REAL_GRUB_FILE);
-        if (EFI_ERROR(Status))
-        {
-            vErr(L"Failed to launch %s", REAL_GRUB_FILE);
-        }
-    }
-    else
-    {
-        Status = ShimEfiMain(ImageHandle, SystemTable);
-    }
-
+    VtoyLog(L"BP-SHIM M00 auto-route decision\r\n");
+    BooPhanRouteLog(ImageHandle, L"M00 begin_session", EFI_SUCCESS);
+    Status = BooPhanAutoBoot(ImageHandle, SystemTable);
+    if (EFI_ERROR(Status)) VtoyLog(L"BP-SHIM boot route returned %r\r\n", Status);
     return Status;
 }
-

@@ -19,7 +19,7 @@ Workflow EFI partition regression kiểm tra PR/master. Workflow booPhan CI ch�
 
 Chỉ publish draft sau khi các job và kiểm tra gói qua. Lưu build.log, kết quả OVMF, preview UI, BUILD-INFO, checksum ở release. Các image thử lớn không cần phát hành sản phẩm; giữ script tái tạo. Dọn các release thử cũ sau khi không còn workflow phụ thuộc.
 
-`tools/build_windows_icons.py` tạo ICO đa frame từ PNG được duyệt (Pillow). `tools/fat_finder_metadata.py --prepare` chuẩn hóa metadata root và Hidden/System trên tệp FAT thường, không nhận device node. DebugLib Null chỉ áp cho ứng dụng Normal; giữ entry shim constructor/destructor, không áp toàn EDK2.
+`tools/build_windows_icons.py` tạo ICO đa frame từ PNG được duyệt (Pillow). `tools/fat_finder_metadata.py --prepare` chuẩn hóa metadata root và Hidden/System trên tệp FAT thường, không nhận device node. DebugLib Null và entry có marker áp riêng cho Normal và VtoyShim (1.0.2), giữ constructor/destructor, không áp toàn EDK2.
 
 ## Cập nhật bằng chứng
 
@@ -27,8 +27,10 @@ Ghi model/firmware/USB/cổng, commit, ISO hash, Normal/WIMBOOT, mốc cuối, t
 
 ## Đóng gói lại mà không biên dịch lại lõi
 
-Input `reuse_boot_source` chỉ nhận SHA đã ghi trong `DOC/research/validated-core.json`. Công cụ so sánh toàn bộ Git diff: mọi đầu vào biên dịch lõi/GUI/WinPE/icon/VERSION phải giữ nguyên; chỉ tài liệu, test, công cụ đóng gói/preview và diagnostics độc lập được thay đổi. Đối chiếu ba job gốc compile/native/FAT-OVMF đã pass và SHA-256 của cả payload/native ZIP trước khi dùng lại. Thay mã lõi phải bỏ input này để full build. BUILD-INFO ghi cả source đóng gói và source lõi đã biên dịch.
+Input `reuse_boot_source` chỉ nhận SHA đã ghi trong `DOC/research/validated-core.json`. Công cụ so sánh toàn bộ Git diff: mọi đầu vào biên dịch lõi/GUI/WinPE/icon/VERSION phải giữ nguyên; chỉ tài liệu, test, công cụ đóng gói/preview và diagnostics độc lập được thay đổi. Đối chiếu bốn job cố định compile/native/FAT-OVMF/menu-auto đã pass (từ 1.0.2) và SHA-256 của cả payload/native ZIP trước khi dùng lại. Thay mã lõi phải bỏ input này để full build. BUILD-INFO ghi cả source đóng gói và source lõi đã biên dịch.
 
 EFI lấy phiên bản qua header sinh từ VERSION trong EDK2/build.sh. Chốt gói đối chiếu chuỗi nhận diện trong binary, GRUB và log runtime OVMF, kiểm tra có đủ module F5 testspeed. Công cụ icon macOS ghi metadata tách khỏi collector chỉ đọc, có self-test trên thư mục tạm; chạy `booPhan-icons --self-test ICON/VolumeRoot/.VolumeIcon.icns` sau build.
 
 Sau khi tải bằng chứng từ CI, dùng `python3 tools/package_evidence.py CI_DIR booPhan-<VERSION>-Test-Evidence.zip`. Công cụ xác minh nhận diện build/log Normal, tạo manifest SHA-256 và kiểm tra CRC; chỉ đóng log/ảnh/JSON, loại disk image và binary. `--rejected DIR` chỉ nhận hồ sơ có PREPUBLICATION-CHECK.json để giữ rõ lượt bị loại, không lẫn gói chưa phát hành với gói đạt.
+
+1.0.2 có cổng `boot-menu-and-auto` riêng, ngoài Normal/FAT: trên ảnh tổng hợp, thêm serial để kiểm tra mở/quay lại F1–F6, list/tree có thư mục, chạy testspeed thật; một VM riêng dùng ảnh ON chưa chuyển direct để kiểm tra nhánh Auto. Ghi bằng chứng `menu-*`/`auto-*`; mô phỏng SecureBoot=1 chỉ kiểm tra policy ở unit, không thay chữ ký/firmware thật. `BooPhanShimEntryPoint` và log SecureBoot giúp phân biệt dừng trước entry/constructor/main/route. Không hạ bốn job cố định bằng dữ liệu proof tùy ý.

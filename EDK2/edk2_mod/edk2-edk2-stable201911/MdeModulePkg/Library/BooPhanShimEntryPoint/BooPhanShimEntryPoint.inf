@@ -1,0 +1,18 @@
+# booPhan application-only entry. Keep the EDK2 constructor/destructor contract.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+[Defines]
+  INF_VERSION = 0x00010005
+  BASE_NAME = BooPhanShimEntryPoint
+  FILE_GUID = 1b4b3fd5-51c0-471d-8f00-22fe57e70ddf
+  MODULE_TYPE = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  LIBRARY_CLASS = UefiApplicationEntryPoint|UEFI_APPLICATION
+
+[Sources]
+  EntryPoint.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiBootServicesTableLib

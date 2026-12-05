@@ -27,6 +27,16 @@ def package(source, output, rejected=None):
         raise ValueError('Runtime EFI log version differs from VERSION')
     if not (source/'RESULT.txt').read_text().startswith('PASS:'):
         raise ValueError('Normal smoke result did not pass')
+    if tuple(map(int,version.split('.'))) >= (1,0,2):
+        for name in ('menu-MENU-RESULT.txt','auto-RESULT.txt','auto-secure-route.txt'):
+            if not (source/name).is_file():raise ValueError('Missing menu/auto evidence: '+name)
+        if not (source/'menu-MENU-RESULT.txt').read_text().startswith('PASS'):
+            raise ValueError('Menu checks did not pass')
+        if not (source/'auto-RESULT.txt').read_text().startswith('PASS'):
+            raise ValueError('ON auto-route smoke did not pass')
+        route=(source/'auto-secure-route.txt').read_text()
+        if 'route=direct' not in route or 'route=secure' in route:
+            raise ValueError('The non-Secure-Boot fixture did not choose direct GRUB')
     allowed={'.txt','.log','.json','.png','.bmp','.md'}
     files={}
     def gather(folder,prefix):

@@ -1,9 +1,9 @@
 {
-  "source": "213fcf2461c76954ae8e9299b2604e9aecd4bf16",
-  "run": 47467044794,
-  "release": "v1.0.1",
+  "source": "081874ff9b30c81e748edd966951a7143c4b1b4f",
+  "run": 47484603036,
+  "release": "v1.0.2",
   "native": "Windows-boot-tools.zip",
-  "payload": "booPhan-1.0.1-windows.zip",
-  "native_sha256": "ec4db13051477aa4752a702c1990f00ac1b64c308aacd5510a3874c0a33b71bf",
-  "payload_sha256": "b308d43fd1062311f9f28b0920c5eef99c3102bca3b967153ede6d65c1d49b25"
+  "payload": "booPhan-1.0.2-windows.zip",
+  "native_sha256": "9aa52373231eec0bbbc0855e4d0f30faee7359b26b172cffef399c15d9754656",
+  "payload_sha256": "b9bc9be449b08e78882b0a6677857902c258da3f5a5e0c73fa20638bd7ab930c"
 }

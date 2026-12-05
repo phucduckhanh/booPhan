@@ -9,7 +9,7 @@ EDK = ROOT / "EDK2/edk2_mod/edk2-edk2-stable201911"
 
 
 class EarlyEntry(unittest.TestCase):
-    def run_entry(self, mode, required=0):
+    def run_entry(self, mode, required=0, shim=False):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp); (p/"Library").mkdir()
             (p/"Uefi.h").write_text('''#pragma once
@@ -63,7 +63,7 @@ int main(int argc,char**argv) {
 }
 '''
             (p/"harness.c").write_text(harness)
-            src=EDK/"MdeModulePkg/Library/BooPhanApplicationEntryPoint/EntryPoint.c"
+            src=EDK/("MdeModulePkg/Library/BooPhanShimEntryPoint/EntryPoint.c" if shim else "MdeModulePkg/Library/BooPhanApplicationEntryPoint/EntryPoint.c")
             subprocess.run(["cc","-std=c99","-fshort-wchar",f"-DREQUIRED={required}","-I"+str(p),
                             str(p/"harness.c"),str(src),"-o",str(p/"entry")],check=True)
             return subprocess.check_output([str(p/"entry"),str(mode)],text=True,timeout=3)
@@ -83,6 +83,19 @@ int main(int argc,char**argv) {
         for mode in (3,4):
             self.assertIn("result=2 constructors=0 main=0 destructors=0",self.run_entry(mode))
         self.assertIn("result=25 constructors=0 main=0 destructors=0",self.run_entry(0,0x20000))
+
+    def test_shim_old_efi_entry_reaches_auto_route_without_eventex(self):
+        out=self.run_entry(0,shim=True)
+        self.assertIn("BP-SHIM A00 image entry",out)
+        self.assertIn("result=7 constructors=1 main=1 destructors=1",out)
+        for mode in (1,2):
+            self.assertIn("result=7 constructors=1 main=1 destructors=1",self.run_entry(mode,shim=True))
+
+    def test_shim_uses_old_efi_safe_entry_and_debug_library(self):
+        dsc=(EDK/"MdeModulePkg/MdeModulePkg.dsc").read_text()
+        block=dsc.split("MdeModulePkg/Application/VtoyShim/VtoyShim.inf {",1)[1].split("}",1)[0]
+        self.assertIn("BooPhanShimEntryPoint/",block)
+        self.assertIn("DebugLib|MdePkg/Library/BaseDebugLibNull/",block)
 
     def test_normal_only_avoids_stderr_debug_constructor(self):
         dsc=(EDK/"MdeModulePkg/MdeModulePkg.dsc").read_text()

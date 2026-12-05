@@ -116,6 +116,11 @@ int use_direct_efi(unsigned char *image) {
             raise ValueError('Packaged F5 read-speed test missing')
         for arch in ('x86_64-efi','i386-efi','i386-pc'):
             read('/grub/'+arch+'/testspeed.mod')
+        if b'NOT exist' in config[config.index(b'function ventoy_ext_menu'):config.index(b'function ventoy_checksum')]:
+            raise ValueError('F6 still exposes a missing-custom-menu error')
+        read('/grub/boophan-menu.cfg')
+        if 'BP-SHIM A00 image entry'.encode('utf-16-le') not in read('/EFI/BOOT/fbx64.efi'):
+            raise ValueError('Secure Boot helper lacks the legacy-safe entry')
         print('EFI/GRUB version identity and F5 read-speed modules verified')
         print("Packaged Normal config, boot theme/logo and fresh EFI markers verified")
         for bits in (32, 64):

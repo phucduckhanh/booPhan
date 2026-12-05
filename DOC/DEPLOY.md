@@ -2,10 +2,10 @@
 
 ## Tải và triển khai
 
-Tải **booPhan-1.0.1.zip** tại [bản phát hành 1.0.1](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.1), giải nén ra một thư mục. Gói gồm bộ cài Windows, bộ thu log macOS và hướng dẫn. Có thể tải riêng EXE hoặc ZIP Diagnostics-macOS nếu chỉ cần một phần.
+Tải **booPhan-1.0.2.zip** tại [bản phát hành 1.0.2](https://github.com/phucduckhanh/booPhan/releases/tag/v1.0.2), giải nén ra một thư mục. Gói gồm bộ cài Windows, bộ thu log macOS và hướng dẫn. Có thể tải riêng EXE hoặc ZIP Diagnostics-macOS nếu chỉ cần một phần.
 
-- Windows: chạy `booPhan-1.0.1-Windows.exe`. Chọn đúng USB theo model/dung lượng. **Install xóa dữ liệu**; sao lưu trước. Chỉ nhập YES một lần, nhận mọi kiểu hoa/thường, ô nhập bắt đầu trống và có sẵn con trỏ. Update giữ vùng ISO và không chuyển MBR/GPT.
-- Giữ mặc định GPT/NTFS, Secure Boot Support tắt cho gói tự biên dịch chưa ký này. Mục Secure Boot Support khác Secure Boot trong firmware. Không bật mục này để kỳ vọng vượt xác minh chữ ký. Người dùng đã báo iMac treo ngay khi chọn booPhan khi bật ON: với 1.0.1 hãy giữ OFF. Nếu đã bật, bỏ chọn rồi bấm **Update**, không cần cài lại hoặc xóa ISO.
+- Windows: chạy `booPhan-1.0.2-Windows.exe`. Chọn đúng USB theo model/dung lượng. **Install xóa dữ liệu**; sao lưu trước. Chỉ nhập YES một lần, nhận mọi kiểu hoa/thường, ô nhập bắt đầu trống và có sẵn con trỏ. Update giữ vùng ISO và không chuyển MBR/GPT.
+- Giữ mặc định GPT/NTFS, Secure Boot Support OFF để dùng đường GRUB trực tiếp. **ON (Auto)** đọc trạng thái firmware: không có/tắt Secure Boot thì đi trực tiếp, bật thật thì dùng chuỗi Secure Boot. Nếu không đọc được trạng thái hoặc kiểm tra chữ ký thất bại, không tự coi là OFF. Máy treo trước khi bộ nạp phụ nhận quyền điều khiển thì chưa thể tự chọn; 1.0.1 từng báo lỗi ON trên iMac. 1.0.2 sửa khởi tạo bộ nạp phụ cho EFI cũ, vẫn cần thử ON trên iMac thật. Cần quay lại OFF chỉ bỏ chọn rồi Update, giữ ISO. Tùy chọn USB không tắt Secure Boot trong firmware; gói tự biên dịch chưa có chữ ký tin cậy cho mọi máy.
 - Chép `Socola's Boot.ISO` vào thư mục gốc **ファン**; không chép vào EFI booPhan. NTFS có thể chỉ đọc trên macOS: chép ISO bằng Windows hoặc trình điều khiển NTFS đã có quyền ghi.
 - iMac Intel: cắm trực tiếp cổng USB tốt, giữ Option khi khởi động → chọn icon USB/EFI Boot → ISO → **Normal**. HP: chọn USB UEFI trong boot menu.
 - Đo thời gian từ lúc chọn Normal đến khi thấy desktop WinPE. Ghi cùng USB/ISO, cổng, model máy, chế độ và thời gian; đối chiếu WIMBOOT chỉ khi cần. Normal không có cơ chế tự chuyển WIMBOOT.
@@ -22,9 +22,11 @@ Nếu ổ **ファン** chưa hiện icon trên macOS/Tuxera, bấm đúp **Diag
 
 Trong menu booPhan nhấn **F5 → booPhan - USB read-speed test**. Phép thử chỉ đọc 32 MiB trên phân vùng dữ liệu ba lần với cỡ đọc 32/128/512 KiB; không ghi USB và không cần USB phụ. Chụp kết quả trên hai máy, dùng cùng chiếc USB/cùng ISO và cổng tốt. Kết quả chỉ hiện trên màn hình, không tự lưu. Phép thử đo đường đọc firmware trước Windows; không đại diện toàn bộ tốc độ giải nén WIM hay desktop WinPE.
 
-Sau đó chọn cùng ISO → **Normal**, đo thời gian tới desktop và thu log. Log mới ghi CPU/RAM của **máy thực sự boot**, tách khỏi thông số MacBook dùng thu log. Chưa kết luận chip/RAM là nguyên nhân chỉ từ việc iMac chậm; cũng chưa khẳng định 1.0.1 tăng tốc sau handoff. Giữ đường Normal và chính sách đọc đã chạy được ở 1.0.0.
+Sau đó chọn cùng ISO → **Normal**, đo thời gian tới desktop và thu log. Log mới ghi CPU/RAM của **máy thực sự boot**, tách khỏi thông số MacBook dùng thu log. Chưa kết luận chip/RAM là nguyên nhân chỉ từ việc iMac chậm; cũng chưa khẳng định 1.0.2 tăng tốc sau handoff. Giữ đường Normal và chính sách đọc đã chạy được ở 1.0.0.
 
 ## Lấy log trên macOS
+
+**Thu log trước khi Update hoặc đổi ON/OFF**, vì Update có thể thay các log đang nằm trong EFI. Sau khi máy treo, trở lại macOS rồi chạy bộ thu; không cần tạo USB phụ.
 
 1. Sau lượt thử, khởi động lại vào macOS và cắm USB. Mở thư mục **Diagnostics-macOS** trong gói đã giải nén; **không tìm log trong thư mục gốc ファン**.
 2. Bấm đúp `Thu-log-booPhan.command`. Nếu macOS chặn: chọn **Done**, vào **System Settings → Privacy & Security → Open Anyway** đúng tệp vừa tải rồi mở lại. Không chọn Move to Trash, không tắt Gatekeeper toàn máy.
@@ -38,3 +40,13 @@ Log EFI bắt đầu khi ứng dụng Normal chạy; lỗi xảy ra trước đ�
 ## Lấy log Windows
 
 Đóng booPhan sau khi cài/Update. `booPhan-InstallerLog.txt` được giữ cạnh EXE; nếu thư mục đó không ghi được thì ở `%TEMP%`. Tệp ghi commit/build, thiết bị được chọn, kết quả ghi và icon. Gửi kèm báo cáo macOS nếu lỗi liên quan iMac.
+
+## Phím và menu
+
+- F1: hướng dẫn; Esc quay lại. Memdisk là phím d/Ctrl+d, dùng cho ảnh nhỏ và cần đủ RAM.
+- F2: duyệt phân vùng/tệp; F3: đổi danh sách/cây thư mục.
+- F4: tìm hệ điều hành/bộ nạp trên đĩa. Không có hệ điều hành phù hợp thì báo không tìm thấy, không phải lỗi USB.
+- F5: công cụ, phần cứng, bàn phím, nguồn và đo tốc độ USB. Mục vào firmware setup chỉ hiện khi firmware hỗ trợ.
+- F6: menu riêng nếu đã có cấu hình; nếu chưa có thì mở menu booPhan tích hợp với phần cứng/công cụ/đĩa cục bộ/hướng dẫn lấy log. Không cần tự tạo file để dùng F6.
+
+Nếu bộ log chưa đọc được USB, phiên bản mới đối chiếu cả danh sách đầy đủ và thử lại. `USB_VISIBLE_NO_VERIFIED_BLOCK_DISK` nghĩa là nhìn thấy thiết bị USB nhưng chưa xác minh được ổ khối; chuyển USB từ máy ảo về macOS và chạy lại khi thiết bị sẵn sàng. Không suy ra USB chưa cắm chỉ từ danh sách lọc rỗng. Log `booPhan-SecureBootLog.txt` và hash fbx64 cũng được đọc từ EFI ẩn nếu có; log Normal vẫn chỉ bắt đầu sau khi chọn ISO/Normal.

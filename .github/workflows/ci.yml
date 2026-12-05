@@ -175,7 +175,7 @@ jobs:
         fi
 
   windows-single-file:
-    needs: [build, boot-image-validation]
+    needs: [build, boot-image-validation, boot-menu-and-auto]
     runs-on: windows-2022
     steps:
     - uses: actions/checkout@v4
@@ -273,7 +273,7 @@ jobs:
         gh release upload "v$version" "booPhan-$version-Diagnostics-macOS.zip" --clobber
 
   complete-kit:
-    needs: [build, boot-image-validation, windows-single-file, macos-diagnostics]
+    needs: [build, boot-image-validation, boot-menu-and-auto, windows-single-file, macos-diagnostics]
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -283,3 +283,34 @@ jobs:
         gh release download "v$version" --pattern "booPhan-$version-Windows.exe" --pattern "booPhan-$version-Diagnostics-macOS.zip" --dir build/download
         python3 tools/package_release.py build/download build/release
         gh release upload "v$version" "build/release/booPhan-$version.zip" "build/release/SHA256SUM.txt" --clobber
+
+  boot-menu-and-auto:
+    needs: [build, boot-image-validation]
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install isolated boot-test tools and matching payload
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y dosfstools qemu-system-x86 ovmf gnu-efi mtools gdisk xorriso python3-pil
+        gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
+    - name: Exercise F1-F6, actual USB speed test, and ON auto-direct handoff
+      run: |
+        python3 tests/uefi_normal_smoke.py --payload "build/payload/booPhan-$(cat VERSION)-windows.zip" --work build/menu-smoke --menu-checks
+        python3 tests/uefi_normal_smoke.py --payload "build/payload/booPhan-$(cat VERSION)-windows.zip" --work build/auto-smoke --secure-support
+    - name: Preserve menu and auto-route evidence
+      if: always()
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: |
+        mkdir -p build/menu-evidence
+        for variant in menu auto; do
+          if test -d "build/$variant-smoke"; then
+            find "build/$variant-smoke" -maxdepth 1 -type f -size +0c \( -name '*.png' -o -name '*.txt' -o -name '*.log' \) -print0 | while IFS= read -r -d '' file; do
+              cp "$file" "build/menu-evidence/$variant-$(basename "$file")"
+            done
+          fi
+        done
+        if test -n "$(ls -A build/menu-evidence)"; then gh release upload "$TEST_TAG" build/menu-evidence/* --clobber; fi
