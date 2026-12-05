@@ -117,7 +117,13 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
             }
             Log("booPhan icon copied and hidden (readback): %s bytes-source=%s", Files[j], Src);
         }
-        if (GetVolumeInformationA(Root, NULL, 0, NULL, NULL, NULL, Fs, sizeof(Fs)) && _stricmp(Fs, "NTFS") == 0)
+        if (!GetVolumeInformationA(Root, NULL, 0, NULL, NULL, NULL, Fs, sizeof(Fs)))
+        {
+            Log("Icon filesystem query failed: error=%u; Finder metadata incomplete", LASTERR);
+            return 1;
+        }
+        Log("booPhan icon filesystem=%s", Fs);
+        if (_stricmp(Fs, "NTFS") == 0)
         {
             sprintf_s(Dst, sizeof(Dst), "%c:\\:AFP_AfpInfo", Letters[i]);
             File = CreateFileA(Dst, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_FLAG_BACKUP_SEMANTICS, NULL);
@@ -132,7 +138,7 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
             if (Size == 0)
             {
                 memset(Afp, 0, sizeof(Afp));
-                memcpy(Afp, "AFP", 3); Afp[6] = 1;
+                memcpy(Afp, "AFP", 3); Afp[6] = 1; Afp[15] = 0x80;
             }
             else if (Size != sizeof(Afp) || memcmp(Afp, "AFP\0\0\0\1\0", 8))
             {
@@ -153,9 +159,10 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
             }
             CloseHandle(File);
             if (!Ok) { Log("AFP metadata write/flush failed: error=%u bytes=%u", LASTERR, Size); return 1; }
+            Log("NTFS root AFP_AfpInfo readback: bytes=60 custom_icon=1 (Finder display depends on macOS NTFS driver)");
         }
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
-        Log("booPhan data-volume icons and Finder metadata installed and verified: %s", Root);
+        Log("booPhan data-volume icon files/metadata storage verified (Finder UI not tested): %s", Root);
         return 0;
     }
     Log("No mounted data partition of selected disk available for icons");

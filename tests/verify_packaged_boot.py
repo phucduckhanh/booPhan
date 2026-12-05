@@ -104,8 +104,19 @@ int use_direct_efi(unsigned char *image) {
         if read("/grub/themes/boophan/booPhan-logo.png") != (ROOT/"INSTALL/grub/themes/boophan/booPhan-logo.png").read_bytes():
             raise ValueError("Packaged booPhan logo differs from its source")
         read("/grub/themes/boophan/theme.txt")
-        if "BP-ENTRY A00 image entry".encode("utf-16-le") not in read("/booPhan/ventoy_x64.efi"):
+        normal_efi = read("/booPhan/ventoy_x64.efi")
+        if "BP-ENTRY A00 image entry".encode("utf-16-le") not in normal_efi:
             raise ValueError("Packaged Normal EFI lacks the new entry marker")
+        version = (ROOT/'VERSION').read_text().strip()
+        if ('boophan_version='+version).encode('utf-16-le') not in normal_efi:
+            raise ValueError('Packaged EFI log identity differs from VERSION')
+        if ('set VENTOY_VERSION="'+version+'"').encode() not in config:
+            raise ValueError('Packaged GRUB identity differs from VERSION')
+        if b'boophan_read_speed' not in read('/grub/debug.cfg'):
+            raise ValueError('Packaged F5 read-speed test missing')
+        for arch in ('x86_64-efi','i386-efi','i386-pc'):
+            read('/grub/'+arch+'/testspeed.mod')
+        print('EFI/GRUB version identity and F5 read-speed modules verified')
         print("Packaged Normal config, boot theme/logo and fresh EFI markers verified")
         for bits in (32, 64):
             helper = read("/booPhan/vtoyjump%d.exe" % bits)

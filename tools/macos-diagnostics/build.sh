@@ -11,7 +11,13 @@ for arch in x86_64 arm64; do
         -Wno-deprecated-declarations -Wno-unused-function -Wno-unused-parameter -DFATFS_INC_WRITE_SUPPORT=0 -DFATFS_INC_FORMAT_SUPPORT=0 \
         -include "$task_dir/compat.h" -I "$fat_dir" "$task_dir/audit.c" "$fat_dir"/*.c \
         -lz -o "$task_out/audit-$arch"
+    clang -arch "$arch" -mmacosx-version-min="$minimum" -O2 -Wall -Wextra \
+        -Wno-deprecated-declarations -fobjc-arc "$task_dir/icons.m" \
+        -framework AppKit -framework DiskArbitration -o "$task_out/icons-$arch"
 done
 lipo -create "$task_out/audit-x86_64" "$task_out/audit-arm64" -output "$task_out/booPhan-audit"
 codesign --force --sign - "$task_out/booPhan-audit"
+lipo -create "$task_out/icons-x86_64" "$task_out/icons-arm64" -output "$task_out/booPhan-icons"
+codesign --force --sign - "$task_out/booPhan-icons"
+rm "$task_out/icons-x86_64" "$task_out/icons-arm64"
 rm "$task_out/audit-x86_64" "$task_out/audit-arm64"

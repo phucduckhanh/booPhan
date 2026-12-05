@@ -11,3 +11,7 @@ Build: `sh tools/macos-diagnostics/build.sh /tmp/boophan-audit-build`. Có x86_6
 Giới hạn: FAT sector 512 byte, file tối đa 8 MiB, chỉ xuất phần cuối log khoảng 64 KiB. Không đọc HFS+/APFS, có thể bỏ qua thiết bị không được diskutil báo USB. Lỗi trước EFI entry có thể chưa có boot log; cần thêm ảnh mốc cuối. Log trước bàn giao không đo toàn bộ tải Windows/WIM sau đó.
 
 V2 đã đọc đúng USB thật khi plist thiếu Whole và có dữ liệu ở bản văn diskutil. [Nghiên cứu/kiểm thử](https://github.com/phucduckhanh/booPhan/blob/master/DOC/RESEARCH.md) giữ các kết luận có thể tiếp tục cho thiết bị khác. Không đưa ZIP báo cáo cá nhân hoặc ISO lên repo.
+
+## Áp dụng icon Finder (tách khỏi thu log)
+
+Nếu NTFS/Tuxera chưa hiện icon, bấm đúp `Ap-dung-icon-macOS.command`. Công cụ ghi cờ custom-icon native lên USB booPhan đang gắn, giữ metadata khác và kiểm tra đọc lại; không gắn EFI/format/đổi ISO. Báo lỗi nếu driver chỉ đọc. Log `Reports/Icons-*.txt`; có thể tháo an toàn/cắm lại để Finder cập nhật. `Thu-log-booPhan.command` vẫn chỉ đọc và không tự chạy phần này.

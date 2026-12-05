@@ -7,6 +7,10 @@ on:
     branches: [master]
   workflow_dispatch:
     inputs:
+      windows_preview:
+        description: Regenerate UI evidence from the byte-verified native/payload release
+        type: boolean
+        default: false
       normal_payload:
         description: Optional Normal test draft release tag for isolated QEMU smoke
         required: false
@@ -14,7 +18,7 @@ on:
 
 jobs:
   partition-layout:
-    if: inputs.normal_payload == ''
+    if: inputs.normal_payload == '' && inputs.windows_preview != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +39,7 @@ jobs:
             LinuxGUI/Ventoy2Disk/Web/ventoy_http.c
 
   windows-installer-build:
-    if: inputs.normal_payload == ''
+    if: inputs.normal_payload == '' && inputs.windows_preview != true
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +48,7 @@ jobs:
         run: msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
 
   linux-gui-syntax:
-    if: inputs.normal_payload == ''
+    if: inputs.normal_payload == '' && inputs.windows_preview != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +85,7 @@ jobs:
       - name: Download matching Normal payload
         run: gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
       - name: Boot Normal through synthetic ISO in OVMF
-        run: /usr/bin/python3 tests/uefi_normal_smoke.py --payload build/payload/booPhan-1.0.0-windows.zip --work build/normal-smoke
+        run: /usr/bin/python3 tests/uefi_normal_smoke.py --payload "build/payload/booPhan-$(cat VERSION)-windows.zip" --work build/normal-smoke
       - name: Save evidence without Actions artifact storage
         if: always()
         run: |
@@ -90,3 +94,38 @@ jobs:
               gh release upload "$TEST_TAG" "$file" --clobber
             done
           fi
+
+  windows-preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.windows_preview == true
+    runs-on: windows-2022
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify immutable compiled inputs and capture the restored Windows UI
+        shell: pwsh
+        run: |
+          $proof=Get-Content DOC/research/validated-core.json -Raw | ConvertFrom-Json
+          $env:REUSE_SOURCE=$proof.source
+          python tools/verify_reused_core.py native build/preview-native
+          if ($LASTEXITCODE -ne 0) { throw 'Native artifact verification failed' }
+          python tools/verify_reused_core.py payload build/preview-payload
+          if ($LASTEXITCODE -ne 0) { throw 'Payload verification failed' }
+          Expand-Archive (Join-Path build/preview-native $proof.native) build/preview-bin
+          Expand-Archive (Join-Path build/preview-payload $proof.payload) build/preview-stage
+          $root=Get-ChildItem build/preview-stage -Directory | Select-Object -First 1
+          $app=Get-ChildItem build/preview-bin -Recurse -Filter booPhan.exe | Select-Object -First 1
+          Copy-Item $app.FullName (Join-Path $root.FullName 'booPhan.exe') -Force
+          & tools/windows-ui-preview.ps1 -Stage $root.FullName -Output build/preview
+      - name: Preserve UI evidence
+        if: always()
+        shell: pwsh
+        run: |
+          $proof=Get-Content DOC/research/validated-core.json -Raw | ConvertFrom-Json
+          if (Test-Path build/preview) {
+            $files=Get-ChildItem build/preview -File | ForEach-Object {$_.FullName}
+            if ($files) { gh release upload $proof.release @files --clobber }
+          }

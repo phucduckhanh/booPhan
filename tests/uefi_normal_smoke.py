@@ -158,6 +158,9 @@ EFI_STATUS efi_main(EFI_HANDLE image, EFI_SYSTEM_TABLE *table) {
     log=work/'boot-log-utf16.txt'
     if log.exists():
         (work/'boot-log.txt').write_text(log.read_bytes().decode('utf-16',errors='replace'))
+        version=(Path(__file__).resolve().parents[1]/'VERSION').read_text().strip()
+        if 'boophan_version='+version+' ' not in (work/'boot-log.txt').read_text():
+            raise RuntimeError('Runtime EFI log version differs from the release VERSION')
     (work/'RESULT.txt').write_text(('PASS' if passed else 'FAIL')+
         ': QEMU/OVMF Windows-dispatch Normal to synthetic EFI probe.\n'+
         'No real Windows WIM, Socola ISO, Apple firmware or physical iMac was tested.\n')

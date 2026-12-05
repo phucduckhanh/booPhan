@@ -37,10 +37,14 @@ mkdir -p "$task_report" || exit 1
 {
     echo "collector.version=2"
     echo "machine.label=$task_label"
-    echo "collector.build=booPhan-1.0.0-readonly-v2"
+    echo "collector.build=booPhan-1.0.1-readonly-v2"
     date '+collected.local=%Y-%m-%dT%H:%M:%S%z'
     /usr/bin/sw_vers
     /usr/bin/uname -m
+    if [ -f /Library/Filesystems/tuxera_ntfs.fs/Contents/Info.plist ]; then
+        printf "tuxera.version="
+        /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" /Library/Filesystems/tuxera_ntfs.fs/Contents/Info.plist 2>/dev/null || true
+    fi
     /usr/sbin/system_profiler SPHardwareDataType -detailLevel mini 2>&1 |
         /usr/bin/awk '/Model Name:|Model Identifier:|Processor Name:|Processor Speed:|Number of Processors:|Total Number of Cores:|Memory:|Boot ROM Version:|System Firmware Version:|OS Loader Version:|SMC Version/ {print}'
 } > "$task_report/hardware.txt"
@@ -138,6 +142,7 @@ while IFS= read -r task_disk; do
                 printf '%s=%s\n' "$task_key" "$(get_key "$task_temp/part.plist" "$task_key")"
             done
             if [ -n "$task_mount" ] && [ -d "$task_mount" ]; then
+                /usr/bin/stat -f 'root.flags=%Sf' "$task_mount"
                 echo "FinderInfo.hex:"
                 /usr/bin/xattr -px com.apple.FinderInfo "$task_mount" 2>&1 || true
                 if [ -f "$task_mount/EFI/BOOT/refind.log" ]; then
@@ -147,6 +152,12 @@ while IFS= read -r task_disk; do
                     if [ -f "$task_mount/$task_name" ]; then
                         printf 'asset=%s ' "$task_name"
                         /usr/bin/stat -f 'flags=%Sf bytes=%z' "$task_mount/$task_name"
+                        task_asset_bytes=$(/usr/bin/stat -f '%z' "$task_mount/$task_name" 2>/dev/null)
+                        case "$task_asset_bytes" in ''|*[!0-9]*) ;; *)
+                            if [ "$task_asset_bytes" -le 2097152 ]; then
+                                /usr/bin/shasum -a 256 "$task_mount/$task_name" | /usr/bin/awk -v asset="$task_name" '{print "asset.sha256=" asset " " $1}'
+                            fi;;
+                        esac
                     fi
                 done
             fi
