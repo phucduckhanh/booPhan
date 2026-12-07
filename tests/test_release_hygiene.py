@@ -65,6 +65,13 @@ class ReleaseHygiene(unittest.TestCase):
             self.assertEqual(height, 12 * scale)
             self.assertEqual(len(data), 5 + width * height)
 
+    def test_full_build_signs_payload_before_caching_or_upload(self):
+        ci = (ROOT / ".github/workflows/ci.yml").read_text()
+        sign = ci.index("tools/sign_boot_payload.py")
+        self.assertLess(ci.index("docker compose up"), sign)
+        self.assertLess(sign, ci.index("Cache completed payload"))
+        self.assertIn("secrets.BOOPHAN_SB_KEY", ci)
+
     def test_secure_boot_support_defaults_off_in_every_installer(self):
         win = (ROOT / 'Ventoy2Disk/Ventoy2Disk/WinDialog.c').read_bytes().decode('utf-16')
         self.assertIn('BOOL g_SecureBoot = FALSE;', win)

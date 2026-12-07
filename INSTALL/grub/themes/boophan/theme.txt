@@ -14,7 +14,7 @@ terminal-box: "terminal_box_*.png"
 + label {
   left = 10%+150
   top = 8%
-  text = "booPhan 1.0.0"
+  text = "booPhan 1.0.1"
   color = "#ffffff"
 }
 + label {
