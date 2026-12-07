@@ -1,0 +1,2 @@
+Do not run the booPhan installer from this source-code directory.
+Use the booPhan release package or the single-file Windows installer.

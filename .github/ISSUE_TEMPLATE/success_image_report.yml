@@ -1,0 +1,41 @@
+name: Báo cáo ISO khởi động thành công
+description: Chia sẻ kết quả thử nghiệm ISO với booPhan
+title: "[ISO tương thích]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cần hỗ trợ? Telegram @phucduckhanh — https://t.me/phucduckhanh
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản booPhan
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: image
+    attributes:
+      label: Tên tệp ISO
+      placeholder: bo_cai.iso
+    validations:
+      required: true
+  - type: input
+    id: checksum
+    attributes:
+      label: Mã SHA-256 (nếu có)
+    validations:
+      required: false
+  - type: input
+    id: test_machine
+    attributes:
+      label: Máy đã thử nghiệm
+      description: Ghi hãng, model và chế độ UEFI/BIOS.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Kết quả và lưu ý
+    validations:
+      required: false

@@ -1,0 +1,10 @@
+============ booPhan.exe cho x86_64/ARM/ARM64 =================
+booPhan.exe là ứng dụng x86 32-bit, chạy được trên Windows 32-bit và 64-bit dùng chip Intel/AMD. Phần lớn trường hợp chỉ cần dùng tệp này.
+Gói cài đặt cũng có booPhan_X64.exe, booPhan_ARM.exe và booPhan_ARM64.exe trong thư mục altexe.
+Muốn dùng bản nào, hãy chép tệp đó ra thư mục bên trên (cùng chỗ với booPhan.exe) rồi chạy.
+
+
+============ booPhan.exe for x86_64/ARM/ARM64 =================
+booPhan.exe is a 32-bit x86 application and runs on both 32-bit and 64-bit Windows PCs with Intel/AMD processors.
+The package also provides booPhan_X64.exe, booPhan_ARM.exe and booPhan_ARM64.exe in the altexe directory.
+To use one of them, copy it to the upper directory (the same location as booPhan.exe).

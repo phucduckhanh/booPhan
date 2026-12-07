@@ -1,0 +1,50 @@
+name: Báo lỗi booPhan
+description: Gửi báo cáo lỗi và thông tin môi trường thử nghiệm
+title: "[Lỗi]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cần hỗ trợ trực tiếp? Liên hệ Telegram @phucduckhanh — https://t.me/phucduckhanh
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản booPhan
+      description: Phiên bản đang sử dụng
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: boot_mode
+    attributes:
+      label: Chế độ khởi động
+      options:
+        - UEFI
+        - BIOS cũ
+        - Cả hai
+    validations:
+      required: true
+  - type: dropdown
+    id: partition_style
+    attributes:
+      label: Kiểu phân vùng USB
+      options:
+        - GPT
+        - MBR
+    validations:
+      required: true
+  - type: input
+    id: iso
+    attributes:
+      label: Tên tệp ISO (nếu có)
+      placeholder: bo_cai.iso
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: Mô tả lỗi và cách tái hiện
+      description: Có thể đính kèm ảnh hoặc video minh họa.
+      placeholder: Mô tả điều đã xảy ra
+    validations:
+      required: true

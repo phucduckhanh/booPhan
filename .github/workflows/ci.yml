@@ -1,0 +1,360 @@
+name: booPhan CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Optional draft destination tag for a replacement build
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  release-context:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.destination.outputs.tag }}
+    steps:
+    - uses: actions/checkout@v4
+    - name: Validate the exact draft destination
+      id: destination
+      env:
+        REQUESTED_RELEASE: ${{ inputs.release_tag }}
+      run: |
+        tag="${REQUESTED_RELEASE:-v$(cat VERSION)}"
+        [[ "$tag" =~ ^[A-Za-z0-9._/-]+$ ]]
+        test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+        # The draft may target a commit SHA or a branch (the web UI offers branches);
+        # either way it must resolve to exactly the commit being built.
+        target="$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)"
+        test -n "$target"
+        test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$target" --jq .sha)" = "$GITHUB_SHA"
+        echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  windows-boot-tools:
+    needs: release-context
+    env:
+      TEST_TAG: ${{ needs.release-context.outputs.tag }}
+    runs-on: windows-2022
+    steps:
+    - uses: actions/checkout@v4
+    - uses: microsoft/setup-msbuild@v2
+    - name: Require the exact prepared release target
+      shell: pwsh
+      run: |
+        $version=(Get-Content VERSION -Raw).Trim()
+        $target=gh release view $env:TEST_TAG --json targetCommitish --jq .targetCommitish
+        if ($LASTEXITCODE -ne 0 -or -not $target) { throw 'Prepare a draft release targeting this exact source commit' }
+        $resolved=gh api "repos/$env:GITHUB_REPOSITORY/commits/$target" --jq .sha
+        if ($LASTEXITCODE -ne 0 -or $resolved -ne $env:GITHUB_SHA) { throw 'Prepare a draft release targeting this exact source commit' }
+    - name: Compile Windows GUI and both WinPE helpers from this source
+      shell: pwsh
+      run: |
+        msbuild Ventoy2Disk\Ventoy2Disk.sln /m /t:Build /p:Configuration=Release /p:Platform=Win32
+        if ($LASTEXITCODE -ne 0) { throw 'Windows GUI build failed' }
+        foreach ($platform in @('Win32','x64')) {
+          msbuild VtoyJump\vtoyjump.sln /m /t:Build /p:Configuration=Release "/p:Platform=$platform" /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0
+          if ($LASTEXITCODE -ne 0) { throw "WinPE helper build failed: $platform" }
+        }
+    - name: Test production YES modal dialog and resource (no disk access)
+      shell: pwsh
+      run: python tests/verify_windows_yes_dialog.py
+    - name: Preserve YES dialog evidence even on failure
+      if: always()
+      shell: pwsh
+      run: |
+        $version=(Get-Content VERSION -Raw).Trim()
+        if (Test-Path build/preview) {
+          $files=Get-ChildItem build/preview -File | ForEach-Object {$_.FullName}
+          if ($files) { gh release upload $env:TEST_TAG @files --clobber }
+        }
+    - name: Test actual Windows icon writer on temporary NTFS VHD
+      shell: pwsh
+      run: python tests/verify_windows_volume_icons.py
+    - name: Preserve matching native tools for the full payload build
+      shell: pwsh
+      run: |
+        $version=(Get-Content VERSION -Raw).Trim()
+        New-Item -ItemType Directory -Force build/native | Out-Null
+        Copy-Item Ventoy2Disk/Release/booPhan.exe build/native/
+        Copy-Item VtoyJump/Release/vtoyjump32.exe build/native/
+        Copy-Item VtoyJump/x64/Release/vtoyjump64.exe build/native/
+        Compress-Archive build/native/* build/Windows-boot-tools.zip
+        gh release upload $env:TEST_TAG build/Windows-boot-tools.zip --clobber
+        if ($LASTEXITCODE -ne 0) { throw 'Could not preserve native tools' }
+
+  build:
+    needs: [windows-boot-tools, release-context]
+    runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.build-id.outputs.release_tag }}
+    steps:
+    - uses: actions/checkout@v4
+    - name: Identify versioned release build
+      id: build-id
+      shell: bash
+      run: echo "release_tag=${{ needs.release-context.outputs.tag }}" >> "$GITHUB_OUTPUT"
+    - name: Require a prepared destination before compiling
+      env:
+        TEST_TAG: ${{ steps.build-id.outputs.release_tag }}
+      run: |
+        gh release view "$TEST_TAG" --json tagName,isDraft,targetCommitish
+        target="$(gh release view "$TEST_TAG" --json targetCommitish --jq .targetCommitish)"
+        test -n "$target"
+        test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$target" --jq .sha)" = "$GITHUB_SHA"
+    - name: Restore this exact commit's boot payload
+      id: payload-cache
+      uses: actions/cache/restore@v4
+      with:
+        path: INSTALL/booPhan-*-windows.zip
+        key: boophan-payload-${{ github.sha }}
+    - name: Test Normal handoff and disk regressions
+      run: python3 -m unittest discover -s tests -v
+    - name: Install matching rebuilt Windows boot tools
+      if: steps.payload-cache.outputs.cache-hit != 'true'
+      run: |
+        gh release download "${{ needs.release-context.outputs.tag }}" --pattern 'Windows-boot-tools.zip' --dir build/tools
+        unzip -oj build/tools/Windows-boot-tools.zip 'vtoyjump32.exe' 'vtoyjump64.exe' -d INSTALL/ventoy
+    - name: Run docker compose up
+      if: steps.payload-cache.outputs.cache-hit != 'true'
+      run: |
+        if ! BOOPHAN_BUILD_SOURCE="$GITHUB_SHA" docker compose up --abort-on-container-exit --exit-code-from ventoy; then
+          echo 'Compiler/build details:'
+          tail -n 180 DOC/build.log || true
+          exit 1
+        fi
+    - name: Sign EFI files with the booPhan Secure Boot key
+      if: steps.payload-cache.outputs.cache-hit != 'true'
+      env:
+        BOOPHAN_SB_KEY: ${{ secrets.BOOPHAN_SB_KEY }}
+      run: |
+        if test -z "$BOOPHAN_SB_KEY"; then
+          echo '::error::Repository secret BOOPHAN_SB_KEY (private key + certificate, PEM) is missing. See DOC/DEVELOPMENT.md.'
+          exit 1
+        fi
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq mtools sbsigntool
+        keydir="$(mktemp -d)"
+        trap 'rm -rf "$keydir"' EXIT
+        chmod 700 "$keydir"
+        printf '%s\n' "$BOOPHAN_SB_KEY" > "$keydir/bundle.pem"
+        openssl pkey -in "$keydir/bundle.pem" -out "$keydir/key.pem"
+        openssl x509 -in "$keydir/bundle.pem" -out "$keydir/cert.pem"
+        openssl x509 -in "$keydir/cert.pem" -noout -subject -enddate -fingerprint -sha256
+        for archive in INSTALL/booPhan-*-windows.zip; do
+          python3 tools/sign_boot_payload.py "$archive" "$keydir/key.pem" "$keydir/cert.pem"
+        done
+    - name: Cache completed payload before external transfer
+      if: steps.payload-cache.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: INSTALL/booPhan-*-windows.zip
+        key: boophan-payload-${{ github.sha }}
+    - name: Preserve matching build files in the draft release
+      if: always()
+      shell: bash
+      env:
+        TEST_TAG: ${{ steps.build-id.outputs.release_tag }}
+      run: |
+        gh release view "$TEST_TAG" >/dev/null
+        if test -f DOC/build.log; then gh release upload "$TEST_TAG" DOC/build.log --clobber; fi
+        for archive in INSTALL/booPhan-*-windows.zip; do
+          if test -f "$archive"; then gh release upload "$TEST_TAG" "$archive" --clobber; fi
+        done
+
+  boot-image-validation:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Download the matching boot payload
+      shell: bash
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
+    - name: Verify packaged EFI conversion and FAT directory integrity
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y dosfstools qemu-system-x86 ovmf gnu-efi mtools gdisk xorriso python3-pil
+        python3 - <<'PY'
+        from pathlib import Path
+        import zipfile
+        for archive in Path('build/payload').glob('*.zip'):
+            with zipfile.ZipFile(archive) as bundle:
+                images = [name for name in bundle.namelist() if name.endswith('/ventoy/ventoy.disk.img.xz')]
+                if len(images) != 1:
+                    raise SystemExit('Expected exactly one packaged boot image')
+                Path('build/ventoy.disk.img.xz').write_bytes(bundle.read(images[0]))
+        PY
+        python3 tests/verify_packaged_boot.py build/ventoy.disk.img.xz --output build/direct-efi.img
+        fsck.fat -n build/direct-efi.img
+        python3 tests/uefi_normal_smoke.py --payload "build/payload/booPhan-$(cat VERSION)-windows.zip" --work build/normal-smoke
+
+    - name: Save synthetic boot evidence
+      if: always()
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: |
+        if test -d build/normal-smoke; then
+          find build/normal-smoke -maxdepth 1 -type f \( -name '*.png' -o -name '*.txt' -o -name '*.log' \) -print0 | while IFS= read -r -d '' file; do
+            gh release upload "$TEST_TAG" "$file" --clobber
+          done
+        fi
+
+  windows-single-file:
+    env:
+      TEST_TAG: ${{ needs.build.outputs.release_tag }}
+    needs: [build, boot-image-validation, boot-menu-and-auto]
+    runs-on: windows-2022
+    steps:
+    - uses: actions/checkout@v4
+    - uses: microsoft/setup-msbuild@v2
+    - name: Download the matching boot payload
+      shell: bash
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
+    - name: Build the branded Windows interface
+      shell: pwsh
+      run: |
+        $version = (Get-Content VERSION -Raw).Trim()
+        $source = (git rev-parse HEAD).Trim()
+        $short = $source.Substring(0,7)
+        gh release download $env:TEST_TAG --pattern 'Windows-boot-tools.zip' --dir build/native
+        if ($LASTEXITCODE -ne 0) { throw 'Missing matching native Windows tools' }
+        Expand-Archive -LiteralPath build/native/Windows-boot-tools.zip -DestinationPath build/native/bin -Force
+        $app = Resolve-Path build/native/bin/booPhan.exe -ErrorAction SilentlyContinue
+        if (-not $app) { throw 'Không tìm thấy booPhan.exe sau khi biên dịch giao diện.' }
+        $zip = Get-ChildItem build\payload -Filter '*.zip' | Select-Object -First 1
+        if (-not $zip) { throw 'Không tìm thấy gói dữ liệu Windows trung gian.' }
+        Expand-Archive -LiteralPath $zip.FullName -DestinationPath build\stage -Force
+        $root = Get-ChildItem build\stage -Directory | Select-Object -First 1
+        if (-not $root -or -not (Test-Path (Join-Path $root.FullName 'boot\boot.img'))) { throw 'Gói dữ liệu Windows thiếu boot/boot.img.' }
+        Copy-Item -LiteralPath $app.Path -Destination (Join-Path $root.FullName 'booPhan.exe') -Force
+        Remove-Item -LiteralPath (Join-Path $root.FullName 'Ventoy2Disk.exe') -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath (Join-Path $root.FullName 'altexe') -Recurse -Force -ErrorAction SilentlyContinue
+        # Runtime icon writer reads these two distinct trusted asset sets.
+        $iconStage = Join-Path $root.FullName 'tool'
+        New-Item -ItemType Directory -Force $iconStage | Out-Null
+        Copy-Item ICON\VolumeRoot $iconStage -Recurse -Force
+        Copy-Item ICON\BootVolumeRoot $iconStage -Recurse -Force
+        if (-not (Test-Path (Join-Path $iconStage 'VolumeRoot\.VolumeIcon.icns'))) { throw 'Missing reference data-volume icon' }
+        @("booPhan $version", "Edition: $((Get-Content BUILD_EDITION -Raw).Trim())", "Upstream: Ventoy 1.1.19 ddea24e438671d4ce84e2223ae050ad9f5e0766c", "Source: $source", "Workflow: $env:GITHUB_RUN_ID", "Normal: EFI 1.x entry fix; native-sector I/O; bounded Apple EFI 1.x read-ahead; no WIMBOOT fallback", "Secure Boot: EFI files signed with the booPhan key; enroll ENROLL_THIS_KEY_IN_MOKMANAGER.cer once in MokManager (see DEPLOY.md)") | Set-Content (Join-Path $root.FullName 'BUILD-INFO.txt')
+        Copy-Item COPYING (Join-Path $root.FullName 'COPYING')
+        Copy-Item License (Join-Path $root.FullName 'Licenses') -Recurse -Force
+        Copy-Item DOC/legal/ZSTD-1.6.0-LICENSE.txt (Join-Path $root.FullName 'Licenses/ZSTD-1.6.0-LICENSE.txt')
+        & ./tools/windows-ui-preview.ps1 -Stage $root.FullName -Output build/preview
+        $env:BOOPHAN_STAGE = $root.FullName
+        $env:BOOPHAN_ICON = (Resolve-Path ICON\VolumeRoot\booPhan.ico).Path
+        choco install nsis --no-progress -y
+        $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+        if (-not (Test-Path $makensis)) { throw 'Không tìm thấy NSIS để đóng gói tệp chạy đơn.' }
+        New-Item -ItemType Directory -Force build\release | Out-Null
+        $env:BOOPHAN_OUTPUT = Join-Path (Resolve-Path build\release).Path "booPhan-$version-Windows.exe"
+        Push-Location build\release
+        & $makensis "/DVERSION=$version" "/DSTAGE_PATH=$env:BOOPHAN_STAGE" "/DICON_PATH=$env:BOOPHAN_ICON" "/DOUTPUT_PATH=$env:BOOPHAN_OUTPUT" ..\..\Installer\Windows\booPhan.nsi
+        if ($LASTEXITCODE -ne 0) { throw 'Đóng gói bộ cài Windows một tệp thất bại.' }
+        Pop-Location
+        $exe = Get-ChildItem build\release -Filter 'booPhan-*-Windows.exe' | Select-Object -First 1
+        if (-not $exe) { throw 'Không tạo được tệp cài đặt booPhan đơn.' }
+        Copy-Item (Join-Path $root.FullName 'BUILD-INFO.txt') build\release\BUILD-INFO.txt
+        Copy-Item build\preview\* build\release\
+        Get-FileHash -Algorithm SHA256 $exe.FullName | ForEach-Object { "$($_.Hash)  $($exe.Name)" } | Set-Content build\release\SHA256SUM.txt
+    - name: Save installer and checksums for verification
+      shell: pwsh
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: |
+        $assets = Get-ChildItem build/release -File | ForEach-Object { $_.FullName }
+        gh release upload $env:TEST_TAG @assets --clobber
+        if ($LASTEXITCODE -ne 0) { throw 'Could not preserve test installer' }
+
+    - name: Preserve preview even when its assertions fail
+      if: always()
+      shell: pwsh
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: |
+        if (Test-Path build/preview) {
+          $files=Get-ChildItem build/preview -File | ForEach-Object {$_.FullName}
+          if ($files) { gh release upload $env:TEST_TAG @files --clobber }
+        }
+
+  macos-diagnostics:
+    needs: release-context
+    env:
+      TEST_TAG: ${{ needs.release-context.outputs.tag }}
+    runs-on: macos-15
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build universal read-only collector
+      run: |
+        version=$(cat VERSION)
+        stage="build/Diagnostics-macOS"
+        sh tools/macos-diagnostics/build.sh "$stage"
+        cp tools/macos-diagnostics/Thu-log-booPhan.command "$stage/"
+        cp tools/macos-diagnostics/Ap-dung-icon-macOS.command "$stage/"
+        "$stage/booPhan-icons" --self-test ICON/VolumeRoot/.VolumeIcon.icns
+        python3 -m unittest -v tests.test_macos_icons tests.test_macos_efi_icon
+        cp tools/macos-diagnostics/README.md "$stage/README.md"
+        cp DOC/DEPLOY.md "$stage/HUONG-DAN.md"
+        chmod +x "$stage/"*.command "$stage/booPhan-audit" "$stage/booPhan-icons"
+        printf 'booPhan %s\nSource: %s\nWorkflow: %s\nEdition: %s\n' "$version" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$(cat BUILD_EDITION)" > "$stage/BUILD-INFO.txt"
+        lipo -info "$stage/booPhan-audit"
+        codesign --verify --strict "$stage/booPhan-audit"
+        codesign --verify --strict "$stage/booPhan-icons"
+        cd build
+        zip -r "booPhan-$version-Diagnostics-macOS.zip" Diagnostics-macOS
+        gh release upload "$TEST_TAG" "booPhan-$version-Diagnostics-macOS.zip" --clobber
+
+  complete-kit:
+    env:
+      TEST_TAG: ${{ needs.build.outputs.release_tag }}
+    needs: [build, boot-image-validation, boot-menu-and-auto, windows-single-file, macos-diagnostics]
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Assemble deployable kit with executable macOS scripts
+      run: |
+        version=$(cat VERSION)
+        gh release download "$TEST_TAG" --pattern "booPhan-$version-Windows.exe" --pattern "booPhan-$version-Diagnostics-macOS.zip" --dir build/download
+        python3 tools/package_release.py build/download build/release
+        gh release upload "$TEST_TAG" "build/release/booPhan-$version.zip" "build/release/SHA256SUM.txt" --clobber
+
+  boot-menu-and-auto:
+    needs: [build, boot-image-validation]
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install isolated boot-test tools and matching payload
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y dosfstools qemu-system-x86 ovmf gnu-efi mtools gdisk xorriso python3-pil
+        gh release download "$TEST_TAG" --pattern 'booPhan-*-windows.zip' --dir build/payload
+    - name: Exercise F1-F6, actual USB speed test, and ON auto-direct handoff
+      run: |
+        python3 tests/uefi_normal_smoke.py --payload "build/payload/booPhan-$(cat VERSION)-windows.zip" --work build/menu-smoke --menu-checks
+        python3 tests/uefi_normal_smoke.py --payload "build/payload/booPhan-$(cat VERSION)-windows.zip" --work build/auto-smoke --secure-support
+    - name: Preserve menu and auto-route evidence
+      if: always()
+      env:
+        TEST_TAG: ${{ needs.build.outputs.release_tag }}
+      run: |
+        mkdir -p build/menu-evidence
+        for variant in menu auto; do
+          if test -d "build/$variant-smoke"; then
+            find "build/$variant-smoke" -maxdepth 1 -type f -size +0c \( -name '*.png' -o -name '*.txt' -o -name '*.log' \) -print0 | while IFS= read -r -d '' file; do
+              cp "$file" "build/menu-evidence/$variant-$(basename "$file")"
+            done
+          fi
+        done
+        if test -n "$(ls -A build/menu-evidence)"; then gh release upload "$TEST_TAG" build/menu-evidence/* --clobber; fi
