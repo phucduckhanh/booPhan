@@ -72,6 +72,12 @@ class ReleaseHygiene(unittest.TestCase):
         self.assertLess(sign, ci.index("Cache completed payload"))
         self.assertIn("secrets.BOOPHAN_SB_KEY", ci)
 
+    def test_menu_uses_screen_aspect_by_default(self):
+        cfg = (ROOT / "INSTALL/grub/grub.cfg").read_text()
+        self.assertIn("vt_pick_screen_mode vtBestMode", cfg)
+        src = (ROOT / "GRUB2/MOD_SRC/grub-2.04/grub-core/ventoy/ventoy_cmd.c").read_text()
+        self.assertIn('{ "vt_pick_screen_mode", ventoy_cmd_pick_screen_mode,', src)
+
     def test_secure_boot_support_defaults_on_in_every_installer(self):
         win = (ROOT / 'Ventoy2Disk/Ventoy2Disk/WinDialog.c').read_bytes().decode('utf-16')
         self.assertIn('BOOL g_SecureBoot = TRUE;', win)

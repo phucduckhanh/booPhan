@@ -5583,6 +5583,87 @@ static grub_err_t ventoy_cmd_get_video_mode(grub_extcmd_context_t ctxt, int argc
     VENTOY_CMD_RETURN(0);
 }
 
+/*
+ * booPhan: pick a menu resolution with the screen's own aspect ratio, so the
+ * logo and text are not stretched on wide panels (1024x768 is 4:3).
+ * Native size: EDID preferred mode, else the largest mode offered.
+ * Result: the largest mode no wider than 1920 with the native aspect (within
+ * 2%), else the native mode if it is not wider than 2560, else nothing.
+ * Run after vt_enum_video_mode with gfxterm active. Sets VAR to "WxH" or "".
+ */
+static int ventoy_same_aspect(grub_uint32_t w, grub_uint32_t h, grub_uint32_t nw, grub_uint32_t nh)
+{
+    grub_uint64_t a = (grub_uint64_t)w * nh;
+    grub_uint64_t b = (grub_uint64_t)h * nw;
+    grub_uint64_t d = (a > b) ? (a - b) : (b - a);
+
+    return d * 50 <= a;
+}
+
+static grub_err_t ventoy_cmd_pick_screen_mode(grub_extcmd_context_t ctxt, int argc, char **args)
+{
+    int i;
+    char buf[32] = {0};
+    unsigned int nw = 0, nh = 0;
+    grub_uint32_t bw = 0, bh = 0;
+    struct grub_video_edid_info edid;
+
+    (void)ctxt;
+
+    if (argc != 1)
+    {
+        return grub_error(GRUB_ERR_BAD_ARGUMENT, "Usage: vt_pick_screen_mode VAR");
+    }
+
+    if (g_video_mode_list && g_video_mode_num > 0)
+    {
+        if (grub_video_get_edid(&edid) == GRUB_ERR_NONE &&
+            grub_video_edid_preferred_mode(&edid, &nw, &nh) == GRUB_ERR_NONE && nw > 0 && nh > 0)
+        {
+            debug("EDID preferred mode %ux%u\n", nw, nh);
+        }
+        else
+        {
+            grub_errno = GRUB_ERR_NONE;
+            for (i = 0; i < g_video_mode_num; i++)
+            {
+                if ((grub_uint64_t)g_video_mode_list[i].width * g_video_mode_list[i].height > (grub_uint64_t)nw * nh)
+                {
+                    nw = g_video_mode_list[i].width;
+                    nh = g_video_mode_list[i].height;
+                }
+            }
+        }
+
+        for (i = 0; i < g_video_mode_num; i++)
+        {
+            grub_uint32_t w = g_video_mode_list[i].width;
+            grub_uint32_t h = g_video_mode_list[i].height;
+
+            if (w <= 1920 && g_video_mode_list[i].bpp >= 24 && ventoy_same_aspect(w, h, nw, nh) &&
+                (grub_uint64_t)w * h > (grub_uint64_t)bw * bh)
+            {
+                bw = w;
+                bh = h;
+            }
+        }
+
+        if (bw == 0 && nw > 0 && nw <= 2560)
+        {
+            bw = nw;
+            bh = nh;
+        }
+
+        if (bw > 0)
+        {
+            grub_snprintf(buf, sizeof(buf), "%ux%u", bw, bh);
+        }
+    }
+
+    grub_env_set(args[0], buf);
+    VENTOY_CMD_RETURN(GRUB_ERR_NONE);
+}
+
 static grub_err_t ventoy_cmd_get_efivdisk_offset(grub_extcmd_context_t ctxt, int argc, char **args)
 {
     grub_uint32_t i;
@@ -7067,6 +7148,7 @@ static cmd_para ventoy_cmds[] =
     { "vt_file_basefile", ventoy_cmd_basefile, 0, NULL, "", "", NULL },
     { "vt_enum_video_mode", ventoy_cmd_enum_video_mode, 0, NULL, "", "", NULL },
     { "vt_get_video_mode", ventoy_cmd_get_video_mode, 0, NULL, "", "", NULL },
+    { "vt_pick_screen_mode", ventoy_cmd_pick_screen_mode, 0, NULL, "", "", NULL },
     { "vt_update_cur_video_mode", vt_cmd_update_cur_video_mode, 0, NULL, "", "", NULL },
 
 

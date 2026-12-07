@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 — 2026-12-07 (Edition 20261207-r2)
+
+- Menu booPhan không còn bị kéo méo trên màn hình rộng: thay vì luôn dùng 1024x768 (tỉ lệ 4:3), menu chọn độ phân giải đúng tỉ lệ màn hình (theo EDID, nếu không có thì theo chế độ lớn nhất firmware cho phép), rộng tối đa 1920 để chữ không quá nhỏ. Độ phân giải đặt trong `ventoy.json` (theme → `gfxmode`) vẫn được ưu tiên.
+
 ## 1.0.1 — 2026-12-07 (Edition 20261207-r1)
 
 - USB boot được trên máy **đang bật Secure Boot** (ví dụ HP Pro SFF 400 G9): cài với Secure Boot Support ON, lần đầu nạp khoá booPhan một lần trong MokManager (chọn phân vùng booPhan → `ENROLL_THIS_KEY_IN_MOKMANAGER.cer`). Các EFI của booPhan giờ được ký bằng khoá riêng của booPhan; trước đây không được ký nên máy bật Secure Boot luôn chặn (màn hình trắng khi OFF, MokManager không qua được khi ON).
