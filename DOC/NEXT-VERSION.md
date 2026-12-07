@@ -1,15 +1,15 @@
 # Ghi chú cho bản tiếp theo
 
-Cập nhật sau khi phát hành booPhan 1.0.0 (2026-12-05). Đọc trước khi bắt đầu một phiên bản mới; làm xong mục nào thì xoá mục đó.
+Cập nhật sau khi phát hành booPhan 1.0.0 (2026-12-07). Đọc trước khi bắt đầu một phiên bản mới; làm xong mục nào thì xoá mục đó.
 
 ## Việc đã ghi nhận, chưa làm
 
 1. **Ẩn hẳn chữ APFS trên Mac.** Firmware Apple in log driver APFS (`apfs.efi: LocateProtocol(AppleLogging) failed`, `er_state_obj_get_for_recovery… nothing to recover`) mỗi khi ISO quét ổ đĩa. Không phải lỗi, Ventoy gốc cũng vậy; 1.0.0 chỉ xoá màn hình một lần khi chạy ISO. Hướng làm: trong `Ventoy.efi`, khi firmware là Apple và không bật debug, gọi Console Control `SetMode(Graphics)` trước khi chuyển sang ISO (cách rEFInd/OpenCore dùng); chuyển lại Text nếu cần in lỗi. Phải thử trên iMac16,1 thật.
 2. **Xác nhận nhãn Startup Manager.** 1.0.0 thêm `.disk_label`, `.disk_label_2x` (tạo bằng `bless --folder … --label booPhan` trên macOS) và `.contentDetails` vào `INSTALL/EFI/BOOT`. Cần ghi lại kết quả trên iMac: hiện "booPhan" hay vẫn "EFI Boot". Nếu đổi tên hiển thị, tạo lại hai file nhãn bằng `bless` trên máy Mac.
 3. **Thay ảnh Docker CentOS 7** (hết hỗ trợ, đang dùng vault mirror) trong `Dockerfile` / `INSTALL/docker_ci_build.sh`. Cần dựng lại toolchain; làm ở PR riêng.
-4. **`tools/validated-core.json`** vẫn trỏ release v1.0.2 đã xoá. Chỉ dùng khi chạy CI với input `reuse_boot_source`; cập nhật sang v1.0.0 (run, release_id, SHA-256 asset) trước khi dùng lại tính năng này.
-5. **Secure Boot:** từ 1.0.1 EFI được ký bằng khoá booPhan (secret `BOOPHAN_SB_KEY`, xem DEVELOPMENT.md). Cần thử ON + nạp khoá trên HP (máy bật Secure Boot) và trên iMac thật.
-6. **Theo dõi Ventoy gốc.** 1.0.0 dựa trên Ventoy 1.1.19 (`ddea24e`). Kiểm tra bản mới: `git ls-remote --tags https://github.com/ventoy/Ventoy.git`.
+4. **`tools/validated-core.json`** vẫn trỏ một bản thử cũ đã xoá. Chỉ dùng khi chạy CI với input `reuse_boot_source`; cập nhật sang v1.0.0 (run, release_id, SHA-256 asset) trước khi dùng lại tính năng này.
+5. **Secure Boot:** EFI được ký bằng khoá booPhan (secret `BOOPHAN_SB_KEY`, xem DEVELOPMENT.md). Cần thử ON + nạp khoá trên HP (máy bật Secure Boot) và trên iMac thật. Chuỗi shim/MokManager giống hệt Ventoy 1.1.19 (cùng hash), chỉ khác khoá.
+6. **Theo dõi Ventoy gốc.** 1.0.0 dựa trên Ventoy 1.1.19 (`ddea24e`) và đã có sửa đổi duy nhất sau đó trên master Ventoy (`532782e`, zstdcataa64 cho ARM64, tính đến 2026-12-07). Kiểm tra bản mới: `git ls-remote --tags https://github.com/ventoy/Ventoy.git`.
 
 ## Quy trình phát hành (để không quên)
 
