@@ -277,10 +277,10 @@ void on_devlist_changed(GtkWidget *widget, gpointer data)
     }
     else
     {
-        /* booPhan: a new installation defaults to Secure Boot Support OFF. */
-        if (g_secure_boot_support)
+        /* booPhan: a new installation defaults to Secure Boot Support ON. */
+        if (!g_secure_boot_support)
         {
-            gtk_check_menu_item_set_active(g_menu_item_secure_boot, 0);
+            gtk_check_menu_item_set_active(g_menu_item_secure_boot, 1);
         }
     }
 }
@@ -1123,8 +1123,8 @@ void on_init_window(GtkBuilder *pBuilder)
     add_accelerator(agMain, g_update_button,  "clicked", GDK_KEY_u);
     add_accelerator(agMain, g_refresh_button, "clicked", GDK_KEY_r);
 
-    /* booPhan: Secure Boot Support starts OFF (menu item unchecked in the .glade). */
-    gtk_widget_hide((GtkWidget *)g_image_secure_local);
+    /* booPhan: Secure Boot Support starts ON. */
+    gtk_check_menu_item_set_active(g_menu_item_secure_boot, 1 - g_secure_boot_support);
 
     fill_dev_list(NULL);
 

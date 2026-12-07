@@ -472,7 +472,8 @@ void Ventoy2DiskWindow::OnInitWindow(void)
     ui->labelVentoyDeviceVer->setText("");
     ui->labelVentoyDevicePartStyle->setText("");
 
-    /* booPhan: Secure Boot Support starts OFF (the action is unchecked in the .ui). */
+    /* booPhan: Secure Boot Support starts ON. */
+    ui->actionSecure_Boot_Support->trigger();
 
     ui->actionShow_All_Devices->setChecked(ventoy_code_get_cur_show_all());
 
@@ -670,8 +671,8 @@ void Ventoy2DiskWindow::on_comboBoxDevice_currentIndexChanged(int index)
     }
     else
     {
-        /* booPhan: a new installation defaults to Secure Boot Support OFF. */
-        if (ui->actionSecure_Boot_Support->isChecked())
+        /* booPhan: a new installation defaults to Secure Boot Support ON. */
+        if (!(ui->actionSecure_Boot_Support->isChecked()))
         {
             ui->actionSecure_Boot_Support->trigger();
         }

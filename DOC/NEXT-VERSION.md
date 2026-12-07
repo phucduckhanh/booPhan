@@ -8,7 +8,7 @@ Cập nhật sau khi phát hành booPhan 1.0.0 (2026-12-05). Đọc trước khi
 2. **Xác nhận nhãn Startup Manager.** 1.0.0 thêm `.disk_label`, `.disk_label_2x` (tạo bằng `bless --folder … --label booPhan` trên macOS) và `.contentDetails` vào `INSTALL/EFI/BOOT`. Cần ghi lại kết quả trên iMac: hiện "booPhan" hay vẫn "EFI Boot". Nếu đổi tên hiển thị, tạo lại hai file nhãn bằng `bless` trên máy Mac.
 3. **Thay ảnh Docker CentOS 7** (hết hỗ trợ, đang dùng vault mirror) trong `Dockerfile` / `INSTALL/docker_ci_build.sh`. Cần dựng lại toolchain; làm ở PR riêng.
 4. **`tools/validated-core.json`** vẫn trỏ release v1.0.2 đã xoá. Chỉ dùng khi chạy CI với input `reuse_boot_source`; cập nhật sang v1.0.0 (run, release_id, SHA-256 asset) trước khi dùng lại tính năng này.
-5. **Secure Boot:** EFI tự biên dịch chưa có chữ ký tin cậy; Secure Boot Support ON vẫn cần thử trên iMac thật.
+5. **Secure Boot:** từ 1.0.1 EFI được ký bằng khoá booPhan (secret `BOOPHAN_SB_KEY`, xem DEVELOPMENT.md). Cần thử ON + nạp khoá trên HP (máy bật Secure Boot) và trên iMac thật.
 6. **Theo dõi Ventoy gốc.** 1.0.0 dựa trên Ventoy 1.1.19 (`ddea24e`). Kiểm tra bản mới: `git ls-remote --tags https://github.com/ventoy/Ventoy.git`.
 
 ## Quy trình phát hành (để không quên)

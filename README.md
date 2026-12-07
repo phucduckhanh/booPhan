@@ -1,17 +1,17 @@
-# booPhan 1.0.0
+# booPhan 1.0.1
 
 Tạo USB khởi động nhiều ISO, phát triển từ [Ventoy](https://github.com/ventoy/Ventoy) của longpanda. Liên hệ: [@phucduckhanh](https://t.me/phucduckhanh).
 
-Bản phát hành đầu tiên **1.0.0 — Edition 20261205-r1**, dựa trên Ventoy 1.1.19 (bản mới nhất của Ventoy). [Tải bản phát hành](https://github.com/phucduckhanh/booPhan/releases) · [Cài đặt và lấy log](DOC/DEPLOY.md) · [Phát triển/kiểm thử](DOC/DEVELOPMENT.md) · [Thay đổi](CHANGELOG.md) · [Việc cho bản sau](DOC/NEXT-VERSION.md)
+Bản **1.0.1 — Edition 20261207-r1**, dựa trên Ventoy 1.1.19. [Tải bản phát hành](https://github.com/phucduckhanh/booPhan/releases) · [Cài đặt và lấy log](DOC/DEPLOY.md) · [Phát triển/kiểm thử](DOC/DEVELOPMENT.md) · [Thay đổi](CHANGELOG.md) · [Việc cho bản sau](DOC/NEXT-VERSION.md)
 
 ## Sử dụng
 
-1. Trên Windows, mở `booPhan-1.0.0-Windows.exe`, chọn đúng USB theo model/dung lượng.
+1. Trên Windows, mở `booPhan-1.0.1-Windows.exe`, chọn đúng USB theo model/dung lượng.
 2. USB đã có booPhan: chọn **Update** để giữ vùng ISO. Cài mới: chọn **Install**, đọc cảnh báo xóa dữ liệu và nhập **YES** một lần.
 3. Chép ISO vào phân vùng **ファン**. Khởi động từ USB, chọn ISO → **Normal**.
 4. Trên macOS, chạy `booPhan-macOS.command` trong bộ kit một lần để hiện icon cho cả hai phân vùng.
 
-Mặc định cài mới: GPT, NTFS, **Secure Boot Support OFF** (Windows và Linux). Update giữ bảng phân vùng, dữ liệu và thiết lập Secure Boot đang có. Bộ cài không đổi chính sách bảo mật của firmware; các EFI tự biên dịch chưa được ký tin cậy, nên bật Secure Boot Support không đủ để boot khi Secure Boot của firmware đang bật.
+Mặc định cài mới: GPT, NTFS, **Secure Boot Support ON** (Windows và Linux): boot được cả máy tắt lẫn bật Secure Boot. Update giữ bảng phân vùng, dữ liệu và thiết lập Secure Boot đang có. Máy đang bật Secure Boot: lần boot đầu nạp khoá booPhan một lần trong MokManager (xem [hướng dẫn](DOC/DEPLOY.md#máy-bật-secure-boot)). Bộ cài không tắt Secure Boot của máy.
 
 Màn hình boot không hiện mốc chẩn đoán. Khi cần khoanh vùng lỗi, nhấn **Ctrl+D** ở menu booPhan rồi chọn ISO; `booPhan-BootLog.txt` trên phân vùng EFI luôn được ghi.
 

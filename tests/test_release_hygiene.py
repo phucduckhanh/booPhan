@@ -65,35 +65,36 @@ class ReleaseHygiene(unittest.TestCase):
             self.assertEqual(height, 12 * scale)
             self.assertEqual(len(data), 5 + width * height)
 
-    def test_secure_boot_support_defaults_off_in_every_installer(self):
+    def test_full_build_signs_payload_before_caching_or_upload(self):
+        ci = (ROOT / ".github/workflows/ci.yml").read_text()
+        sign = ci.index("tools/sign_boot_payload.py")
+        self.assertLess(ci.index("docker compose up"), sign)
+        self.assertLess(sign, ci.index("Cache completed payload"))
+        self.assertIn("secrets.BOOPHAN_SB_KEY", ci)
+
+    def test_secure_boot_support_defaults_on_in_every_installer(self):
         win = (ROOT / 'Ventoy2Disk/Ventoy2Disk/WinDialog.c').read_bytes().decode('utf-16')
-        self.assertIn('BOOL g_SecureBoot = FALSE;', win)
+        self.assertIn('BOOL g_SecureBoot = TRUE;', win)
+        self.assertIn('TEXT("SecureBoot"), 1,', win)
         new_disk = win[win.index('Not a booPhan disk'):][:600]
-        self.assertIn('g_SecureBoot = FALSE;', new_disk)
-        self.assertIn('ShowWindow(g_LocalIconSecureHwnd, SW_HIDE);', new_disk)
-        self.assertIn('MF_UNCHECKED', new_disk)
-        self.assertNotIn('MF_CHECKED)', new_disk)
+        self.assertIn('g_SecureBoot = TRUE;', new_disk)
+        self.assertIn('ShowWindow(g_LocalIconSecureHwnd, SW_NORMAL);', new_disk)
+        self.assertIn('MF_CHECKED)', new_disk)
 
         worker = (ROOT / 'INSTALL/tool/VentoyWorker.sh').read_text()
         self.assertIn('SECUREBOOT=""\n', worker)
+        install = worker[worker.index('esp partition processing'):][:300]
+        self.assertIn('SECUREBOOT="YES"', install)
         self.assertIn('if [ -z "$SECUREBOOT" ]; then', worker)  # update keeps the disk's setting
 
         gtk = (ROOT / 'LinuxGUI/Ventoy2Disk/GTK/ventoy_gtk.c').read_text()
-        self.assertIn('int g_secure_boot_support = 0;', gtk)
-        self.assertNotIn('if (!g_secure_boot_support)', gtk)
-        glade = (ROOT / 'INSTALL/tool/VentoyGTK.glade').read_text()
-        item = glade[glade.index('id="menu_item_secure"'):][:400]
-        self.assertIn('<property name="active">False</property>', item)
+        self.assertIn('gtk_check_menu_item_set_active(g_menu_item_secure_boot, 1);', gtk)
 
         qt = (ROOT / 'LinuxGUI/Ventoy2Disk/QT/ventoy2diskwindow.cpp').read_text()
-        self.assertNotIn('if (!(ui->actionSecure_Boot_Support->isChecked()))', qt)
-        ui = (ROOT / 'LinuxGUI/Ventoy2Disk/QT/ventoy2diskwindow.ui').read_text()
-        action = ui[ui.index('<action name="actionSecure_Boot_Support">'):][:400]
-        self.assertNotIn('<property name="checked">', action)
+        self.assertIn('if (!(ui->actionSecure_Boot_Support->isChecked()))', qt)
 
         web = (ROOT / 'LinuxGUI/WebUI/index.html').read_text()
-        self.assertNotIn('secure_boot_check(1);', web)
-
+        self.assertNotIn('secure_boot_check(0);', web)
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — 2026-12-07 (Edition 20261207-r1)
+
+- USB boot được trên máy **đang bật Secure Boot** (ví dụ HP Pro SFF 400 G9): cài với Secure Boot Support ON, lần đầu nạp khoá booPhan một lần trong MokManager (chọn phân vùng booPhan → `ENROLL_THIS_KEY_IN_MOKMANAGER.cer`). Các EFI của booPhan giờ được ký bằng khoá riêng của booPhan; trước đây không được ký nên máy bật Secure Boot luôn chặn (màn hình trắng khi OFF, MokManager không qua được khi ON).
+- Secure Boot Support mặc định **ON** ở mọi bộ cài (Windows, Linux CLI/GTK/Qt/WebUI); OFF chỉ cần cho máy luôn tắt Secure Boot. Update vẫn giữ thiết lập đang có trên USB.
+- Tệp khoá `ENROLL_THIS_KEY_IN_MOKMANAGER.cer` là mục đầu tiên trên phân vùng booPhan nên đứng đầu danh sách trong MokManager.
+- Hướng dẫn mới trong `DOC/DEPLOY.md`: phân biệt Secure Boot Support ON/OFF và các bước nạp khoá.
+
 ## 1.0.0 — 2026-12-05 (Edition 20261205-r1)
 
 Bản phát hành đầu tiên của booPhan, dựa trên Ventoy 1.1.19 (commit `ddea24e`, bản mới nhất của Ventoy tại thời điểm phát hành). Các bản thử trước đây chỉ còn trong lịch sử Git.

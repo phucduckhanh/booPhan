@@ -29,6 +29,19 @@ Chỉ publish draft sau khi các job và kiểm tra gói qua. Lưu build.log, k�
 
 `tools/build_windows_icons.py` tạo ICO đa frame từ PNG được duyệt (Pillow). `tools/fat_finder_metadata.py --prepare` chuẩn hóa metadata root và Hidden/System trên tệp FAT thường, không nhận device node. DebugLib Null và entry có marker áp riêng cho Normal và VtoyShim, giữ constructor/destructor, không áp toàn EDK2.
 
+## Khoá Secure Boot
+
+Full build ký các EFI bằng khoá riêng của booPhan, lưu trong secret `BOOPHAN_SB_KEY` của repo (khoá riêng + chứng chỉ, dạng PEM). Thiếu secret thì job `build` dừng. Docker CentOS 7 không có `sbsign`, nên ảnh boot được dựng chưa ký rồi `tools/sign_boot_payload.py` ký trên máy chạy CI (mtools + sbsigntool): ký `grubx64_real.efi`, ghi SHA-256 mới vào `fbx64.efi`, ký `fbx64.efi` và các EFI phụ, chép chứng chỉ thành `ENROLL_THIS_KEY_IN_MOKMANAGER.cer`. `tests/verify_packaged_boot.py` kiểm tra chữ ký và chứng chỉ không phải của Ventoy.
+
+Tạo khoá (một lần, trên máy của chủ repo; giữ bản sao `booPhan-SB.key` an toàn):
+
+```
+openssl req -new -x509 -newkey rsa:2048 -nodes -sha256 -days 7300 -subj "/CN=booPhan Secure Boot/" -keyout booPhan-SB.key -out booPhan-SB.crt
+cat booPhan-SB.key booPhan-SB.crt | gh secret set BOOPHAN_SB_KEY -R phucduckhanh/booPhan
+```
+
+Giữ nguyên khoá qua các phiên bản: đổi khoá thì mọi máy đã nạp phải nạp lại trong MokManager. Input `reuse_boot_source` không ký lại payload cũ.
+
 ## Ghi nhận thử phần cứng
 
 Ghi model/firmware/USB/cổng, commit, ISO hash, Normal/WIMBOOT, mốc cuối, thời gian và kết quả. Tách mock/OVMF khỏi phần cứng thật. Không đưa ZIP báo cáo có thông tin cá nhân, ISO hoặc ảnh máy lên repo.

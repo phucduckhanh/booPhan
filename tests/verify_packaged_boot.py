@@ -91,6 +91,23 @@ int use_direct_efi(unsigned char *image) {
         for name in ("booPhan.ico", "booPhan.png", ".VolumeIcon.icns", "autorun.inf"):
             if read("/"+name) != (ROOT/"ICON/BootVolumeRoot"/name).read_bytes():
                 raise ValueError("Boot-volume asset mismatch: "+name)
+        # Secure Boot Support ON: shim trusts fbx64.efi through the MOK the user enrolls
+        # from ENROLL_THIS_KEY_IN_MOKMANAGER.cer, and fbx64.efi pins GRUB by SHA-256.
+        cert = read("/ENROLL_THIS_KEY_IN_MOKMANAGER.cer")
+        if cert == (ROOT/"INSTALL/tool/ENROLL_THIS_KEY_IN_MOKMANAGER.cer").read_bytes():
+            raise ValueError("Boot image still carries the upstream Ventoy certificate")
+        for name in ("/EFI/BOOT/fbx64.efi", "/EFI/BOOT/grubx64_real.efi", "/booPhan/ventoy_x64.efi"):
+            if cert not in read(name):
+                raise ValueError("Not signed with the packaged booPhan key: " + name)
+        if hashlib.sha256(read("/EFI/BOOT/grubx64_real.efi")).digest() not in read("/EFI/BOOT/fbx64.efi"):
+            raise ValueError("fbx64.efi does not pin the signed GRUB")
+        with tempfile.NamedTemporaryFile(suffix=".img") as raw:
+            raw.write(image_bytes); raw.flush()
+            root = subprocess.run(["mdir", "-a", "-b", "-i", raw.name, "::/"], check=True,
+                                  stdout=subprocess.PIPE, text=True).stdout.split()
+        if not root or root[0] != "::/ENROLL_THIS_KEY_IN_MOKMANAGER.cer":
+            raise ValueError("MOK certificate is not the first root entry: " + " ".join(root[:3]))
+        print("Secure Boot signatures and MOK certificate verified")
         # Apple Startup Manager shows this label instead of "EFI Boot".
         for name in (".disk_label", ".disk_label_2x", ".contentDetails"):
             if read("/EFI/BOOT/"+name) != (ROOT/"INSTALL/EFI/BOOT"/name).read_bytes():

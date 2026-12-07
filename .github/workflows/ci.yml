@@ -148,6 +148,27 @@ jobs:
           tail -n 180 DOC/build.log || true
           exit 1
         fi
+    - name: Sign EFI files with the booPhan Secure Boot key
+      if: inputs.reuse_boot_source == '' && steps.payload-cache.outputs.cache-hit != 'true'
+      env:
+        BOOPHAN_SB_KEY: ${{ secrets.BOOPHAN_SB_KEY }}
+      run: |
+        if test -z "$BOOPHAN_SB_KEY"; then
+          echo '::error::Repository secret BOOPHAN_SB_KEY (private key + certificate, PEM) is missing. See DOC/DEVELOPMENT.md.'
+          exit 1
+        fi
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq mtools sbsigntool
+        keydir="$(mktemp -d)"
+        trap 'rm -rf "$keydir"' EXIT
+        chmod 700 "$keydir"
+        printf '%s\n' "$BOOPHAN_SB_KEY" > "$keydir/bundle.pem"
+        openssl pkey -in "$keydir/bundle.pem" -out "$keydir/key.pem"
+        openssl x509 -in "$keydir/bundle.pem" -out "$keydir/cert.pem"
+        openssl x509 -in "$keydir/cert.pem" -noout -subject -enddate -fingerprint -sha256
+        for archive in INSTALL/booPhan-*-windows.zip; do
+          python3 tools/sign_boot_payload.py "$archive" "$keydir/key.pem" "$keydir/cert.pem"
+        done
     - name: Cache completed payload before external transfer
       if: inputs.reuse_boot_source == '' && steps.payload-cache.outputs.cache-hit != 'true'
       continue-on-error: true
