@@ -1,0 +1,28 @@
+booPhan — hướng dẫn nhanh bộ công cụ
+
+Liên hệ và hỗ trợ: Telegram @phucduckhanh (https://t.me/phucduckhanh).
+
+Cài đặt USB trên Linux
+
+Cú pháp cài đặt:
+
+    sudo bash booPhanInstall.sh { -i | -I | -u } /dev/sdX
+
+- `-i`: cài đặt vào USB; dừng nếu thiết bị đã có cấu trúc booPhan.
+- `-I`: cài đặt lại bắt buộc; thao tác này sẽ ghi lại cấu trúc ổ đĩa.
+- `-u`: cập nhật bộ khởi động trên USB.
+- `-r SIZE_MB`: chừa dung lượng cuối ổ (chỉ khi cài đặt).
+- `-s` / `-S`: bật / tắt Secure Boot.
+- `-g`: dùng GPT thay cho MBR.
+
+Giao diện web cục bộ
+
+Chạy `booPhanWeb.sh`, sau đó mở `http://127.0.0.1:24680`. Cấu hình plugin chạy qua `booPhanPlugson.sh /dev/sdX`, tại `http://127.0.0.1:24681`.
+
+Tạo tệp lưu trạng thái
+
+Dùng `CreatePersistentImg.sh` để tạo tệp lưu trạng thái và `ExtendPersistentImg.sh` để tăng dung lượng. Cú pháp chi tiết có thể xem bằng tùy chọn trợ giúp của từng công cụ.
+
+Lưu ý
+
+Việc cài đặt sẽ thay đổi bảng phân vùng và có thể xóa dữ liệu trên USB. Hãy sao lưu và kiểm tra đúng thiết bị trước khi chạy.

@@ -1,0 +1,73 @@
+# booPhan boot menu. Use the existing identity at its native resolution.
+desktop-color: "#101c2e"
+title-text: " "
+message-color: "#e4edf8"
+terminal-box: "terminal_box_*.png"
+
++ image {
+  left = 10%
+  top = 5%
+  width = 128
+  height = 128
+  file = "booPhan-logo.png"
+}
++ label {
+  left = 10%+150
+  top = 8%
+  text = "booPhan 1.0.0"
+  color = "#ffffff"
+}
++ label {
+  left = 10%+150
+  top = 8%+28
+  text = "@phucduckhanh | Based on Ventoy (longpanda) | GPL v3+"
+  color = "#a9bedb"
+}
++ boot_menu {
+  left = 10%
+  width = 80%
+  top = 30%
+  height = 50%
+  item_color = "#dfe9fa"
+  item_height = 30
+  item_spacing = 3
+  item_padding = 2
+  selected_item_color = "#ffffff"
+  selected_item_pixmap_style = "select_*.png"
+  item_icon_space = 0
+  scrollbar = true
+  scrollbar_width = 10
+  scrollbar_thumb = "slider_*.png"
+}
++ progress_bar {
+  id = "__timeout__"
+  text = "@TIMEOUT_NOTIFICATION_SHORT@"
+  left = 80%
+  width = 10%
+  top = 88%
+  text_color = "#54d6ce"
+  bar_style = "*"
+  highlight_style = "*"
+}
++ hbox {
+  left = 28%
+  top = 95%
+  width = 70%
+  height = 25
+  + label { text = "@VTOY_HOTKEY_TIP@" color = "#a9bedb" align = "left" }
+}
++ hbox {
+  left = 30%
+  top = 95%-25
+  width = 60%
+  height = 25
+  + label { text = "@VTOY_WIMBOOT_MODE@" color = "#54d6ce" align = "left" }
+}
+
++ hbox {
+  left = 65%
+  top = 95%-25
+  width = 30%
+  height = 25
+  + label { text = "@VTOY_ISO_UEFI_DRV@" color = "#54d6ce" align = "left" }
+}

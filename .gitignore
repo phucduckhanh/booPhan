@@ -1,0 +1,10 @@
+# Local build/test output; upstream tracked binaries stay tracked.
+.DS_Store
+__pycache__/
+*.pyc
+/build/
+/outputs/
+DOC/build.log
+**/Debug/
+**/Release/
+**/x64/Release/

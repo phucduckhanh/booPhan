@@ -1,0 +1,10 @@
+version: '2'
+
+services:
+  ventoy:
+    build: .
+    environment:
+      - BOOPHAN_BUILD_SOURCE
+    privileged: true
+    volumes:
+     - .:/ventoy
