@@ -101,6 +101,12 @@ int use_direct_efi(unsigned char *image) {
                 raise ValueError("Not signed with the packaged booPhan key: " + name)
         if hashlib.sha256(read("/EFI/BOOT/grubx64_real.efi")).digest() not in read("/EFI/BOOT/fbx64.efi"):
             raise ValueError("fbx64.efi does not pin the signed GRUB")
+        with tempfile.NamedTemporaryFile(suffix=".img") as raw:
+            raw.write(image_bytes); raw.flush()
+            root = subprocess.run(["mdir", "-a", "-b", "-i", raw.name, "::/"], check=True,
+                                  stdout=subprocess.PIPE, text=True).stdout.split()
+        if not root or root[0] != "::/ENROLL_THIS_KEY_IN_MOKMANAGER.cer":
+            raise ValueError("MOK certificate is not the first root entry: " + " ".join(root[:3]))
         print("Secure Boot signatures and MOK certificate verified")
         # Apple Startup Manager shows this label instead of "EFI Boot".
         for name in (".disk_label", ".disk_label_2x", ".contentDetails"):

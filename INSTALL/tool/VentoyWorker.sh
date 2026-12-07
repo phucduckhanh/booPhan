@@ -13,7 +13,7 @@ print_usage() {
     echo ''
     echo '  OPTION: (optional)'
     echo '   -r SIZE_MiB preserve some space (MiB) at the bottom of the disk (only for install)'
-    echo '   -s/-S       enable/disable secure boot support (install default: disabled; update keeps the current setting)'
+    echo '   -s/-S       enable/disable secure boot support (install default: enabled; update keeps the current setting)'
     echo '   -g          use GPT partition style (default; only for install)'
     echo '   -m          use MBR partition style for older BIOS/CSM devices (only for install)'
     echo '   -L          Nhãn phân vùng dữ liệu (mặc định là ファン)'
@@ -359,6 +359,11 @@ if [ "$MODE" = "install" -a -z "$NONDESTRUCTIVE" ]; then
     sync
 
     vtinfo "esp partition processing ..."
+
+    # booPhan: a new installation defaults to Secure Boot Support ON (-S turns it off).
+    if [ -z "$SECUREBOOT" ]; then
+        SECUREBOOT="YES"
+    fi
 
     if [ "$SECUREBOOT" != "YES" ]; then 
         sleep 2

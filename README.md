@@ -11,7 +11,7 @@ Bản **1.0.1 — Edition 20261207-r1**, dựa trên Ventoy 1.1.19. [Tải bản
 3. Chép ISO vào phân vùng **ファン**. Khởi động từ USB, chọn ISO → **Normal**.
 4. Trên macOS, chạy `booPhan-macOS.command` trong bộ kit một lần để hiện icon cho cả hai phân vùng.
 
-Mặc định cài mới: GPT, NTFS, **Secure Boot Support OFF** (Windows và Linux). Update giữ bảng phân vùng, dữ liệu và thiết lập Secure Boot đang có. Máy đang bật Secure Boot: cài USB với **Secure Boot Support ON**, lần boot đầu nạp khoá booPhan một lần trong MokManager (xem [hướng dẫn](DOC/DEPLOY.md#máy-bật-secure-boot)). Bộ cài không tắt Secure Boot của máy.
+Mặc định cài mới: GPT, NTFS, **Secure Boot Support ON** (Windows và Linux): boot được cả máy tắt lẫn bật Secure Boot. Update giữ bảng phân vùng, dữ liệu và thiết lập Secure Boot đang có. Máy đang bật Secure Boot: lần boot đầu nạp khoá booPhan một lần trong MokManager (xem [hướng dẫn](DOC/DEPLOY.md#máy-bật-secure-boot)). Bộ cài không tắt Secure Boot của máy.
 
 Màn hình boot không hiện mốc chẩn đoán. Khi cần khoanh vùng lỗi, nhấn **Ctrl+D** ở menu booPhan rồi chọn ISO; `booPhan-BootLog.txt` trên phân vùng EFI luôn được ghi.
 

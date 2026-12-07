@@ -169,6 +169,10 @@ fi
 
 
 
+# The MOK certificate is the first root entry, so MokManager lists it first
+# under "Enroll key from disk" -> booPhan. CI replaces it in the same slot.
+cp $OPT ./tool/ENROLL_THIS_KEY_IN_MOKMANAGER.cer $tmpmnt/
+
 # Embed the agreed booPhan volume icons in the FAT boot partition image.
 cp $OPT ../ICON/BootVolumeRoot/autorun.inf ../ICON/BootVolumeRoot/booPhan.ico \
     ../ICON/BootVolumeRoot/.VolumeIcon.icns ../ICON/BootVolumeRoot/booPhan.png $tmpmnt/
@@ -223,7 +227,6 @@ done
 
 cp $OPT ./ventoy   $tmpmnt/
 cp $OPT ./EFI   $tmpmnt/
-cp $OPT ./tool/ENROLL_THIS_KEY_IN_MOKMANAGER.cer $tmpmnt/
 
 
 mkdir -p $tmpmnt/tool
