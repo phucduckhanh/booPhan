@@ -84,7 +84,7 @@ int main(int argc, char **argv) {
                 stream.write(ad)
             afp_path = Path(letter + ":\\:AFP_AfpInfo")
             afp = bytearray(afp_path.read_bytes())
-            assert len(afp) == 60 and afp[24] & 4
+            assert len(afp) == 64 and afp[24] & 4 and afp[60:] == b"\0\0\0\0"
             afp[28] = 0x77
             with afp_path.open("r+b") as stream:
                 stream.write(afp)

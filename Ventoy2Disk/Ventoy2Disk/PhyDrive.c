@@ -77,7 +77,9 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
     UINT64 Offset;
     DWORD i, j, Size, Attr;
     HANDLE File;
-    BYTE Afp[60] = {0}, CheckAfp[60] = {0};
+    /* Tuxera NTFS for Mac only accepts the 64-byte AFP_AfpInfo it writes itself
+       (60-byte SMB AfpInfo + 4 zero bytes); a 60-byte stream is ignored by Finder. */
+    BYTE Afp[64] = {0}, CheckAfp[64] = {0};
     BOOL Ok;
 
     GetLettersBelongPhyDrive(Disk->PhyDrive, Letters, sizeof(Letters));
@@ -140,7 +142,7 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
                 memset(Afp, 0, sizeof(Afp));
                 memcpy(Afp, "AFP", 3); Afp[6] = 1; Afp[15] = 0x80;
             }
-            else if (Size != sizeof(Afp) || memcmp(Afp, "AFP\0\0\0\1\0", 8))
+            else if ((Size != 60 && Size != sizeof(Afp)) || memcmp(Afp, "AFP\0\0\0\1\0", 8))
             {
                 CloseHandle(File);
                 Log("Unexpected AFP metadata; preserved, icons incomplete");
@@ -159,7 +161,7 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
             }
             CloseHandle(File);
             if (!Ok) { Log("AFP metadata write/flush failed: error=%u bytes=%u", LASTERR, Size); return 1; }
-            Log("NTFS root AFP_AfpInfo readback: bytes=60 custom_icon=1 (Finder display depends on macOS NTFS driver)");
+            Log("NTFS root AFP_AfpInfo readback: bytes=64 custom_icon=1 (Finder display depends on macOS NTFS driver)");
         }
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, NULL, NULL);
         Log("booPhan data-volume icon files/metadata storage verified (Finder UI not tested): %s", Root);
