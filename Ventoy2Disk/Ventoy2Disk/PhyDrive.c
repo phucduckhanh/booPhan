@@ -67,10 +67,15 @@ static int BooPhanFinderMetadata(const char *Source, const char *Target)
     return Ok ? 0 : 1;
 }
 
-/* Only partition 1 of the selected physical disk may receive data-volume assets. */
+/* Only partition 1 of the selected physical disk may receive data-volume assets.
+   Only what Windows/macOS read is written, always hidden+system:
+   autorun.inf + booPhan.ico (Explorer), .VolumeIcon.icns (Finder), and the
+   custom-icon flag: AFP_AfpInfo stream on NTFS, "._." AppleDouble otherwise. */
 static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
 {
-    static const char *Files[] = {"autorun.inf", "booPhan.ico", ".VolumeIcon.icns", "booPhan.png", "._."};
+    static const char *Files[] = {"autorun.inf", "booPhan.ico", ".VolumeIcon.icns", "._."};
+    /* Left behind by older booPhan installers; removed only if still hidden+system. */
+    static const char *Stale[] = {"booPhan.png", "._."};
     char Letters[64] = {0};
     char Src[MAX_PATH], Dst[MAX_PATH], Root[8];
     char Fs[MAX_PATH] = {0};
@@ -80,7 +85,7 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
     /* Tuxera NTFS for Mac only accepts the 64-byte AFP_AfpInfo it writes itself
        (60-byte SMB AfpInfo + 4 zero bytes); a 60-byte stream is ignored by Finder. */
     BYTE Afp[64] = {0}, CheckAfp[64] = {0};
-    BOOL Ok;
+    BOOL Ok, Ntfs;
 
     GetLettersBelongPhyDrive(Disk->PhyDrive, Letters, sizeof(Letters));
     for (i = 0; Letters[i]; i++)
@@ -89,8 +94,31 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
         if (GetPhyDriveByLogicalDrive(Letters[i], &Offset) != Disk->PhyDrive || Offset != 2048ULL * 512)
             continue;
         sprintf_s(Root, sizeof(Root), "%c:\\", Letters[i]);
+        if (!GetVolumeInformationA(Root, NULL, 0, NULL, NULL, NULL, Fs, sizeof(Fs)))
+        {
+            Log("Icon filesystem query failed: error=%u; Finder metadata incomplete", LASTERR);
+            return 1;
+        }
+        Log("booPhan icon filesystem=%s", Fs);
+        Ntfs = (_stricmp(Fs, "NTFS") == 0);
+        for (j = 0; j < sizeof(Stale) / sizeof(Stale[0]); j++)
+        {
+            if (!Ntfs && strcmp(Stale[j], "._.") == 0)
+                continue;
+            sprintf_s(Dst, sizeof(Dst), "\\\\?\\%c:\\%s", Letters[i], Stale[j]);
+            Attr = GetFileAttributesA(Dst);
+            if (Attr == INVALID_FILE_ATTRIBUTES || (Attr & FILE_ATTRIBUTE_DIRECTORY) ||
+                (Attr & (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM)) != (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM))
+                continue;
+            if (SetFileAttributesA(Dst, FILE_ATTRIBUTE_NORMAL) && DeleteFileA(Dst))
+                Log("booPhan removed unneeded old file: %s", Stale[j]);
+            else
+                Log("booPhan could not remove old file: %s error=%u", Stale[j], LASTERR);
+        }
         for (j = 0; j < sizeof(Files) / sizeof(Files[0]); j++)
         {
+            if (Ntfs && strcmp(Files[j], "._.") == 0)
+                continue; /* NTFS keeps the flag in AFP_AfpInfo below */
             sprintf_s(Src, sizeof(Src), ".\\tool\\VolumeRoot\\%s", strcmp(Files[j], "._.") == 0 ? "FinderInfo.appledouble" : Files[j]);
             sprintf_s(Dst, sizeof(Dst), "\\\\?\\%c:\\%s", Letters[i], Files[j]);
             Attr = GetFileAttributesA(Dst);
@@ -119,13 +147,22 @@ static int BooPhanCopyVolumeIcons(PHY_DRIVE_INFO *Disk)
             }
             Log("booPhan icon copied and hidden (readback): %s bytes-source=%s", Files[j], Src);
         }
-        if (!GetVolumeInformationA(Root, NULL, 0, NULL, NULL, NULL, Fs, sizeof(Fs)))
+        /* Keep macOS from writing event logs / Spotlight indexes onto the USB;
+           both markers are hidden+system so Explorer and Finder do not show them. */
+        sprintf_s(Dst, sizeof(Dst), "\\\\?\\%c:\\.fseventsd", Letters[i]);
+        if (CreateDirectoryA(Dst, NULL) || GetLastError() == ERROR_ALREADY_EXISTS)
         {
-            Log("Icon filesystem query failed: error=%u; Finder metadata incomplete", LASTERR);
-            return 1;
+            SetFileAttributesA(Dst, FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM);
+            sprintf_s(Dst, sizeof(Dst), "\\\\?\\%c:\\.fseventsd\\no_log", Letters[i]);
+            File = CreateFileA(Dst, GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM, NULL);
+            if (File != INVALID_HANDLE_VALUE) CloseHandle(File);
+            else Log("booPhan .fseventsd/no_log not created: error=%u", LASTERR);
         }
-        Log("booPhan icon filesystem=%s", Fs);
-        if (_stricmp(Fs, "NTFS") == 0)
+        sprintf_s(Dst, sizeof(Dst), "\\\\?\\%c:\\.metadata_never_index", Letters[i]);
+        File = CreateFileA(Dst, GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM, NULL);
+        if (File != INVALID_HANDLE_VALUE) CloseHandle(File);
+        else Log("booPhan .metadata_never_index not created: error=%u", LASTERR);
+        if (Ntfs)
         {
             sprintf_s(Dst, sizeof(Dst), "%c:\\:AFP_AfpInfo", Letters[i]);
             File = CreateFileA(Dst, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_FLAG_BACKUP_SEMANTICS, NULL);

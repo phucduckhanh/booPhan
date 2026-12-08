@@ -175,7 +175,7 @@ cp $OPT ./tool/ENROLL_THIS_KEY_IN_MOKMANAGER.cer $tmpmnt/
 
 # Embed the agreed booPhan volume icons in the FAT boot partition image.
 cp $OPT ../ICON/BootVolumeRoot/autorun.inf ../ICON/BootVolumeRoot/booPhan.ico \
-    ../ICON/BootVolumeRoot/.VolumeIcon.icns ../ICON/BootVolumeRoot/booPhan.png $tmpmnt/
+    ../ICON/BootVolumeRoot/.VolumeIcon.icns $tmpmnt/
 cp $OPT ../ICON/BootVolumeRoot/FinderInfo.appledouble "$tmpmnt/._."
 printf 'booPhan %s\nEdition: %s\nSource: %s\nUpstream: Ventoy 1.1.19 ddea24e438671d4ce84e2223ae050ad9f5e0766c\n' \
     "$curver" "$(cat ../BUILD_EDITION)" "$boophan_source" > "$tmpmnt/booPhan-Build.txt" || exit 1

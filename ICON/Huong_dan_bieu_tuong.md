@@ -4,9 +4,9 @@ Trong `BootVolumeRoot` có bộ biểu tượng tạo từ nguyên ảnh PNG ng�
 
 - `autorun.inf` và `booPhan.ico`: biểu tượng volume trong Windows.
 - `.VolumeIcon.icns`: biểu tượng volume trong Finder trên macOS.
-- `booPhan.png`: ảnh gốc, giữ nền trong suốt.
+- `booPhan.png`: ảnh gốc, chỉ giữ trong repo, không chép lên USB.
 
-Chép các tệp trong `BootVolumeRoot` vào thư mục gốc của phân vùng FAT `booPhan`.
+Bộ cài chép `autorun.inf`, `booPhan.ico`, `.VolumeIcon.icns` (và `._.` trên FAT) lên USB, tất cả đặt Ẩn + Hệ thống.
 
 ## Windows
 
@@ -15,3 +15,5 @@ Windows đọc cấu hình biểu tượng từ `autorun.inf`. Phân vùng boot 
 ## macOS
 
 Tệp `.VolumeIcon.icns` được chuẩn bị sẵn. Phân vùng boot dùng loại EFI System Partition nên macOS không tự gắn nó như một volume dữ liệu; sau khi người dùng chủ động gắn phân vùng, Finder có thể đọc tệp icon. Việc hiển thị còn phụ thuộc cách Finder xử lý biểu tượng volume trên từng phiên bản macOS.
+
+Phân vùng dữ liệu NTFS `ファン`: cờ icon riêng của Finder nằm trong luồng `:AFP_AfpInfo` ở thư mục gốc, dài 64 byte (Tuxera NTFS bỏ qua bản 60 byte). Bộ cài cũng tạo `.fseventsd/no_log` và `.metadata_never_index` (ẩn) để macOS không ghi rác lên USB.

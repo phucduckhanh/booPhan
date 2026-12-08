@@ -65,6 +65,10 @@ int main(int argc, char **argv) {
             set_label.argtypes=[ctypes.c_wchar_p,ctypes.c_wchar_p]
             assert set_label(str(disk), '\u30d5\u30a1\u30f3')
             (disk/'autorun.inf').write_bytes(b'[autorun]\nlabel='+ '\u30d5\u30a1\u30f3'.encode('utf-8')+b'\n')
+            # Leftovers from older installers must be removed (only when hidden+system).
+            for stale in ("booPhan.png", "._."):
+                Path("\\\\?\\" + letter + ":\\" + stale).write_bytes(b"old")
+                ctypes.windll.kernel32.SetFileAttributesW("\\\\?\\" + letter + ":\\" + stale, 6)
             subprocess.run([str(work / "icons.exe"), letter], cwd=work, check=True)
             assert (disk/'autorun.inf').read_bytes().isascii()
             assert b'label=' not in (disk/'autorun.inf').read_bytes().lower()
@@ -73,15 +77,15 @@ int main(int argc, char **argv) {
             get_info.argtypes=[ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_uint32,ctypes.c_void_p,ctypes.c_void_p,ctypes.c_void_p,ctypes.c_void_p,ctypes.c_uint32]
             assert get_info(str(disk),label,260,None,None,None,None,0)
             assert label.value=='\u30d5\u30a1\u30f3'
-            for name in ("booPhan.ico", ".VolumeIcon.icns", "booPhan.png", "autorun.inf"):
+            for name in ("booPhan.ico", ".VolumeIcon.icns", "autorun.inf"):
                 assert (disk / name).read_bytes() == (ROOT / "ICON/VolumeRoot" / name).read_bytes(), name
                 attr = ctypes.windll.kernel32.GetFileAttributesW(str(disk / name))
                 assert attr != 0xffffffff and attr & 6 == 6, (name, attr)
-            ad = bytearray(metadata.read_bytes())
-            assert ad[58] & 4
-            ad[62] = 0x55
-            with metadata.open("r+b") as stream:
-                stream.write(ad)
+            assert not metadata.exists(), "NTFS keeps the Finder flag in AFP_AfpInfo, not ._."
+            assert not (disk / "booPhan.png").exists()
+            for name in (".fseventsd", ".fseventsd\\no_log", ".metadata_never_index"):
+                attr = ctypes.windll.kernel32.GetFileAttributesW(str(disk / name))
+                assert attr != 0xffffffff and attr & 6 == 6, (name, attr)
             afp_path = Path(letter + ":\\:AFP_AfpInfo")
             afp = bytearray(afp_path.read_bytes())
             assert len(afp) == 64 and afp[24] & 4 and afp[60:] == b"\0\0\0\0"
@@ -89,9 +93,8 @@ int main(int argc, char **argv) {
             with afp_path.open("r+b") as stream:
                 stream.write(afp)
             subprocess.run([str(work / "icons.exe"), letter], cwd=work, check=True)
-            assert metadata.read_bytes()[62] == 0x55
             assert afp_path.read_bytes()[28] == 0x77
-            print("Native Windows icon copy, trailing-dot AppleDouble, NTFS root stream, and metadata preservation verified on a temporary VHD")
+            print("Native Windows icon copy, stale-file cleanup, hidden macOS markers, 64-byte NTFS AFP_AfpInfo and metadata preservation verified on a temporary VHD")
         finally:
             if metadata.exists():
                 ctypes.windll.kernel32.SetFileAttributesW(str(metadata), 0x80)

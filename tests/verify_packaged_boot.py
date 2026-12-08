@@ -88,7 +88,7 @@ int use_direct_efi(unsigned char *image) {
             return buffer.raw[:size]
 
         # Verify the actual packed boot-volume identity, not reference files.
-        for name in ("booPhan.ico", "booPhan.png", ".VolumeIcon.icns", "autorun.inf"):
+        for name in ("booPhan.ico", ".VolumeIcon.icns", "autorun.inf"):
             if read("/"+name) != (ROOT/"ICON/BootVolumeRoot"/name).read_bytes():
                 raise ValueError("Boot-volume asset mismatch: "+name)
         # Secure Boot Support ON: shim trusts fbx64.efi through the MOK the user enrolls
